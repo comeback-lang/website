@@ -1,0 +1,50 @@
+---
+import Difference from '../components/Difference.astro';
+
+const go01 = "user, err := loadUser(id)\nif err != nil {\n    return err\n}";
+const cb01 = "user := loadUser(id) or return\n\n// or add context on the way out\nuser := loadUser(id) or {\n    return fmt.Errorf(\"load %d: %w\", id, err)\n}";
+const go02 = "func find(key string) *Value { ... }\n\nv := find(\"k\")\nv.Use()   // compiles; panics if v is nil\n\nn, ok := counts[\"k\"]";
+const cb02 = "func find(key string) Value? { ... }\n\nv := find(\"k\") or { defaultValue() }\nv.Use()   // v is never absent here\n\nn := counts[\"k\"] or { 0 }";
+const go03 = "func process(users []User)  // reads? changes? keeps?\nfunc archive(u *User)       // who still uses u after?";
+const cb03 = "func show(users []User)           // read only borrow\nfunc process(users inout []User)  // may change it\nfunc archive(u sink User)         // takes ownership\n\nprocess(&users)   // the mutation is visible here\narchive(u)        // u is gone after this line";
+const go04 = "ch <- job\njob.Status = \"done\"   // compiles: a data race";
+const cb04 = "ch <- job\njob.Status = \"done\"   // compile error: job was moved\n\nnext := <-ch or { return }   // none once closed";
+const go05 = "type Expr interface{ isExpr() }\n\n// any type may implement isExpr, and a\n// switch that forgets a case compiles";
+const cb05 = "type Expr interface {\n    Literal | Unary | Binary\n}\n\nswitch v := e.(type) {   // must cover all three\ncase Literal: ...\ncase Unary:   ...\ncase Binary:  ...\n}";
+const go06 = "type State int\n\nconst (\n    Idle State = iota\n    Running\n    Stopped\n)\n\ns := State(n)    // any int is a State\nswitch s {\ncase Idle, Running:\n    start()\n}                // Stopped forgotten, no error";
+const cb06 = "type State enum {\n    Idle = iota\n    Running\n    Stopped\n}\n\n// a State?, none if n is no member\ns := State(n) or { return ErrState }\nswitch s {       // every member, or a default\ncase Idle, Running:\n    start()\ncase Stopped:\n    halt()\n}";
+const go07 = "type Node struct {\n    Value int\n    Next  *Node   // nil, or shared with anyone\n}\n\nn := &Node{Value: 1}";
+const cb07 = "type Node struct {\n    Value int\n    Next  *Node?  // optional owning pointer\n}\n\nn := new(Node{Value: 1})";
+const go08 = "func tokenize(buf []byte) []Token\n// tokens point into buf; nothing stops\n// you from overwriting buf meanwhile";
+const cb08 = "type Row view struct {\n    Key   []byte\n    Value []byte\n}\n\nfunc (p Page) Get(i int) Row from p { ... }\n// p can't change or be freed while a Row is live";
+const go09 = "cache := map[string]Item{}\ngo refresh(cache)   // shared and mutable;\n                    // locking is up to you";
+const cb09 = "cache := shared(sync.NewMutex(map[string]Item{}))\ngo refresh(cache)   // the lock is part of the type\n\ncache.Lock(func(m inout map[string]Item) {\n    m[\"k\"] = item\n})";
+const go10 = "var counts map[string]int\ncounts[\"go\"]++          // panics: nil map\n\nfor k, v := range m { ... }   // random order";
+const cb10 = "var counts map[string]int\ncounts[\"go\"]++          // the zero map is writable\n\nfor k, v := range m { ... }   // insertion order";
+const go11 = "// #include <sqlite3.h>\nimport \"C\"\n// every call switches stacks and\n// follows cgo's pointer passing rules";
+const cb11 = "import c \"sqlite3.h\"\n\nextern blocking func read(fd c.int,\n    buf unsafe.Pointer, n c.size_t) c.ssize_t\n\nfunc Read(fd int, buf inout []byte) int ! Errno {\n    unsafe { ... }   // the one place C is called\n}";
+const go12 = "// NewBuffer creates and initializes a new\n// [Buffer] using buf as its initial contents.\n// The new [Buffer] takes ownership of buf, and\n// the caller should not use buf after this call.\nfunc NewBuffer(buf []byte) *Buffer\n\n// a promise in prose: no tool checks it";
+const cb12 = "// NewBuffer creates a Buffer with buf as its\n// initial contents.\nfunc NewBuffer(buf sink []byte) *Buffer\n\n$ cb doc bytes.NewBuffer\nfunc NewBuffer(buf sink []byte) *Buffer\n    NewBuffer creates a Buffer with buf as its\n    initial contents.\n\n    Parameters\n\n      buf []byte                takes ownership\n          buf cannot be used after the call;\n          pass clone(buf) to keep a copy.";
+---
+
+<section class="section" id="differences">
+  <div class="inner">
+    <div class="prose">
+      <p class="eyebrow">Key differences from Go</p>
+      <h2>Same shape, sharper edges.</h2>
+      <p>Twelve places where comeback departs from Go, side by side. Everything else works as in Go. The code follows specification v0.2; until 1.0, details may still change.</p>
+    </div>
+    <Difference number="01" title="Errors are values, without the boilerplate" go={go01} comeback={cb01}>A function returns <code>T ! E</code>, or <code>! E</code> when there is no value. Propagate with <code>or return</code>, or handle it inline, where the error is named <code>err</code>. Ignoring an error doesn't compile; discarding one is written <code>_ = f()</code>.</Difference>
+    <Difference number="02" title="No nil" go={go02} comeback={cb02}>Absence is a type, <code>T?</code>, and it must be handled before the value can be used. Map lookups, type assertions and channel receives all yield <code>T?</code> instead of a zero value and an <code>ok</code> flag.</Difference>
+    <Difference number="03" title="Signatures say what happens to your data" go={go03} comeback={cb03}>Every value has one owner, and the compiler frees it where the owner's scope ends. Three parameter modes replace pointers: a read only borrow by default, <code>inout</code> to change the value, <code>sink</code> to take it. A mutation is marked with <code>&amp;</code> at the call, where Go code already writes it.</Difference>
+    <Difference number="04" title="Channels hand over ownership" go={go04} comeback={cb04}>Goroutines and channels work as you know them, except that sending a value moves it. Two goroutines can't race on a value sent over a channel. A receive yields <code>T?</code>, none once the channel is closed and drained.</Difference>
+    <Difference number="05" title="Sum types, with no new keyword" go={go05} comeback={cb05}>An interface that lists its members with <code>|</code>, the union syntax Go already uses in constraints, is a closed sum type. Its value is stored inline, and a type switch that misses a member doesn't compile.</Difference>
+    <Difference number="06" title="Closed enums" go={go06} comeback={cb06}>An enum lists the only values its type can hold. Arithmetic, which could leave the set, doesn't compile; a number known only at run time converts to <code>T?</code>, none when it names no member; and a switch with no default must name every member. Go's const blocks with <code>iota</code> still work and stay open, as bit flags need.</Difference>
+    <Difference number="07" title="Pointers that own" go={go07} comeback={cb07}><code>*T</code> is the one owner of a heap value, created with <code>new</code>, and it is never nil: an optional pointer is <code>*T?</code>. Freeing the pointer frees what it points to. Graphs and cycles live in an arena, behind generational handles.</Difference>
+    <Difference number="08" title="Zero-copy views, checked by the compiler" go={go08} comeback={cb08}>Parsers and database pages can hand out structs that point into a buffer. A <code>view struct</code> may hold borrows, <code>from</code> names the parameter a result borrows from, and that source stays frozen while the view is live.</Difference>
+    <Difference number="09" title="Sharing is spelled out" go={go09} comeback={cb09}>Nothing is shared between goroutines by accident. Immutable data with many owners is <code>shared T</code>, a reference count you can see in the type. Mutable shared state needs a synchronized type, and a lock is a scoped call, released when the function returns, panics included.</Difference>
+    <Difference number="10" title="Maps you can rely on" go={go10} comeback={cb10}>A map iterates in insertion order, so a program prints the same thing on every run. The zero map can be written to, so counting and grouping stay as short as in Go.</Difference>
+    <Difference number="11" title="C without cgo" go={go11} comeback={cb11}>With no garbage collector and stacks that never move, a C call is a plain function call. Headers are imported through clang, only C functions that may block are marked, and a small safe wrapper gives the rest of the program comeback types.</Difference>
+    <Difference number="12" title="Docs that keep up with the code" go={go12} comeback={cb12}>Doc comments use Go's syntax, plus a few headings that mean something: <code># Parameters</code>, <code># Returns</code>, <code># Errors</code>. Nothing is required, but every section you write is checked against the signature by <code>cb doc check</code>, so a renamed parameter, or a new member of an error union, can't leave the docs behind. And <code>cb doc</code> shows what the signature says about ownership, so nobody has to write it down.</Difference>
+  </div>
+</section>

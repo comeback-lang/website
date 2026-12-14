@@ -1,0 +1,46 @@
+---
+// A block of code, colored at build time. lang says how: "comeback" (Go code too) with
+// the grammar, "terminal" for a session, "diagnostic" for a message of cb. In a block of
+// comeback, the first line that starts with "$ " begins a session in a terminal, which
+// runs to the end. label and note make the line above the code, a name on the left and a
+// remark on the right. accent frames the block in the accent color, as the comeback side
+// of a comparison is framed.
+
+import { diagnostic, highlight, terminal } from '../highlight.mjs';
+import '../code.css';
+
+interface Props {
+  code: string;
+  lang: 'comeback' | 'terminal' | 'diagnostic';
+  label?: string;
+  note?: string;
+  accent?: boolean;
+}
+
+const { code, lang, label, note, accent } = Astro.props;
+const text = code.replace(/^\n+|\s+$/g, '');
+
+let lines;
+if (lang === 'terminal') {
+  lines = terminal(text);
+} else if (lang === 'diagnostic') {
+  lines = diagnostic(text);
+} else {
+  const all = text.split('\n');
+  const session = all.findIndex((line) => line.startsWith('$ '));
+  const source = session < 0 ? all : all.slice(0, session);
+  lines = await highlight(source.join('\n'));
+  if (session >= 0) lines = lines.concat(terminal(all.slice(session).join('\n')));
+}
+---
+
+<figure class:list={['cb-code', accent && 'cb-code-accent']}>
+  {
+    (label || note) && (
+      <figcaption class="cb-code-label">
+        <strong>{label}</strong>{note && ' '}{note && <span>{note}</span>}
+      </figcaption>
+    )
+  }
+  <pre><code>{lines.map((line, i) => (<>{i > 0 && '\n'}{line.map((run) => (run.kind === 'plain' ? run.text : <span class={`tok-${run.kind}`}>{run.text}</span>))}</>))}</code></pre>
+</figure>

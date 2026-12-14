@@ -1,0 +1,18 @@
+---
+// The strip of the seventeen milestones, from src/data/milestones.json, which is updated
+// when a milestone finishes.
+
+import milestones from '../data/milestones.json';
+---
+
+<ol class="milestones">
+  {
+    milestones.map((m) => (
+      <li class:list={['milestone', m.done && 'milestone-done']}>
+        <span class="milestone-number">{m.number}</span>{' '}
+        {m.done && <span class="milestone-state">done</span>}{m.done && ' '}
+        <span class="milestone-name">{m.name}</span>
+      </li>
+    ))
+  }
+</ol>

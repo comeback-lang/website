@@ -1,0 +1,93 @@
+/*
+ * The head of every page: the wordmark, the links to the sections and the theme switch.
+ */
+
+.site-header {
+  border-bottom: var(--cb-border-width) solid var(--cb-border);
+}
+
+.site-header-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cb-space-3) var(--cb-space-5);
+  align-items: center;
+  padding-block: var(--cb-space-4);
+}
+
+.site-home {
+  display: block;
+}
+
+.site-home .wordmark {
+  width: auto;
+  height: var(--cb-size-lg);
+}
+
+.wordmark-word {
+  fill: var(--cb-fg);
+}
+
+.wordmark-cursor {
+  fill: var(--cb-accent);
+}
+
+/* The links and the switch: beside the wordmark where they fit, below it where they don't,
+ * and the switch stays at the end of the links either way. */
+.site-tools {
+  display: flex;
+  gap: var(--cb-space-4);
+  align-items: center;
+  margin-left: auto;
+}
+
+.site-nav {
+  min-width: 0;
+}
+
+.site-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cb-space-2) var(--cb-space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--cb-size-sm);
+}
+
+.site-nav a {
+  color: var(--cb-fg-muted);
+  text-decoration: none;
+}
+
+.site-nav a:hover {
+  color: var(--cb-fg);
+  text-decoration: underline;
+}
+
+.theme-switch {
+  padding: var(--cb-space-2);
+  border: var(--cb-border-width) solid var(--cb-border);
+  border-radius: var(--cb-radius-m);
+  background: none;
+  color: var(--cb-fg);
+  cursor: pointer;
+}
+
+.theme-switch:hover {
+  border-color: var(--cb-border-strong);
+}
+
+.theme-icon {
+  width: var(--cb-space-4);
+  height: var(--cb-space-4);
+}
+
+.theme-icon-ring {
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 2;
+}
+
+.theme-icon-half {
+  fill: currentcolor;
+}

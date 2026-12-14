@@ -19,11 +19,18 @@ const refused = [
   { pattern: /\son[a-z]+\s*=\s*["'{]/g, why: 'an event handler attribute, which is an inline script' },
 ];
 
+// One use of is:inline is allowed: an empty script element that loads a file of the site
+// by its path, such as the theme script in the head of a page. is:inline keeps Astro from
+// bundling the file into a module, which would run too late; the element itself holds no
+// code, so the Content Security Policy needs nothing inline for it.
+const scriptFile = /<script\s+is:inline\s+src="\/(?!\/)[^"\s]*"\s*><\/script>/g;
+
 // The frontmatter of an .astro file is code, not markup: it is blanked before the search,
-// keeping its line breaks so that line numbers stay true.
+// keeping its line breaks so that line numbers stay true. So is each allowed script element.
 function markup(text) {
   const fence = /^---\r?\n[\s\S]*?\r?\n---(?=\r?\n|$)/;
-  return text.replace(fence, (code) => code.replace(/[^\n]/g, ' '));
+  const blank = (code) => code.replace(/[^\n]/g, ' ');
+  return text.replace(fence, blank).replace(scriptFile, blank);
 }
 
 async function* sources(dir) {

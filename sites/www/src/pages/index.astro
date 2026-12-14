@@ -1,12 +1,27 @@
 ---
-// A placeholder that proves the build. The page itself comes in its own commit.
+// The project page of comeback. Its words are those of the page it replaces, section by
+// section in the same order; the sections are in src/sections.
 
 import Page from '../layouts/Page.astro';
+import Hero from '../sections/Hero.astro';
+import ComesBack from '../sections/ComesBack.astro';
+import Diagnostics from '../sections/Diagnostics.astro';
+import ComingFromGo from '../sections/ComingFromGo.astro';
+import Status from '../sections/Status.astro';
+import Foreword from '../sections/Foreword.astro';
+import Vision from '../sections/Vision.astro';
+import Differences from '../sections/Differences.astro';
+import Acknowledgements from '../sections/Acknowledgements.astro';
 ---
 
 <Page title="comeback: a systems language">
-  <main>
-    <h1>comeback</h1>
-    <p>The project page is being rebuilt.</p>
-  </main>
+  <Hero />
+  <ComesBack />
+  <Diagnostics />
+  <ComingFromGo />
+  <Status />
+  <Foreword />
+  <Vision />
+  <Differences />
+  <Acknowledgements />
 </Page>

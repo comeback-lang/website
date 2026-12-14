@@ -71,6 +71,10 @@
   --cb-measure: 72ch;        /* the longest line of prose */
   --cb-page: 76rem;          /* the widest page */
   --cb-sidebar: 17rem;
+  --cb-column: 20rem;        /* the narrowest column of a grid before the grid wraps */
+  /* The project page's headline, from the size of a page title on a phone to 48px. With
+   * the grid's column above, no page needs a media query for its width. */
+  --cb-size-hero: clamp(var(--cb-size-2xl), 7vw, var(--cb-size-3xl));
 
   /* Motion, which stops when the reader asks for less. */
   --cb-duration: 120ms;

@@ -1,0 +1,195 @@
+/*
+ * The layout of the project page: its sections, grids, cards, the comparison of Go and
+ * comeback, and the strip of milestones. Every grid wraps on its own when a column would
+ * get narrower than the column token, so no rule here needs a media query.
+ */
+
+.inner {
+  max-width: var(--cb-page);
+  margin-inline: auto;
+  padding-inline: var(--cb-space-5);
+}
+
+.hero {
+  padding-block: var(--cb-space-8);
+}
+
+.section {
+  padding-block: var(--cb-space-8);
+  border-top: var(--cb-border-width) solid var(--cb-border);
+}
+
+.hero-grid,
+.split,
+.grid,
+.comparison {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--cb-column)), 1fr));
+}
+
+.hero-grid {
+  gap: var(--cb-space-7);
+  align-items: center;
+}
+
+.split {
+  gap: var(--cb-space-7);
+  align-items: start;
+}
+
+.split > *,
+.hero-grid > *,
+.comparison > * {
+  min-width: 0;
+}
+
+.grid {
+  gap: var(--cb-space-5);
+  margin-block: var(--cb-space-6);
+}
+
+.prose + .grid,
+.grid + .prose {
+  margin-top: var(--cb-space-6);
+}
+
+main :not(pre) > code {
+  white-space: nowrap;
+}
+
+.eyebrow {
+  margin-bottom: var(--cb-space-3);
+  color: var(--cb-link);
+  font-family: var(--cb-font-code);
+  font-size: var(--cb-size-sm);
+}
+
+.hero-title {
+  font-size: var(--cb-size-hero);
+}
+
+.hero-title span {
+  display: block;
+}
+
+.lead {
+  color: var(--cb-fg-muted);
+  font-size: var(--cb-size-md);
+}
+
+.tagline {
+  margin: 0;
+  color: var(--cb-link);
+  font-family: var(--cb-font-display);
+  font-size: var(--cb-size-md);
+  font-weight: var(--cb-weight-display);
+}
+
+.card {
+  padding: var(--cb-space-5);
+  border: var(--cb-border-width) solid var(--cb-border);
+  border-radius: var(--cb-radius-l);
+  background: var(--cb-surface);
+}
+
+.principle {
+  padding-top: var(--cb-space-4);
+  border-top: var(--cb-focus-width) solid var(--cb-accent);
+}
+
+.card h3,
+.principle h3 {
+  margin-bottom: var(--cb-space-2);
+  font-size: var(--cb-size-md);
+}
+
+.card p,
+.principle p {
+  margin: 0;
+  color: var(--cb-fg-muted);
+}
+
+.prose h3 {
+  margin-top: var(--cb-space-6);
+}
+
+.signature {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--cb-space-5);
+}
+
+.signature-name {
+  font-family: var(--cb-font-display);
+  font-weight: var(--cb-weight-display);
+}
+
+.signature-role {
+  color: var(--cb-fg-muted);
+  font-size: var(--cb-size-sm);
+}
+
+/* The places where comeback departs from Go. */
+
+.difference {
+  margin-top: var(--cb-space-7);
+}
+
+.difference h3 {
+  display: flex;
+  gap: var(--cb-space-3);
+  align-items: baseline;
+}
+
+.difference-number {
+  color: var(--cb-link);
+  font-family: var(--cb-font-code);
+  font-size: var(--cb-size-sm);
+}
+
+.comparison {
+  gap: var(--cb-space-4);
+  align-items: start;
+}
+
+/* The milestones, done or still to come. */
+
+.milestones {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--cb-column)), 1fr));
+  gap: var(--cb-space-2);
+  max-width: none;
+  margin: var(--cb-space-7) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.milestone {
+  display: flex;
+  gap: var(--cb-space-3);
+  align-items: baseline;
+  padding: var(--cb-space-2) var(--cb-space-3);
+  border: var(--cb-border-width) solid var(--cb-border);
+  border-radius: var(--cb-radius-m);
+  color: var(--cb-fg-muted);
+  font-size: var(--cb-size-sm);
+}
+
+.milestone-number {
+  color: var(--cb-fg-subtle);
+  font-family: var(--cb-font-code);
+}
+
+.milestone-state {
+  order: 1;
+  margin-left: auto;
+  color: var(--cb-link);
+  font-family: var(--cb-font-code);
+  font-size: var(--cb-size-xs);
+}
+
+.milestone-done {
+  border-color: var(--cb-accent);
+  background: var(--cb-accent-soft);
+  color: var(--cb-fg);
+}

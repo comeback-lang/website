@@ -1,0 +1,87 @@
+[
+  {
+    "number": "01",
+    "name": "Skeleton",
+    "done": true
+  },
+  {
+    "number": "02",
+    "name": "Hello World",
+    "done": true
+  },
+  {
+    "number": "03",
+    "name": "Core Go subset",
+    "done": true
+  },
+  {
+    "number": "04",
+    "name": "Errors, optionals and sum types",
+    "done": true
+  },
+  {
+    "number": "05",
+    "name": "Ownership",
+    "done": true
+  },
+  {
+    "number": "06",
+    "name": "Unsafe",
+    "done": false
+  },
+  {
+    "number": "07",
+    "name": "Panics and recover",
+    "done": false
+  },
+  {
+    "number": "08",
+    "name": "Generics",
+    "done": false
+  },
+  {
+    "number": "09",
+    "name": "Views and sharing",
+    "done": false
+  },
+  {
+    "number": "10",
+    "name": "Runtime",
+    "done": false
+  },
+  {
+    "number": "11",
+    "name": "C interop and stack protection",
+    "done": false
+  },
+  {
+    "number": "12",
+    "name": "Netpoller and timers",
+    "done": false
+  },
+  {
+    "number": "13",
+    "name": "Standard library core",
+    "done": false
+  },
+  {
+    "number": "14",
+    "name": "Modules",
+    "done": false
+  },
+  {
+    "number": "15",
+    "name": "Small goroutines and the allocator",
+    "done": false
+  },
+  {
+    "number": "16",
+    "name": "cb convert",
+    "done": false
+  },
+  {
+    "number": "17",
+    "name": "Self hosting",
+    "done": false
+  }
+]

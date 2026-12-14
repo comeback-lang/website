@@ -1,0 +1,22 @@
+/*
+ * The foot of every page.
+ */
+
+.site-footer {
+  padding-block: var(--cb-space-7);
+  border-top: var(--cb-border-width) solid var(--cb-border);
+  color: var(--cb-fg-muted);
+  font-size: var(--cb-size-sm);
+}
+
+.footer-names {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cb-space-4);
+  color: var(--cb-fg);
+  font-family: var(--cb-font-code);
+}
+
+.site-footer p:last-child {
+  margin-bottom: 0;
+}

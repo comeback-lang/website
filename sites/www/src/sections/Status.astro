@@ -1,0 +1,22 @@
+---
+import Code from '@comeback-lang/style/components/Code.astro';
+import Milestones from '../components/Milestones.astro';
+
+const hello = "package main\n\nfunc main() {\n    println(\"Hello, World!\")\n}\n\n$ cb run hello.cb\nHello, World!";
+---
+
+<section class="section" id="status">
+  <div class="inner">
+    <div class="split">
+      <div class="prose">
+        <p class="eyebrow">Where it stands</p>
+        <h2>Built in the open.</h2>
+        <p>The specification is at v0.2, and every decision of its design review is settled. The Stage 0 compiler, written in Go, is public on GitHub. It compiles the core Go subset to native code through LLVM: numbers, strings, structs, methods, slices and maps. Optionals, errors as values, interfaces and closed sum types work too. So does ownership: moves, borrows and frees are checked at compile time, and programs run with no garbage collector. A program is made of packages that import one another, with Go's export rule, and builds for WebAssembly too. An extension for VS Code shows the compiler's messages, with their fixes, each time a file is saved, and grammars for TextMate and tree-sitter color the code as the compiler reads it. Unsafe code comes next.</p>
+        <p>Seventeen milestones lead from there to a compiler that compiles itself, after which the Go sources are deleted. Tier 1 targets are Linux on x86-64 and arm64, and macOS on arm64. Until the first stable release everything is 0.x, with no compatibility promises.</p>
+        <p><a href="https://github.com/comeback-lang/comeback">github.com/comeback-lang/comeback</a></p>
+      </div>
+      <Code lang="comeback" code={hello} />
+    </div>
+    <Milestones />
+  </div>
+</section>

@@ -28,13 +28,16 @@ lint:
     node_modules/.bin/stylelint "**/*.css"
     node tools/check-sources.mjs sites style
 
-# Check the built project page: nothing inline, nothing loaded from another origin, and
-# every link inside the site leads somewhere.
+# Check the built page: nothing inline or from another origin, and every link resolves.
 check-dist: build
     node tools/check-dist.mjs {{www}}/dist {{www_origin}}
 
 # Everything the continuous integration runs.
 check: lint check-dist
+
+# Copy the TextMate grammar from a checkout of the compiler and record its commit.
+grammar checkout="../comeback":
+    node tools/grammar.mjs {{checkout}}
 
 # Remove what the builds write.
 clean:

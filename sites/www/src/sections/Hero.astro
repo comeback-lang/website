@@ -1,0 +1,17 @@
+---
+import Code from '@comeback-lang/style/components/Code.astro';
+
+const sample = "func loadUser(id int) User ! error {\n    row := db.Query(\"SELECT ...\", id) or return\n    return parseUser(row)\n}\n\nfunc process(users inout []User) {\n    for _, u := range &users { u.Score += 1 }\n}\n\nfunc main() {\n    users := loadUsers() or { fmt.Println(err); return }\n    process(&users)        // & marks the mutation\n    ch := make(chan []User, 1)\n    go worker(ch)\n    ch <- users            // users moves into the channel\n}";
+---
+
+<section class="hero">
+  <div class="inner hero-grid">
+    <div class="hero-text">
+      <p class="eyebrow">A systems language, now being built</p>
+      <h1 class="hero-title"><span>Go's syntax.</span> <span>Rust's safety.</span> <span>No garbage collector.</span></h1>
+      <p class="lead">comeback keeps the language you already read fluently, goroutines and channels included, and checks memory safety at compile time. No lifetimes to annotate, no nil, no GC pauses.</p>
+      <p class="tagline">After you go, you come back.</p>
+    </div>
+    <Code lang="comeback" label="main.cb" note="specification v0.2" code={sample} />
+  </div>
+</section>

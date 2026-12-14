@@ -1,0 +1,64 @@
+/*
+ * Code blocks of the comeback style. Code is dark in both themes, like the terminal the
+ * cursor comes from, so its colors are one set: the code tokens.
+ */
+
+.cb-code {
+  margin: 0;
+  overflow: hidden;
+  border: var(--cb-border-width) solid var(--cb-border);
+  border-radius: var(--cb-radius-l);
+  background: var(--cb-code-bg);
+  color: var(--cb-code-fg);
+}
+
+.cb-code-accent {
+  border-color: var(--cb-accent);
+}
+
+.cb-code-label {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--cb-space-2);
+  padding: var(--cb-space-3) var(--cb-space-4) 0;
+  color: var(--cb-code-comment);
+  font-family: var(--cb-font-code);
+  font-size: var(--cb-size-xs);
+}
+
+.cb-code-label strong {
+  color: var(--cb-code-fg);
+  font-weight: var(--cb-weight-text);
+}
+
+.cb-code pre {
+  margin: 0;
+  padding: var(--cb-space-3) var(--cb-space-4) var(--cb-space-4);
+  border-radius: 0;
+  background: none;
+}
+
+.tok-comment { color: var(--cb-code-comment); }
+.tok-string { color: var(--cb-code-string); }
+.tok-number { color: var(--cb-code-number); }
+.tok-keyword { color: var(--cb-code-keyword); }
+.tok-type { color: var(--cb-code-type); }
+.tok-punct { color: var(--cb-code-punct); }
+.tok-ownership { color: var(--cb-code-ownership); }
+.tok-absence { color: var(--cb-code-absence); }
+.tok-output { color: var(--cb-code-punct); }
+.tok-error { color: var(--cb-code-error); }
+.tok-related { color: var(--cb-code-related); }
+.tok-help { color: var(--cb-code-help); }
+.tok-swap { color: var(--cb-code-absence); }
+
+.tok-strong {
+  color: var(--cb-code-fg);
+  font-weight: var(--cb-weight-strong);
+}
+
+.tok-error,
+.tok-help {
+  font-weight: var(--cb-weight-strong);
+}

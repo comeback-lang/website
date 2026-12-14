@@ -1,0 +1,25 @@
+---
+// One place where comeback departs from Go: its number and title, a paragraph (the
+// slot), and the Go and the comeback code side by side, or one above the other where the
+// page is narrow.
+
+import Code from '@comeback-lang/style/components/Code.astro';
+
+interface Props {
+  number: string;
+  title: string;
+  go: string;
+  comeback: string;
+}
+
+const { number, title, go, comeback } = Astro.props;
+---
+
+<article class="difference">
+  <h3><span class="difference-number">{number}</span> {title}</h3>
+  <p><slot /></p>
+  <div class="comparison">
+    <Code lang="comeback" label="Go" code={go} />
+    <Code lang="comeback" label="comeback" code={comeback} accent />
+  </div>
+</article>
