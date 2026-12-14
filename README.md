@@ -12,7 +12,12 @@ The sites of the comeback programming language, starting with its project page a
   `components/Code.astro` shows a block of code, colored by `highlight.mjs` and styled by
   `code.css`; `grammar/` holds the TextMate grammar of comeback it colors with.
 * `sites/www/`: the project page, an [Astro](https://astro.build) project.
-* `tools/`: the checks that `just check` runs besides the token lint.
+* `sites/www/headers.mjs`: the headers the project page is served with, its Content Security
+  Policy among them.
+* `tests/`: the tests in a browser, and in `tests/screenshots/` the approved pictures of the
+  pages.
+* `tools/`: the checks that `just check` runs besides the token lint, and the small server the
+  tests in the browser load the pages from.
 
 The repository is a set of npm workspaces, so the sites to come (a playground, a package
 site) join under `sites/` and share `style/`.
@@ -25,6 +30,7 @@ runs a script when it is installed.
 
 ```sh
 just install   # the packages of the lockfile
+just browser   # the headless Chromium of the tests, once
 just dev       # serve the project page on this machine, rebuilt on every change
 just build     # build the project page into sites/www/dist
 just check     # everything the continuous integration runs
@@ -37,7 +43,32 @@ just check     # everything the continuous integration runs
 * the sources check: no page or component writes a style or a script inline, so every style
   is in a `.css` file that the lint reads;
 * the build, and the check of the built pages: nothing inline, nothing loaded from another
-  origin, and every link inside the site leads to a page, and to the element it names.
+  origin, and every link inside the site leads to a page, and to the element it names;
+* the tests in a browser (`just test`).
+
+## Tests in a browser
+
+`just test` builds the site, serves it on this machine with the headers of production
+(`tools/serve.mjs`), and loads each page in the headless Chromium that Playwright pins. It
+checks that:
+
+* each page looks as approved: a picture of the whole page at 360, 768 and 1280 pixels wide,
+  in the light theme and in the dark one, is compared with the approved picture in
+  `tests/screenshots/`;
+* each page loads nothing from another origin and breaks no rule of its Content Security
+  Policy;
+* the theme switch changes the theme, and the next visit keeps it.
+
+A change that alters how a page looks fails the tests until its pictures are approved again:
+
+```sh
+just test-update   # rewrite the pictures from the pages as built now
+```
+
+Look at every picture that changed before you commit it. The page `/style/` shows every
+token and every component of the comeback style in one place, so a change to the style shows
+up in its pictures first. It is not linked from the project page, and it asks search engines
+not to index it.
 
 ## How code is colored
 

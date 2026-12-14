@@ -1,0 +1,189 @@
+/*
+ * The style guide page: the swatches of the color tokens, the samples of type and space.
+ * One class a token, since no style is written in the page; a test checks that every
+ * swatch the page shows has a color.
+ */
+
+.guide-section {
+  padding-block: var(--cb-space-7);
+  border-top: var(--cb-border-width) solid var(--cb-border);
+}
+
+.guide-section > h2 {
+  margin-bottom: var(--cb-space-5);
+}
+
+.guide-section h3 {
+  margin-top: var(--cb-space-6);
+  font-size: var(--cb-size-md);
+}
+
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--cb-sidebar)), 1fr));
+  gap: var(--cb-space-3);
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.swatch {
+  display: grid;
+  grid-template-columns: var(--cb-space-7) 1fr;
+  gap: 0 var(--cb-space-3);
+  align-items: center;
+  font-size: var(--cb-size-xs);
+}
+
+.swatch-chip {
+  grid-row: span 2;
+  height: var(--cb-space-7);
+  border: var(--cb-border-width) solid var(--cb-border);
+  border-radius: var(--cb-radius-m);
+}
+
+.swatch-value {
+  color: var(--cb-fg-muted);
+  font-family: var(--cb-font-code);
+}
+
+.type-samples {
+  display: grid;
+  gap: var(--cb-space-4);
+}
+
+.type-sample {
+  margin: 0;
+}
+
+.type-label,
+.space-label {
+  display: block;
+  color: var(--cb-fg-muted);
+  font-family: var(--cb-font-code);
+  font-size: var(--cb-size-xs);
+}
+
+.type-display {
+  font-family: var(--cb-font-display);
+  font-weight: var(--cb-weight-display);
+  line-height: var(--cb-leading-heading);
+  letter-spacing: var(--cb-tracking-display);
+}
+
+.type-hero { font-size: var(--cb-size-hero); }
+.type-3xl { font-size: var(--cb-size-3xl); }
+.type-2xl { font-size: var(--cb-size-2xl); }
+.type-xl { font-size: var(--cb-size-xl); }
+.type-lg { font-size: var(--cb-size-lg); }
+.type-md { font-size: var(--cb-size-md); }
+.type-base { font-size: var(--cb-size-base); }
+.type-sm { font-size: var(--cb-size-sm); }
+.type-xs { font-size: var(--cb-size-xs); }
+
+.type-code {
+  font-family: var(--cb-font-code);
+  font-size: var(--cb-size-sm);
+}
+
+.spaces {
+  display: grid;
+  gap: var(--cb-space-2);
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.space-bar {
+  display: block;
+  height: var(--cb-space-3);
+  border-radius: var(--cb-radius-s);
+  background: var(--cb-accent);
+}
+
+.radii {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cb-space-5);
+}
+
+.radius-box {
+  width: var(--cb-space-8);
+  height: var(--cb-space-8);
+  border: var(--cb-border-width) solid var(--cb-border-strong);
+  background: var(--cb-surface);
+}
+
+.radius-s { border-radius: var(--cb-radius-s); }
+.radius-m { border-radius: var(--cb-radius-m); }
+.radius-l { border-radius: var(--cb-radius-l); }
+
+.guide-wordmark .wordmark {
+  width: auto;
+  height: var(--cb-size-3xl);
+}
+
+.guide-wordmark .wordmark-word {
+  fill: var(--cb-fg);
+}
+
+.guide-wordmark .wordmark-cursor {
+  fill: var(--cb-accent);
+}
+
+.guide-stack {
+  display: grid;
+  gap: var(--cb-space-5);
+}
+
+/* The swatches, one a color token. */
+
+.swatch-ink { background: var(--cb-ink); }
+.swatch-paper { background: var(--cb-paper); }
+.swatch-green { background: var(--cb-green); }
+.swatch-green-bright { background: var(--cb-green-bright); }
+.swatch-code-fg { background: var(--cb-code-fg); }
+.swatch-code-comment { background: var(--cb-code-comment); }
+.swatch-code-keyword { background: var(--cb-code-keyword); }
+.swatch-code-ownership { background: var(--cb-code-ownership); }
+.swatch-code-absence { background: var(--cb-code-absence); }
+.swatch-code-string { background: var(--cb-code-string); }
+.swatch-code-number { background: var(--cb-code-number); }
+.swatch-code-type { background: var(--cb-code-type); }
+.swatch-code-punct { background: var(--cb-code-punct); }
+.swatch-code-error { background: var(--cb-code-error); }
+.swatch-code-related { background: var(--cb-code-related); }
+.swatch-code-help { background: var(--cb-code-help); }
+.swatch-bg { background: var(--cb-bg); }
+.swatch-surface { background: var(--cb-surface); }
+.swatch-sunken { background: var(--cb-sunken); }
+.swatch-fg { background: var(--cb-fg); }
+.swatch-fg-muted { background: var(--cb-fg-muted); }
+.swatch-fg-subtle { background: var(--cb-fg-subtle); }
+.swatch-border { background: var(--cb-border); }
+.swatch-border-strong { background: var(--cb-border-strong); }
+.swatch-accent { background: var(--cb-accent); }
+.swatch-accent-hover { background: var(--cb-accent-hover); }
+.swatch-accent-soft { background: var(--cb-accent-soft); }
+.swatch-on-accent { background: var(--cb-on-accent); }
+.swatch-link { background: var(--cb-link); }
+.swatch-error { background: var(--cb-error); }
+.swatch-error-soft { background: var(--cb-error-soft); }
+.swatch-warning { background: var(--cb-warning); }
+.swatch-warning-soft { background: var(--cb-warning-soft); }
+.swatch-info { background: var(--cb-info); }
+.swatch-info-soft { background: var(--cb-info-soft); }
+.swatch-code-bg { background: var(--cb-code-bg); }
+.swatch-focus { background: var(--cb-focus); }
+
+/* The space scale, one bar a step. */
+.space-1 { width: var(--cb-space-1); }
+.space-2 { width: var(--cb-space-2); }
+.space-3 { width: var(--cb-space-3); }
+.space-4 { width: var(--cb-space-4); }
+.space-5 { width: var(--cb-space-5); }
+.space-6 { width: var(--cb-space-6); }
+.space-7 { width: var(--cb-space-7); }
+.space-8 { width: var(--cb-space-8); }

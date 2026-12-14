@@ -32,8 +32,21 @@ lint:
 check-dist: build
     node tools/check-dist.mjs {{www}}/dist {{www_origin}}
 
+# The CI passes --with-deps, which installs the system libraries the browser needs as well.
+# Download the browser of the tests, the headless Chromium that Playwright pins.
+browser *flags:
+    node_modules/.bin/playwright install {{flags}} --only-shell chromium
+
+# The pages in a browser, under their headers: looks, origins, policy and the theme switch.
+test: build
+    node_modules/.bin/playwright test
+
+# Rewrite the reference images from the pages as built now; approve them before a commit.
+test-update: build
+    node_modules/.bin/playwright test --update-snapshots
+
 # Everything the continuous integration runs.
-check: lint check-dist
+check: lint check-dist test
 
 # Copy the TextMate grammar from a checkout of the compiler and record its commit.
 grammar checkout="../comeback":

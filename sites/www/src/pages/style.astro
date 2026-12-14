@@ -1,0 +1,158 @@
+---
+// The style guide of the comeback sites, at /style/: the tokens and every component, in the
+// theme the switch sets. The tests in the browser photograph it at three widths in both
+// themes, so a change to the style shows here. It asks search engines not to index it.
+//
+// The values of the tokens are read from tokens.css when the site is built, never copied.
+// The code samples are real: a run program of the compiler with its output, and a message
+// of cb with its fix, as cb printed them.
+
+import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
+import Code from '@comeback-lang/style/components/Code.astro';
+import Page from '../layouts/Page.astro';
+import Wordmark from '../components/Wordmark.astro';
+import Difference from '../components/Difference.astro';
+import Milestones from '../components/Milestones.astro';
+import '../styles/style-guide.css';
+
+const tokens = readFileSync(createRequire(import.meta.url).resolve('@comeback-lang/style/tokens.css'), 'utf8');
+// The first :root block holds what both themes share, the second the light theme, and the
+// block for data-theme="dark" the dark one.
+const blocks = [...tokens.matchAll(/^(:root(?:\[data-theme="dark"\])?) \{\n([\s\S]*?)^\}/gm)];
+const values = (body: string) => new Map([...body.matchAll(/--cb-([a-z0-9-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]));
+const shared = values(blocks[0][2]);
+const light = values(blocks[1][2]);
+const dark = values(blocks[2][2]);
+const isColor = (value: string) => value.startsWith('#');
+
+const brand = [...shared].filter(([name, value]) => !name.startsWith('code-') && isColor(value));
+const code = [...shared].filter(([name, value]) => name.startsWith('code-') && isColor(value));
+const theme = [...light].filter(([, value]) => isColor(value)).map(([name, value]) => [name, `light ${value}, dark ${dark.get(name)}`]);
+const spaces = [...shared].filter(([name]) => name.startsWith('space-'));
+
+const sizes = [
+  ['hero', 'type-display type-hero'],
+  ['3xl', 'type-display type-3xl'],
+  ['2xl', 'type-display type-2xl'],
+  ['xl', 'type-display type-xl'],
+  ['lg', 'type-display type-lg'],
+  ['md', 'type-md'],
+  ['base', 'type-base'],
+  ['sm', 'type-sm'],
+  ['xs', 'type-xs'],
+];
+
+const program = "// or return: when a step fails, its error goes back to the caller, so the steps that do\n// the work read straight down with no error check between them. The caller decides what\n// an error means.\npackage main\n\ntype BadDigit struct {\n\ttext   string\n\tcolumn int\n}\n\nfunc parse(text string) int ! BadDigit {\n\tn := 0\n\tfor i := 0; i < len(text); i++ {\n\t\tc := text[i]\n\t\tif c < '0' || c > '9' {\n\t\t\treturn BadDigit{text, i + 1}\n\t\t}\n\t\tn = n*10 + int(c-'0')\n\t}\n\treturn n\n}\n\nfunc add(a string, b string) int ! BadDigit {\n\tx := parse(a) or return\n\ty := parse(b) or return\n\treturn x + y\n}\n\nfunc main() {\n\tprintln(\"19 + 23 =\", add(\"19\", \"23\") or { -1 })\n\tsum := add(\"19\", \"2x\") or {\n\t\tprintln(\"not a number:\", err.text, \"at column\", err.column)\n\t\t0\n\t}\n\tprintln(\"19 + 2x =\", sum)\n}\n\n$ cb run main.cb\n19 + 23 = 42\nnot a number: 2x at column 2\n19 + 2x = 0";
+const session = "$ cb build main.cb\n$ ./main\n19 + 23 = 42\nnot a number: 2x at column 2\n19 + 2x = 0";
+const message = "error[E0502]: `+` needs a value on each side, and `x` may hold an error\n  at main.cb:17:9\n   |\n15 |     x := parse(a)\n   |     ~ `x` is declared here, as an `int ! BadDigit`\n16 |     y := parse(b) or return\n17 |     return x + y\n   |            ^ this is an `int ! BadDigit`: an `int`, or an error of type `BadDigit`\n   |\nnote: a result is handled before its value is used: the program says what happens when it holds an error\nhelp: `x or { ... }` gives a value to use in its place, and `if v := x { ... }` runs only when the value is there\nhelp: to pass the error on to the caller, write `or return` where `x` is declared\n   |\n15 |     x := parse(a) or return\n   |                   +++++++++\n\ncb: found 1 error; run `cb explain E0502` to read more about it";
+const goSample = "x, err := parse(s)\nif err != nil {\n    return err\n}";
+const cbSample = "x := parse(s) or return";
+---
+
+<Page title="The comeback style" noindex>
+  <section class="hero">
+    <div class="inner prose">
+      <p class="eyebrow">Style guide</p>
+      <h1>The comeback style</h1>
+      <p class="lead">The tokens and the components of the comeback sites, in the theme the switch above sets. The tests photograph this page at three widths in both themes.</p>
+    </div>
+  </section>
+
+  <section class="guide-section" id="colors">
+    <div class="inner">
+      <h2>Colors</h2>
+      <h3>Brand</h3>
+      <ul class="swatches">
+        {brand.map(([name, value]) => <li class="swatch"><span class={`swatch-chip swatch-${name}`}></span><code>--cb-{name}</code><span class="swatch-value">{value}</span></li>)}
+      </ul>
+      <h3>Theme</h3>
+      <ul class="swatches">
+        {theme.map(([name, value]) => <li class="swatch"><span class={`swatch-chip swatch-${name}`}></span><code>--cb-{name}</code><span class="swatch-value">{value}</span></li>)}
+      </ul>
+      <h3>Code, the same in both themes</h3>
+      <ul class="swatches">
+        {code.map(([name, value]) => <li class="swatch"><span class={`swatch-chip swatch-${name}`}></span><code>--cb-{name}</code><span class="swatch-value">{value}</span></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="guide-section" id="type">
+    <div class="inner">
+      <h2>Type</h2>
+      <div class="type-samples">
+        {sizes.map(([size, classes]) => <p class={`type-sample ${classes}`}><span class="type-label">--cb-size-{size}</span>After you go, you come back.</p>)}
+        <p class="type-sample type-code"><span class="type-label">--cb-font-code</span>x := parse(s) or return</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="guide-section" id="space">
+    <div class="inner">
+      <h2>Space and shape</h2>
+      <ul class="spaces">
+        {spaces.map(([name, value]) => <li><span class="space-label">--cb-{name}: {value}</span><span class={`space-bar ${name}`}></span></li>)}
+      </ul>
+      <h3>Corners</h3>
+      <div class="radii">
+        <div class="radius-box radius-s"></div>
+        <div class="radius-box radius-m"></div>
+        <div class="radius-box radius-l"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="guide-section" id="text">
+    <div class="inner prose">
+      <h2>Text</h2>
+      <h3>A third level heading</h3>
+      <p>A paragraph of body text with <a href="#text">a link</a>, <strong>strong words</strong> and <code>inline code</code>. Lines of prose stop at the measure, so they stay easy to read on a wide screen.</p>
+      <ul>
+        <li>An item of a list</li>
+        <li>Another item</li>
+      </ul>
+      <ol>
+        <li>A first step</li>
+        <li>A second step</li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="guide-section" id="code">
+    <div class="inner guide-stack">
+      <h2>Code</h2>
+      <Code lang="comeback" label="main.cb" note="a label and a note" code={program} />
+      <Code lang="terminal" code={session} />
+      <Code lang="diagnostic" label="$ cb build main.cb" note="a message of cb with its fix" code={message} />
+    </div>
+  </section>
+
+  <section class="guide-section" id="components">
+    <div class="inner">
+      <h2>Components</h2>
+      <h3>Wordmark</h3>
+      <div class="guide-wordmark"><Wordmark /></div>
+      <h3>Eyebrow, lead and tagline</h3>
+      <p class="eyebrow">An eyebrow</p>
+      <p class="lead">A lead paragraph, a little larger than the body text.</p>
+      <p class="tagline">After you go, you come back.</p>
+      <h3>Cards</h3>
+      <div class="grid">
+        <article class="card"><h3>A card</h3><p>A short title and a sentence or two, on the surface color.</p></article>
+        <article class="card"><h3>Another card</h3><p>Cards sit in a grid that wraps when a column would get too narrow.</p></article>
+        <article class="card"><h3>A third card</h3><p>No media query decides where it wraps.</p></article>
+      </div>
+      <h3>Principles</h3>
+      <div class="grid">
+        <article class="principle"><h3>A principle</h3><p>A rule of the design, under a line in the accent color.</p></article>
+        <article class="principle"><h3>Another principle</h3><p>Principles share the grid of the cards.</p></article>
+      </div>
+      <h3>Comparison</h3>
+      <Difference number="00" title="Go beside comeback" go={goSample} comeback={cbSample}>The Go code first, then the comeback code, framed in the accent color.</Difference>
+      <h3>Milestones</h3>
+      <Milestones />
+      <h3>Signature</h3>
+      <p class="signature"><span class="signature-name">A name</span> <span class="signature-role">a role</span></p>
+    </div>
+  </section>
+</Page>

@@ -1,17 +1,20 @@
 ---
-// The head of every page of cblang.dev: the wordmark, the links to the sections, and
-// the switch between the light and the dark theme, which public/theme.js shows and runs.
-// Without scripts the switch stays hidden and the page follows the system.
+// The head of every page of cblang.dev: the wordmark, the links to the sections of the
+// home page, and the switch between the light and the dark theme, which public/theme.js
+// shows and runs. Without scripts the switch stays hidden and the page follows the system.
+//
+// The links name the home page as well as the section, so they lead there from any page; on
+// the home page itself the browser only scrolls.
 
 import Wordmark from './Wordmark.astro';
 import '../styles/header.css';
 
 const links = [
-  ['#foreword', 'foreword'],
-  ['#vision', 'vision'],
-  ['#differences', 'differences'],
-  ['#status', 'status'],
-  ['#acknowledgements', 'credits'],
+  ['/#foreword', 'foreword'],
+  ['/#vision', 'vision'],
+  ['/#differences', 'differences'],
+  ['/#status', 'status'],
+  ['/#acknowledgements', 'credits'],
 ];
 ---
 
