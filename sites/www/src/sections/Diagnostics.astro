@@ -1,7 +1,7 @@
 ---
 import Code from '@comeback-lang/style/components/Code.astro';
 
-const message = "error[E0501]: use of moved value `users`\n  at main.cb:12:21\n   |\n10 |     archive(users)\n   |             ~~~~~ `users` is moved into `archive` here\n11 |\n12 |     fmt.Println(len(users))\n   |                     ^^^^^ used here, after the move\n   |\nnote: `archive` takes its parameter by `sink`, which\n      transfers ownership\nhelp: if `archive` should not consume the value,\n      pass a copy: `archive(clone(users))`";
+const message = "error[E0703]: `users` is used after it was moved\n  at main.cb:18:14\n   |\n16 |     archive(users)\n   |             ~~~~~ `users` is moved here\n17 |\n18 |     println(len(users))\n   |                 ^^^^^ `users` holds no value here\n   |\nnote: a slice is a move type: each value has one owner, and a value that is moved is no longer where it was\nhelp: to keep `users`, move a copy of it: `clone(users)`\nhelp: a function that only reads a value borrows it: a parameter without `sink` leaves `users` with its caller\n\ncb: found 1 error; run `cb explain E0703` to read more about it";
 ---
 
 <section class="section" id="diagnostics">
@@ -10,7 +10,7 @@ const message = "error[E0501]: use of moved value `users`\n  at main.cb:12:21\n 
       <p class="eyebrow">Diagnostics</p>
       <h2>The compiler explains itself.</h2>
       <p>comeback asks you to accept an ownership model stricter than Rust's, and its messages are what make that fair. Each one has a stable code, names the things involved by the names your program gives them, shows both sides of a conflict, and offers a fix as code.</p>
-      <p>Every fix the compiler suggests is applied and compiled by its test suite. <code>cb explain E0501</code> prints the rule with an example of the mistake and of the fix, and <code>--diagnostics=json</code> gives editors the same information.</p>
+      <p>Every fix the compiler suggests is applied and compiled by its test suite. <code>cb explain E0703</code> prints the rule with an example of the mistake and of the fix, and <code>--diagnostics=json</code> gives editors the same information.</p>
     </div>
     <Code lang="diagnostic" label="$ cb build main.cb" note="ownership check, milestone 5" code={message} />
   </div>
