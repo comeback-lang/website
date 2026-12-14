@@ -1,0 +1,9 @@
+# Installed packages and what the builds write.
+node_modules/
+dist/
+.astro/
+
+# What the browser tests write.
+test-results/
+playwright-report/
+blob-report/

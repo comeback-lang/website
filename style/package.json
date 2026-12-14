@@ -1,0 +1,18 @@
+{
+  "name": "@comeback-lang/style",
+  "version": "0.0.0",
+  "private": true,
+  "description": "The comeback style: the design tokens, the base stylesheet and the fonts every comeback site uses.",
+  "license": "BSD-3-Clause",
+  "type": "module",
+  "exports": {
+    "./tokens.css": "./tokens.css",
+    "./base.css": "./base.css",
+    "./fonts.css": "./fonts.css"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "5.3.2",
+    "@fontsource-variable/jetbrains-mono": "5.3.1",
+    "@fontsource-variable/sora": "5.3.1"
+  }
+}

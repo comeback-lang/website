@@ -1,0 +1,9 @@
+/*
+ * The fonts of the comeback style, served from our own origin. Each package declares its
+ * variable font in subsets by script, so a reader's browser downloads only the subsets the
+ * page uses. The license of each font, the SIL Open Font License 1.1, is in its package.
+ */
+
+@import "@fontsource-variable/sora";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/jetbrains-mono";

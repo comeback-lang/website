@@ -1,0 +1,18 @@
+{
+  "name": "comeback-websites",
+  "private": true,
+  "description": "The comeback websites: the project page at cblang.dev, and later the other comeback sites.",
+  "license": "BSD-3-Clause AND CC-BY-4.0",
+  "type": "module",
+  "workspaces": [
+    "style",
+    "sites/www"
+  ],
+  "engines": {
+    "node": "^22.23.4 || ^24.15.0 || >=26.0.0"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "stylelint": "18.2.0"
+  }
+}

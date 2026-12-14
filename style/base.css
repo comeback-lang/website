@@ -1,0 +1,103 @@
+/*
+ * The base stylesheet of the comeback style: what every element looks like before a
+ * component styles it. It uses the tokens and nothing else, as every stylesheet does.
+ */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--cb-bg);
+  color: var(--cb-fg);
+  font-family: var(--cb-font-text);
+  font-size: var(--cb-size-base);
+  font-weight: var(--cb-weight-text);
+  line-height: var(--cb-leading-text);
+}
+
+h1,
+h2,
+h3 {
+  margin: 0 0 var(--cb-space-4);
+  font-family: var(--cb-font-display);
+  font-weight: var(--cb-weight-display);
+  line-height: var(--cb-leading-heading);
+  letter-spacing: var(--cb-tracking-display);
+}
+
+h1 {
+  font-size: var(--cb-size-2xl);
+}
+
+h2 {
+  font-size: var(--cb-size-xl);
+}
+
+h3 {
+  font-size: var(--cb-size-lg);
+}
+
+p,
+ul,
+ol {
+  margin: 0 0 var(--cb-space-4);
+  max-width: var(--cb-measure);
+}
+
+strong,
+b {
+  font-weight: var(--cb-weight-strong);
+}
+
+a {
+  color: var(--cb-link);
+  transition: color var(--cb-duration) var(--cb-ease);
+}
+
+a:hover {
+  color: var(--cb-accent-hover);
+}
+
+:focus-visible {
+  outline: var(--cb-focus-width) solid var(--cb-focus);
+  outline-offset: var(--cb-focus-width);
+}
+
+code,
+kbd,
+samp,
+pre {
+  font-family: var(--cb-font-code);
+  font-size: var(--cb-size-sm);
+}
+
+:not(pre) > code {
+  padding: 0 var(--cb-space-1);
+  border-radius: var(--cb-radius-s);
+  background: var(--cb-sunken);
+}
+
+pre {
+  margin: 0 0 var(--cb-space-4);
+  padding: var(--cb-space-4);
+  overflow-x: auto;
+  border-radius: var(--cb-radius-m);
+  background: var(--cb-code-bg);
+  color: var(--cb-code-fg);
+  line-height: var(--cb-leading-code);
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}

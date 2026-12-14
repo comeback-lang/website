@@ -1,0 +1,181 @@
+/*
+ * The comeback style: design tokens.
+ *
+ * Approved on 2026-12-13. One vocabulary for every comeback site: the project page, the
+ * learning site, the error index, the package site and the playground. Sites use these
+ * custom properties and nothing else for color, type, size and space; the stylelint rules
+ * of this repository refuse any other value in every other stylesheet.
+ *
+ * Sources: the brand (graphic-assets/README.md): Ink #111318, Paper #F4F4F0, Green #15803D,
+ * Bright green #4ADE80; the wordmark is Sora SemiBold with a green block cursor. The page
+ * text is Inter and the code JetBrains Mono, as on the project page. All three fonts are
+ * under the SIL Open Font License and are served from our own origin, never from a font
+ * service: fonts.css loads their variable versions, whose families are named "Sora
+ * Variable", "Inter Variable" and "JetBrains Mono Variable"; a copy installed on the
+ * reader's system is the second choice.
+ *
+ * Contrast (WCAG 2.2, checked by script): every text color below reaches 4.5:1 on the
+ * surfaces it is meant for, and every input border 3:1. Brand green as text reaches 4.55:1
+ * on the page but not on the sunken surface, so links in the light theme use the deeper
+ * green, and brand green marks things (the cursor, a filled button) rather than text.
+ */
+
+:root {
+  /* Brand, the same in both themes. */
+  --cb-ink: #111318;
+  --cb-paper: #F4F4F0;
+  --cb-green: #15803D;
+  --cb-green-bright: #4ADE80;
+
+  /* Type. */
+  --cb-font-display: "Sora Variable", "Sora", ui-sans-serif, system-ui, sans-serif;
+  --cb-font-text: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --cb-font-code: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --cb-weight-text: 400;
+  --cb-weight-strong: 600;
+  --cb-weight-display: 600;
+
+  --cb-size-xs: 0.8125rem;   /* 13px: metadata, badges */
+  --cb-size-sm: 0.875rem;    /* 14px: code, captions, navigation */
+  --cb-size-base: 1rem;      /* 16px: body text */
+  --cb-size-md: 1.125rem;    /* 18px: lead paragraphs */
+  --cb-size-lg: 1.375rem;    /* 22px: third level headings */
+  --cb-size-xl: 1.75rem;     /* 28px: second level headings */
+  --cb-size-2xl: 2.25rem;    /* 36px: page titles */
+  --cb-size-3xl: 3rem;       /* 48px: the project page's headline */
+
+  --cb-leading-text: 1.6;
+  --cb-leading-code: 1.55;
+  --cb-leading-heading: 1.2;
+  --cb-tracking-display: -0.015em;
+
+  /* Space, on a grid of 4px. */
+  --cb-space-1: 0.25rem;
+  --cb-space-2: 0.5rem;
+  --cb-space-3: 0.75rem;
+  --cb-space-4: 1rem;
+  --cb-space-5: 1.5rem;
+  --cb-space-6: 2rem;
+  --cb-space-7: 3rem;
+  --cb-space-8: 4rem;
+
+  /* Shape. Corners stay small: the brand's mark is a square block cursor. */
+  --cb-radius-s: 3px;
+  --cb-radius-m: 6px;
+  --cb-radius-l: 10px;
+  --cb-border-width: 1px;
+  --cb-focus-width: 2px;
+  --cb-cursor-width: 0.55em; /* the block cursor motif, as in the wordmark */
+
+  /* Layout. */
+  --cb-measure: 72ch;        /* the longest line of prose */
+  --cb-page: 76rem;          /* the widest page */
+  --cb-sidebar: 17rem;
+
+  /* Motion, which stops when the reader asks for less. */
+  --cb-duration: 120ms;
+  --cb-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  /* Code blocks are dark in both themes, like the terminal the cursor comes from.
+   * The colors of code are therefore one set. */
+  --cb-code-fg: #E8E8E3;
+  --cb-code-comment: #8B909A;
+  --cb-code-keyword: #93B4FF;
+  --cb-code-ownership: #4ADE80;  /* inout, sink, &, clone, shared, view, from */
+  --cb-code-absence: #F5B95F;    /* or, ?, ! : optionals and results */
+  --cb-code-string: #F0A58F;
+  --cb-code-number: #D7A6F5;
+  --cb-code-type: #79D0DC;
+  --cb-code-punct: #B4B7BE;
+  --cb-code-error: #FF8A80;      /* a diagnostic's headline and its ^ marks */
+  --cb-code-related: #8DB2FF;    /* a diagnostic's ~ marks and their labels */
+  --cb-code-help: #4ADE80;       /* help: and the + of a suggested fix */
+}
+
+/* The light theme is the default. */
+:root {
+  color-scheme: light;
+  --cb-bg: #F4F4F0;
+  --cb-surface: #FBFBF8;
+  --cb-sunken: #EAEAE3;
+  --cb-fg: #111318;
+  --cb-fg-muted: #4D515A;
+  --cb-fg-subtle: #62666F;
+  --cb-border: #D9D9D0;
+  --cb-border-strong: #8A8A80;
+  --cb-accent: #15803D;
+  --cb-accent-hover: #166534;
+  --cb-accent-soft: #DDF1E3;
+  --cb-on-accent: #FFFFFF;
+  --cb-link: #166534;
+  --cb-error: #B42318;
+  --cb-error-soft: #FBE4E1;
+  --cb-warning: #935300;
+  --cb-warning-soft: #F8ECD5;
+  --cb-info: #1D4ED8;
+  --cb-info-soft: #E2EAFB;
+  --cb-code-bg: #111318;
+  --cb-focus: #15803D;
+  --cb-shadow: 0 1px 2px rgb(17 19 24 / 0.06), 0 4px 16px rgb(17 19 24 / 0.06);
+}
+
+/* The dark theme: chosen by the reader, or by the system when the reader has not chosen. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --cb-bg: #111318;
+  --cb-surface: #181B21;
+  --cb-sunken: #0C0D11;
+  --cb-fg: #F4F4F0;
+  --cb-fg-muted: #B4B7BE;
+  --cb-fg-subtle: #8E929B;
+  --cb-border: #2C3038;
+  --cb-border-strong: #666C77;
+  --cb-accent: #4ADE80;
+  --cb-accent-hover: #86EFAC;
+  --cb-accent-soft: #12301E;
+  --cb-on-accent: #111318;
+  --cb-link: #4ADE80;
+  --cb-error: #FF8A80;
+  --cb-error-soft: #3A1715;
+  --cb-warning: #F5B95F;
+  --cb-warning-soft: #36260C;
+  --cb-info: #8DB2FF;
+  --cb-info-soft: #16223D;
+  --cb-code-bg: #1B1E25;
+  --cb-focus: #4ADE80;
+  --cb-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 16px rgb(0 0 0 / 0.3);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --cb-bg: #111318;
+    --cb-surface: #181B21;
+    --cb-sunken: #0C0D11;
+    --cb-fg: #F4F4F0;
+    --cb-fg-muted: #B4B7BE;
+    --cb-fg-subtle: #8E929B;
+    --cb-border: #2C3038;
+    --cb-border-strong: #666C77;
+    --cb-accent: #4ADE80;
+    --cb-accent-hover: #86EFAC;
+    --cb-accent-soft: #12301E;
+    --cb-on-accent: #111318;
+    --cb-link: #4ADE80;
+    --cb-error: #FF8A80;
+    --cb-error-soft: #3A1715;
+    --cb-warning: #F5B95F;
+    --cb-warning-soft: #36260C;
+    --cb-info: #8DB2FF;
+    --cb-info-soft: #16223D;
+    --cb-code-bg: #1B1E25;
+    --cb-focus: #4ADE80;
+    --cb-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 16px rgb(0 0 0 / 0.3);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --cb-duration: 0ms;
+  }
+}
