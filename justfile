@@ -4,6 +4,13 @@
 www := "sites/www"
 www_origin := "https://cblang.dev"
 
+# Where `just publish` copies the project page: the SSH host cblang-publish, which only the
+# publisher's ~/.ssh/config defines, so that the server's address, the login and the key are
+# in no file of this repository; and the folder Caddy serves, which deploy/cblang.dev.caddy
+# names too.
+publish_host := "cblang-publish"
+publish_dir := "/var/www/comeback"
+
 # No recipe lets Astro send its usage telemetry.
 export ASTRO_TELEMETRY_DISABLED := "1"
 
@@ -23,10 +30,11 @@ dev:
 build:
     npm run build --workspace={{www}}
 
-# The token lint of every stylesheet, and no style or script written inline in a page.
+# The token lint, no style or script inline in a page, and the same headers in the Caddy block.
 lint:
     node_modules/.bin/stylelint "**/*.css"
     node tools/check-sources.mjs sites style
+    node tools/check-caddy.mjs deploy/cblang.dev.caddy {{www}}/headers.mjs
 
 # Check the built page: nothing inline or from another origin, and every link resolves.
 check-dist: build
@@ -47,6 +55,23 @@ test-update: build
 
 # Everything the continuous integration runs.
 check: lint check-dist test
+
+# rsync sends only what changed, puts the new files in place together at the end, and then
+# removes what the build no longer has. Flags go to rsync: --dry-run lists the changes only.
+# Copy the project page to the server, from a commit that passes every check.
+publish *flags: _publisher _committed check
+    @echo "publishing the build of $(git rev-parse --short HEAD) to {{publish_host}}:{{publish_dir}}"
+    rsync --recursive --links --times --perms --chmod=D755,F644 --checksum \
+        --delete-after --delay-updates --itemize-changes {{flags}} \
+        {{www}}/dist/ {{publish_host}}:{{publish_dir}}/
+
+# Stop unless the SSH configuration of this machine defines the host of the publisher.
+_publisher:
+    @test "$(ssh -G {{publish_host}} 2>/dev/null | awk '$1 == "hostname" { print $2 }')" != "{{publish_host}}" || { echo "publish: this machine defines no SSH host {{publish_host}}; only the publisher of cblang.dev has it" >&2; exit 1; }
+
+# Stop when the working tree differs from its commit, so that what is published is a commit.
+_committed:
+    @test -z "$(git status --porcelain)" || { echo "publish: the working tree has changes; commit them first" >&2; exit 1; }
 
 # Copy the TextMate grammar from a checkout of the compiler and record its commit.
 grammar checkout="../comeback":

@@ -14,6 +14,8 @@ The sites of the comeback programming language, starting with its project page a
 * `sites/www/`: the project page, an [Astro](https://astro.build) project.
 * `sites/www/headers.mjs`: the headers the project page is served with, its Content Security
   Policy among them.
+* `deploy/cblang.dev.caddy`: the site block of cblang.dev for Caddy, which sets the same
+  headers.
 * `tests/`: the tests in a browser, and in `tests/screenshots/` the approved pictures of the
   pages.
 * `tools/`: the checks that `just check` runs besides the token lint, and the small server the
@@ -42,6 +44,8 @@ just check     # everything the continuous integration runs
   color, a length, a font, a weight, a size or a leading of its own; it uses the tokens;
 * the sources check: no page or component writes a style or a script inline, so every style
   is in a `.css` file that the lint reads;
+* the Caddy check: the site block in `deploy/` sets every header of `sites/www/headers.mjs`
+  to the same value, so production serves the pages under the policy they are tested under;
 * the build, and the check of the built pages: nothing inline, nothing loaded from another
   origin, and every link inside the site leads to a page, and to the element it names;
 * the tests in a browser (`just test`).
@@ -91,6 +95,25 @@ are colored by the same module, after the styles of `cb` in a terminal.
 
 The sites are served under a Content Security Policy that allows nothing inline and nothing
 from another origin, and the checks hold the build to it.
+
+## Publishing
+
+cblang.dev is served by Caddy from `/var/www/comeback` on its server, with the site block of
+`deploy/cblang.dev.caddy`; that block imports the snippet `security_headers` of the server's
+Caddyfile. Anyone may propose changes to the sites, and only the publisher publishes them:
+
+```sh
+just publish --dry-run   # list what would change on the server, and change nothing
+just publish             # copy the page to the server
+```
+
+`just publish` copies the page to the SSH host `cblang-publish`, which only the publisher's
+`~/.ssh/config` defines: the address of the server, the login and the key are in no file of
+this repository, and on a machine without that host `just publish` stops at once. It also
+stops unless the working tree is clean, so that what is published is a commit, and runs
+`just check` first. rsync then sends only what changed, over SSH, puts the new files in place
+together at the end, and removes from the server what the build no longer has: the folder on
+the server is an exact copy of `sites/www/dist`.
 
 ## Licenses
 
