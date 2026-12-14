@@ -1,0 +1,197 @@
+// Makes the programs that run in the project page, and checks the files it made:
+//
+//	node tools/samples.mjs make <comeback checkout> <samples dir>
+//	node tools/samples.mjs check <samples dir>
+//
+// <samples dir>/programs.json names run cases of the compiler, each with a mistake to plant
+// and the code of the error that mistake must give. make refuses a checkout with changes, so
+// that the commit the page names is the code that built the programs, and builds cb there.
+// Then, for each program, it builds a module for wasm32-wasip1 with -O and strips its debug
+// information; runs the program natively, and the module under WASI with the checkout's own
+// runner on Node; compares both with the expected output of the run case; plants the mistake
+// and keeps cb's message for it. It writes beside programs.json <name>.cb, <name>.out,
+// <name>.wasm and <name>.planted.txt, and manifest.json with the commit, its date, the
+// versions of the tools and the SHA-256 of each module. These files are committed, so the
+// site builds without the compiler and without LLVM.
+//
+// check makes sure that every file is there, that each module is the one the manifest
+// names, and that nothing else is in the folder.
+
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdtemp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+
+const made = ['.cb', '.out', '.wasm', '.planted.txt'];
+const usage = 'usage: node tools/samples.mjs make <comeback checkout> <samples dir>\n       node tools/samples.mjs check <samples dir>';
+
+function fail(message) {
+  console.error(`samples: ${message}`);
+  process.exit(1);
+}
+
+// run runs a command to its end and gives back its status and output. cb colors nothing
+// when NO_COLOR is set, so a message is kept as plain text.
+function run(command, args, options = {}) {
+  const result = spawnSync(command, args, { encoding: 'utf8', env: { ...process.env, NO_COLOR: '1' }, ...options });
+  if (result.error) fail(`cannot run ${command}: ${result.error.message}`);
+  return result;
+}
+
+function firstLine(text) {
+  return text.split('\n').find((line) => line.trim() !== '') ?? '';
+}
+
+function sha256(bytes) {
+  return createHash('sha256').update(bytes).digest('hex');
+}
+
+async function programsOf(dir) {
+  const programs = JSON.parse(await readFile(join(dir, 'programs.json'), 'utf8'));
+  for (const p of programs) {
+    if (!/^[a-z0-9_]+$/.test(p.name ?? '')) fail(`programs.json names a program ${JSON.stringify(p.name)}; a name is the name of a run case`);
+    if (typeof p.plant?.find !== 'string' || typeof p.plant?.replace !== 'string') fail(`the program ${p.name} has no planted mistake, as { "find": ..., "replace": ... }`);
+    if (!/^E\d{4}$/.test(p.code ?? '')) fail(`the program ${p.name} names no error code for its planted mistake`);
+  }
+  return programs;
+}
+
+async function make(checkout, dir) {
+  const programs = await programsOf(dir);
+  const git = (...args) => {
+    const result = run('git', ['-C', checkout, ...args]);
+    if (result.status !== 0) fail(`git ${args.join(' ')} failed in ${checkout}:\n${result.stderr}`);
+    return result.stdout.trim();
+  };
+  const clean = () => {
+    if (git('status', '--porcelain') !== '') {
+      fail(`${checkout} has changes; commit them or set them aside, so that the commit the page names is the code that built the programs`);
+    }
+  };
+  clean();
+  const commit = git('rev-parse', 'HEAD');
+  const date = git('show', '-s', '--format=%cs', 'HEAD');
+
+  const build = run('just', ['build'], { cwd: checkout });
+  if (build.status !== 0) fail(`just build failed in ${checkout}:\n${build.stderr}`);
+  clean();
+  const cb = join(checkout, '_OUT', 'cb');
+  const runner = join(checkout, 'tests', 'wasi', 'run.mjs');
+  const tools = {
+    cb: firstLine(run(cb, ['version']).stdout),
+    clang: firstLine(run('clang', ['--version']).stdout),
+    'llvm-strip': run('llvm-strip', ['--version']).stdout.match(/LLVM version \S+/)?.[0] ?? 'unknown',
+    node: process.version,
+  };
+
+  const cases = join(checkout, 'tests', 'run');
+  const caseFiles = await readdir(cases);
+  const work = await mkdtemp(join(tmpdir(), 'cb-samples-'));
+  const entries = [];
+  try {
+    for (const p of programs) {
+      const others = caseFiles.filter((f) => f.startsWith(`${p.name}.`) && f !== `${p.name}.cb` && f !== `${p.name}.out`);
+      if (others.length > 0) fail(`${p.name} expects more than its output (${others.join(', ')}); the page shows only programs that end well and write nothing on standard error`);
+      const source = await readFile(join(cases, `${p.name}.cb`), 'utf8');
+      const expected = await readFile(join(cases, `${p.name}.out`), 'utf8');
+      const compare = (how, result) => {
+        if (result.status !== 0) fail(`${p.name}, ${how}, ended with status ${result.status}:\n${result.stderr}`);
+        if (result.stderr !== '') fail(`${p.name}, ${how}, wrote on standard error:\n${result.stderr}`);
+        if (result.stdout !== expected) fail(`${p.name}, ${how}, printed\n${result.stdout}\nwhere ${p.name}.out expects\n${expected}`);
+      };
+
+      // Each program is built as main.cb in a folder of its own: cb writes the path it was
+      // given into the positions of a module's panics, and a path of this machine has no
+      // place on the page, nor would the module be the same when made elsewhere.
+      const copy = join(work, p.name);
+      await mkdir(copy);
+      await writeFile(join(copy, 'main.cb'), source);
+      compare('run natively', run(cb, ['run', 'main.cb'], { cwd: copy }));
+
+      const full = join(copy, `${p.name}.wasm`);
+      const built = run(cb, ['build', '-O', '--target=wasm32-wasip1', '-o', full, 'main.cb'], { cwd: copy });
+      if (built.status !== 0) fail(`cb could not build ${p.name} for wasm32-wasip1:\n${built.stderr}`);
+      const module = join(dir, `${p.name}.wasm`);
+      const stripped = run('llvm-strip', ['-o', module, full]);
+      if (stripped.status !== 0) fail(`llvm-strip failed on ${p.name}:\n${stripped.stderr}`);
+      compare('run under WASI', run(process.execPath, ['--no-warnings', '--no-turbo-fast-api-calls', runner, module], { cwd: work }));
+
+      const times = source.split(p.plant.find).length - 1;
+      if (times !== 1) fail(`the planted mistake of ${p.name} replaces text that the program holds ${times} times, not once`);
+      const planted = join(work, `${p.name}.planted`);
+      await mkdir(planted);
+      await writeFile(join(planted, 'main.cb'), source.replace(p.plant.find, p.plant.replace));
+      const message = run(cb, ['build', 'main.cb'], { cwd: planted });
+      if (message.status === 0) fail(`the planted mistake of ${p.name} compiles; it must give ${p.code}`);
+      if (!message.stderr.startsWith(`error[${p.code}]`)) fail(`the planted mistake of ${p.name} gives\n${firstLine(message.stderr)}\nwhere ${p.code} was expected`);
+
+      await writeFile(join(dir, `${p.name}.cb`), source);
+      await writeFile(join(dir, `${p.name}.out`), expected);
+      await writeFile(join(dir, `${p.name}.planted.txt`), message.stderr);
+      const bytes = await readFile(module);
+      entries.push({ name: p.name, module: `${p.name}.wasm`, bytes: bytes.length, sha256: sha256(bytes) });
+    }
+  } finally {
+    await rm(work, { recursive: true, force: true });
+  }
+
+  // The files of a program no longer named go, so the folder holds what the manifest says.
+  const names = new Set(programs.map((p) => p.name));
+  for (const file of await readdir(dir)) {
+    const suffix = made.find((s) => file.endsWith(s));
+    if (suffix && !names.has(file.slice(0, -suffix.length))) await rm(join(dir, file));
+  }
+
+  const manifest = { comeback: { commit, date }, tools, programs: entries };
+  await writeFile(join(dir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+  console.log(
+    `samples: ${entries.length} programs from comeback ${commit.slice(0, 7)} (${date}); each runs natively and under WASI as expected, and each planted mistake gives its error`,
+  );
+}
+
+async function check(dir) {
+  const programs = await programsOf(dir);
+  let manifest;
+  try {
+    manifest = JSON.parse(await readFile(join(dir, 'manifest.json'), 'utf8'));
+  } catch {
+    fail(`${dir} has no manifest.json; run just samples`);
+  }
+  const problems = [];
+  const listed = manifest.programs.map((e) => e.name);
+  if (listed.join() !== programs.map((p) => p.name).join()) {
+    problems.push(`manifest.json lists ${listed.join(', ')}, where programs.json names ${programs.map((p) => p.name).join(', ')}; run just samples`);
+  }
+  const files = new Set(await readdir(dir));
+  for (const p of programs) {
+    for (const suffix of made) {
+      if (!files.has(`${p.name}${suffix}`)) problems.push(`${p.name}${suffix} is missing; run just samples`);
+    }
+    const entry = manifest.programs.find((e) => e.name === p.name);
+    if (entry && files.has(entry.module)) {
+      const bytes = await readFile(join(dir, entry.module));
+      if (sha256(bytes) !== entry.sha256) problems.push(`${entry.module} is not the module manifest.json names; run just samples`);
+    }
+  }
+  const names = new Set(programs.map((p) => p.name));
+  for (const file of files) {
+    if (file === 'programs.json' || file === 'manifest.json') continue;
+    const suffix = made.find((s) => file.endsWith(s));
+    if (!suffix || !names.has(file.slice(0, -suffix.length))) problems.push(`${file} belongs to no program of programs.json`);
+  }
+  if (problems.length > 0) {
+    for (const problem of problems) console.error(`${dir}: ${problem}`);
+    console.error(`check-samples: ${problems.length} problem${problems.length === 1 ? '' : 's'}`);
+    process.exit(1);
+  }
+  console.log(`check-samples: ${programs.length} programs of comeback ${manifest.comeback.commit.slice(0, 7)}, each module the one the manifest names`);
+}
+
+const [command, ...args] = process.argv.slice(2);
+if (command === 'make' && args.length === 2) await make(resolve(args[0]), resolve(args[1]));
+else if (command === 'check' && args.length === 1) await check(resolve(args[0]));
+else {
+  console.error(usage);
+  process.exit(2);
+}

@@ -1,0 +1,50 @@
+---
+// One program that runs in the page: its code, the Run button that samples.js shows, the
+// output of a run, the commit of cb that compiled it, and beside it the message cb prints
+// for the same program with one mistake planted. Its files are made by `just samples`
+// (tools/samples.mjs) in src/samples. The title and the caption are slots, since they may
+// hold code.
+
+import Code from '@comeback-lang/style/components/Code.astro';
+import manifest from '../samples/manifest.json';
+
+interface Props {
+  name: string;
+}
+
+const { name } = Astro.props;
+
+const sources = import.meta.glob('../samples/*.cb', { query: '?raw', import: 'default', eager: true });
+const messages = import.meta.glob('../samples/*.planted.txt', { query: '?raw', import: 'default', eager: true });
+const modules = import.meta.glob('../samples/*.wasm', { query: '?url', import: 'default', eager: true });
+
+const source = sources[`../samples/${name}.cb`];
+const message = messages[`../samples/${name}.planted.txt`];
+const module = modules[`../samples/${name}.wasm`];
+if (typeof source !== 'string' || typeof message !== 'string' || typeof module !== 'string') {
+  throw new Error(`src/samples holds no files of the program ${name}; run just samples`);
+}
+const { commit, date } = manifest.comeback;
+---
+
+<div class="sample" data-sample>
+  <h3><slot name="title" /></h3>
+  <div class="split">
+    <div class="sample-program">
+      <Code lang="comeback" label="main.cb" code={source} />
+      <div class="sample-bar">
+        <button class="sample-run" type="button" data-module={module} hidden>Run</button>
+        <p class="sample-meta">
+          compiled by cb at commit <a href={`https://github.com/comeback-lang/comeback/commit/${commit}`}><code>{commit.slice(0, 7)}</code></a> on {date}, running in your browser, not editable yet
+        </p>
+      </div>
+      <figure class="cb-code sample-output" hidden><pre><code aria-live="polite"></code></pre></figure>
+    </div>
+    <div class="sample-planted">
+      <p class="sample-caption"><slot /></p>
+      <Code lang="diagnostic" label="$ cb build main.cb" code={message} />
+    </div>
+  </div>
+</div>
+
+<script src="../scripts/samples.js"></script>

@@ -1,0 +1,32 @@
+{
+  "comeback": {
+    "commit": "1809818b546c5b7431a36a16cc1bf86efea226ac",
+    "date": "2026-12-14"
+  },
+  "tools": {
+    "cb": "cb version 0.1.0 linux/amd64",
+    "clang": "clang version 23.1.5",
+    "llvm-strip": "LLVM version 23.1.5",
+    "node": "v26.15.0"
+  },
+  "programs": [
+    {
+      "name": "showcase_or_return",
+      "module": "showcase_or_return.wasm",
+      "bytes": 1987,
+      "sha256": "90440a795410051196705bdb526434a861065f5dfd272e54c2e1450da37f3eb0"
+    },
+    {
+      "name": "showcase_union_switch",
+      "module": "showcase_union_switch.wasm",
+      "bytes": 13984,
+      "sha256": "09efff2288b927eb0ca8af923a133cbf802e8c22d058b5c0f31975132fbe8117"
+    },
+    {
+      "name": "showcase_move_cleanup",
+      "module": "showcase_move_cleanup.wasm",
+      "bytes": 5282,
+      "sha256": "3908207d58fc4b8a41ae97624d4113c5948ad7e06cbfaa2673363905ef66d3b3"
+    }
+  ]
+}

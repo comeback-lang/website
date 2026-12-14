@@ -30,11 +30,12 @@ dev:
 build:
     npm run build --workspace={{www}}
 
-# The token lint, no style or script inline in a page, and the same headers in the Caddy block.
+# The token lint, nothing inline, the same headers in the Caddy block, and the made programs.
 lint:
     node_modules/.bin/stylelint "**/*.css"
     node tools/check-sources.mjs sites style
     node tools/check-caddy.mjs deploy/cblang.dev.caddy {{www}}/headers.mjs
+    node tools/samples.mjs check {{www}}/src/samples
 
 # Check the built page: nothing inline or from another origin, and every link resolves.
 check-dist: build
@@ -72,6 +73,13 @@ _publisher:
 # Stop when the working tree differs from its commit, so that what is published is a commit.
 _committed:
     @test -z "$(git status --porcelain)" || { echo "publish: the working tree has changes; commit them first" >&2; exit 1; }
+
+# Each is built for wasm32 and stripped, run natively and under WASI against its expected
+# output, and compiled again with its mistake planted for cb's message. The files are
+# committed. Needs the compiler's toolchain, wasi-libc and llvm-strip.
+# Make the programs that run in the project page from a clean checkout of the compiler.
+samples checkout="../comeback":
+    node tools/samples.mjs make {{checkout}} {{www}}/src/samples
 
 # Copy the TextMate grammar from a checkout of the compiler and record its commit.
 grammar checkout="../comeback":

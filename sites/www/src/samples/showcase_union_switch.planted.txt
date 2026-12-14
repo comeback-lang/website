@@ -1,0 +1,13 @@
+error[E0602]: this type switch does not cover every member of `Event`
+  at main.cb:25:14
+   |
+25 |     switch v := e.(type) {
+   |                 ^^^^^^^^ no case for `Resize`
+   |
+note: a type switch over a union has a case for every member, or a `default`; that is how the compiler shows every place a new member has to be dealt with
+help: add the missing cases
+   |
+30 |     case Resize:
+   |     ++++++++++++
+
+cb: found 1 error; run `cb explain E0602` to read more about it

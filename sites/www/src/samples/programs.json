@@ -1,0 +1,17 @@
+[
+  {
+    "name": "showcase_or_return",
+    "plant": { "find": "x := parse(a) or return", "replace": "x := parse(a)" },
+    "code": "E0502"
+  },
+  {
+    "name": "showcase_union_switch",
+    "plant": { "find": "\tcase Resize:\n\t\tprintln(\"resize to\", v.width, \"by\", v.height)\n", "replace": "" },
+    "code": "E0602"
+  },
+  {
+    "name": "showcase_move_cleanup",
+    "plant": { "find": "\tarchive(log)\n", "replace": "\tarchive(log)\n\tprintln(\"archived\", log.name)\n" },
+    "code": "E0703"
+  }
+]

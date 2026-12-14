@@ -94,6 +94,7 @@ pre {
   background: var(--cb-code-bg);
   color: var(--cb-code-fg);
   line-height: var(--cb-leading-code);
+  tab-size: 4; /* comeback is indented with tabs, as gofmt writes Go; four columns, as on the web */
 }
 
 img,

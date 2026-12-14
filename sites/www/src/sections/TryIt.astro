@@ -1,0 +1,29 @@
+---
+// Three programs of the compiler's run cases, compiled ahead of time to WebAssembly by
+// `just samples`, which run in the reader's browser.
+
+import Sample from '../components/Sample.astro';
+import '../styles/samples.css';
+---
+
+<section class="section" id="try-it">
+  <div class="inner">
+    <div class="prose">
+      <p class="eyebrow">Try it</p>
+      <h2>Three programs, running in your browser.</h2>
+      <p>Each one was compiled ahead of time by the real <code>cb</code>, to WebAssembly, and runs on this page when you press Run. Beside it is the same program with one mistake planted, and the message <code>cb</code> prints for it.</p>
+    </div>
+    <Sample name="showcase_or_return">
+      <Fragment slot="title"><code>or return</code></Fragment>
+      With the first <code>or return</code> taken out:
+    </Sample>
+    <Sample name="showcase_union_switch">
+      <Fragment slot="title">A closed union</Fragment>
+      With <code>case Resize</code> taken out:
+    </Sample>
+    <Sample name="showcase_move_cleanup">
+      <Fragment slot="title">A move, and a cleanup</Fragment>
+      With one more line after <code>archive(log)</code>:
+    </Sample>
+  </div>
+</section>

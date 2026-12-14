@@ -1,0 +1,12 @@
+error[E0703]: `log.name` is used after `log` was moved
+  at main.cb:27:22
+   |
+26 |     archive(log)
+   |             ~~~ `log` is moved here
+27 |     println("archived", log.name)
+   |                         ^^^^^^^^ `log` holds no value here
+   |
+note: a `File` is a type with a cleanup method, and a type with a cleanup method is a move type: each value has one owner, and a value that is moved is no longer where it was
+help: a function that only reads a value borrows it: a parameter without `sink` leaves `log` with its caller
+
+cb: found 1 error; run `cb explain E0703` to read more about it
