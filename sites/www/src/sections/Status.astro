@@ -1,22 +1,32 @@
 ---
-import Code from '@comeback-lang/style/components/Code.astro';
 import Milestones from '../components/Milestones.astro';
+import milestones from '../data/milestones.json';
+import Icon from '../components/Icon.astro';
 
-const hello = "package main\n\nfunc main() {\n    println(\"Hello, World!\")\n}\n\n$ cb run hello.cb\nHello, World!";
+const complete = milestones.filter((m) => m.done).length;
+const next = milestones.find((m) => !m.done);
 ---
 
 <section class="section" id="status">
   <div class="inner">
-    <div class="split">
-      <div class="prose">
-        <p class="eyebrow">Where it stands</p>
-        <h2>Built in the open.</h2>
-        <p>The specification is at v0.2, and every decision of its design review is settled. The Stage 0 compiler, written in Go, is public on GitHub. It compiles the core Go subset to native code through LLVM: numbers, strings, structs, methods, slices and maps. Optionals, errors as values, interfaces and closed sum types work too. So does ownership: moves, borrows and frees are checked at compile time, and programs run with no garbage collector. A program is made of packages that import one another, with Go's export rule, and builds for WebAssembly too. An extension for VS Code shows the compiler's messages, with their fixes, each time a file is saved, and grammars for TextMate and tree-sitter color the code as the compiler reads it. Unsafe code comes next.</p>
-        <p>Seventeen milestones lead from there to a compiler that compiles itself, after which the Go sources are deleted. Tier 1 targets are Linux on x86-64 and arm64, and macOS on arm64. Until the first stable release everything is 0.x, with no compatibility promises.</p>
-        <p><a href="https://github.com/comeback-lang/comeback">github.com/comeback-lang/comeback</a></p>
+    <div class="aside-layout">
+      <div>
+        <p class="eyebrow">Project status</p>
+        <h2>Stage 0 compiler</h2>
+        <a class="button" href="https://github.com/comeback-lang/comeback">Compiler on GitHub <Icon name="arrow" /></a>
       </div>
-      <Code lang="comeback" code={hello} />
+      <div class="prose">
+        <p>The compiler is written in Go and uses LLVM to produce native code and WebAssembly. Today you can build packages, use optionals and unions, and check moves and borrows at compile time. The VS Code extension shows errors and suggested fixes on save.</p>
+        <p>The first targets are Linux (x86-64 and arm64) and macOS (arm64). Expect breaking changes until 1.0. The goal is to compile comeback with itself.</p>
+      </div>
     </div>
-    <Milestones />
+    <details class="roadmap">
+      <summary>
+        <strong>Roadmap</strong>
+        <span>{complete} of {milestones.length} complete{next && ` · ${next.name} is next`}</span>
+        <Icon name="down" />
+      </summary>
+      <Milestones />
+    </details>
   </div>
 </section>

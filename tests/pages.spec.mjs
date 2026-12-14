@@ -76,6 +76,26 @@ for (const [name, path] of pages) {
   });
 }
 
+test('the wordmark cursor blinks unless the reader prefers reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+  await page.goto('/');
+  const cursor = page.locator('.site-home .wordmark-cursor');
+  // Sample the actual animation without waiting on a wall clock.
+  const opacity = await cursor.evaluate((block) => {
+    const [blink] = block.getAnimations();
+    blink.pause();
+    return [0, 549, 550, 1099, 1100].map((time) => {
+      blink.currentTime = time;
+      return getComputedStyle(block).opacity;
+    });
+  });
+  expect(opacity).toEqual(['1', '1', '0', '0', '1']);
+
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await expect(cursor).toHaveCSS('animation-name', 'none');
+  await expect(cursor).toHaveCSS('opacity', '1');
+});
+
 test('the switch changes the theme and the next visit keeps it', async ({ page }) => {
   await open(page, '/', 'light', 1280);
   const root = page.locator('html');
@@ -106,4 +126,48 @@ test('every swatch of the style guide has its color', async ({ page }) => {
     all.filter((chip) => getComputedStyle(chip).backgroundColor === 'rgba(0, 0, 0, 0)').map((chip) => chip.className),
   );
   expect(missing).toEqual([]);
+});
+
+test('the page, code and compiler messages fit even with the full text expanded', async ({ page }) => {
+  await open(page, '/', 'dark', 1280);
+  await page.locator('details').evaluateAll((all) => all.forEach((el) => { el.open = true; }));
+
+  async function checkWidths() {
+    for (const width of [320, 360, 390, 768, 912, 1024, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      const overflows = await page.evaluate(() => {
+        const nodes = [document.documentElement, ...document.querySelectorAll('pre, .cb-code, .cb-line')];
+        return nodes.filter((node) => node.scrollWidth > node.clientWidth)
+          .map((node) => node.textContent.trim().slice(0, 50));
+      });
+      expect(overflows, `overflow at ${width}px`).toEqual([]);
+
+      // A wrapped source line would leave the caret under the wrong column.
+      const wrapped = await page.locator('.sample-diagnostic details[open] pre:visible').evaluateAll((blocks) =>
+        blocks.flatMap((block) => [...block.querySelectorAll('.tok-punct')].filter((gutter) => {
+          if (!/^\d+ \|$/.test(gutter.textContent.trim())) return false;
+          const line = gutter.nextElementSibling.nextSibling;
+          const range = document.createRange();
+          range.setStart(line, 0);
+          range.setEnd(line, line.textContent.indexOf('\n'));
+          return range.getBoundingClientRect().height > parseFloat(getComputedStyle(block).lineHeight);
+        }).map((gutter) => gutter.textContent)),
+      );
+      expect(wrapped, `wrapped diagnostic source at ${width}px`).toEqual([]);
+    }
+  }
+
+  const tabs = page.getByRole('tab');
+  for (const tab of await tabs.all()) {
+    await tab.click();
+    const sample = page.getByRole('tabpanel');
+    await sample.getByRole('button', { name: 'Run' }).click();
+    await sample.getByRole('button', { name: 'Full file' }).click();
+    await sample.getByText('Full diagnostic').click();
+    await checkWidths();
+    await sample.getByRole('button', { name: 'Fix it' }).click();
+    await expect(sample).toHaveAttribute('data-ran', '');
+    await sample.getByRole('button', { name: 'Full file' }).click();
+    await checkWidths();
+  }
 });

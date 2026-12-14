@@ -1,29 +1,43 @@
 ---
-// Three programs of the compiler's run cases, compiled ahead of time to WebAssembly by
-// `just samples`, which run in the reader's browser.
-
 import Sample from '../components/Sample.astro';
+import manifest from '../samples/manifest.json';
 import '../styles/samples.css';
+
+const { commit } = manifest.comeback;
 ---
 
-<section class="section" id="try-it">
+<section class="section" id="try-it" aria-labelledby="try-title">
   <div class="inner">
-    <div class="prose">
-      <p class="eyebrow">Try it</p>
-      <h2>Three programs, running in your browser.</h2>
-      <p>Each one was compiled ahead of time by the real <code>cb</code>, to WebAssembly, and runs on this page when you press Run. Beside it is the same program with one mistake planted, and the message <code>cb</code> prints for it.</p>
+    <div class="sample-heading">
+      <h2 id="try-title">Try it</h2>
+      <div class="sample-tabs" role="tablist" aria-label="Examples" hidden>
+        {['Errors', 'Unions', 'Ownership'].map((label, i) => (
+          <button type="button" role="tab" id={`tab-${i}`} aria-controls={`example-${i}`}>
+            <span>0{i + 1}</span> {label}
+          </button>
+        ))}
+      </div>
     </div>
-    <Sample name="showcase_or_return">
-      <Fragment slot="title"><code>or return</code></Fragment>
-      With the first <code>or return</code> taken out:
+    <Sample id="example-0" name="showcase_or_return" from="func add(" through="func add(" title="What if parsing fails?">
+      <Fragment slot="start"><code>parse</code> returns an integer or a <code>BadDigit</code>. Will <code>add</code> compile if it only checks the second call?</Fragment>
+      <Fragment slot="error"><code>x</code> might hold a <code>BadDigit</code>. Add <code>or return</code> on the first call so <code>add</code> passes the error back to its caller.</Fragment>
+      <Fragment slot="fixed">With both errors handled, <code>main</code> can report the bad digit in <code>"2x"</code> and use zero for the sum.</Fragment>
     </Sample>
-    <Sample name="showcase_union_switch">
-      <Fragment slot="title">A closed union</Fragment>
-      With <code>case Resize</code> taken out:
+    <Sample id="example-1" name="showcase_union_switch" from="type Event " through="func describe(" title="Which event is missing?">
+      <Fragment slot="start">An <code>Event</code> can be a key press, a click, or a resize. Run the switch with just two cases.</Fragment>
+      <Fragment slot="error">The switch skips <code>Resize</code>. Add a case for it so the function handles every member of <code>Event</code>.</Fragment>
+      <Fragment slot="fixed">The switch now handles all three events. The last line shows the width and height from <code>Resize</code>.</Fragment>
     </Sample>
-    <Sample name="showcase_move_cleanup">
-      <Fragment slot="title">A move, and a cleanup</Fragment>
-      With one more line after <code>archive(log)</code>:
+    <Sample id="example-2" name="showcase_move_cleanup" from="func archive(" through="func main(" title="Who closes the file?">
+      <Fragment slot="start">The <code>sink</code> parameter gives <code>archive</code> ownership of the file. Can <code>main</code> still print its name?</Fragment>
+      <Fragment slot="error"><code>archive</code> owns <code>log</code> now. Remove the line that reads <code>log.name</code> after the move.</Fragment>
+      <Fragment slot="fixed"><code>archive</code> closes the log when it returns. The notes file stays open until <code>main</code> returns. Each file gets one call to <code>cleanup</code>.</Fragment>
     </Sample>
+    <p class="sample-meta">
+      <span>Compiler messages recorded with <a href={`https://github.com/comeback-lang/comeback/commit/${commit}`}>cb {commit.slice(0, 7)}</a>.</span>
+      <span>Fixed programs run in your browser as WebAssembly.</span>
+    </p>
   </div>
 </section>
+
+<script src="../scripts/samples.js"></script>

@@ -1,50 +1,93 @@
 ---
-// One program that runs in the page: its code, the Run button that samples.js shows, the
-// output of a run, the commit of cb that compiled it, and beside it the message cb prints
-// for the same program with one mistake planted. Its files are made by `just samples`
-// (tools/samples.mjs) in src/samples. The title and the caption are slots, since they may
-// hold code.
-
 import Code from '@comeback-lang/style/components/Code.astro';
-import manifest from '../samples/manifest.json';
+import Copy from './Copy.astro';
+import Icon from './Icon.astro';
+import programs from '../samples/programs.json';
 
 interface Props {
+  id: string;
   name: string;
+  title: string;
+  from: string;
+  through: string;
 }
 
-const { name } = Astro.props;
-
+const { id, name, title, from, through } = Astro.props;
 const sources = import.meta.glob('../samples/*.cb', { query: '?raw', import: 'default', eager: true });
 const messages = import.meta.glob('../samples/*.planted.txt', { query: '?raw', import: 'default', eager: true });
 const modules = import.meta.glob('../samples/*.wasm', { query: '?url', import: 'default', eager: true });
 
+const program = programs.find((p) => p.name === name);
 const source = sources[`../samples/${name}.cb`];
 const message = messages[`../samples/${name}.planted.txt`];
 const module = modules[`../samples/${name}.wasm`];
-if (typeof source !== 'string' || typeof message !== 'string' || typeof module !== 'string') {
-  throw new Error(`src/samples holds no files of the program ${name}; run just samples`);
+if (!program || typeof source !== 'string' || typeof message !== 'string' || typeof module !== 'string') {
+  throw new Error(`Missing files for ${name}. Run just samples.`);
 }
-const { commit, date } = manifest.comeback;
+
+// Use the very same edit as tools/samples.mjs. The diagnostic points to the use
+// that failed, while the fix can be on a different line or span several lines.
+const { plant, code } = program;
+const location = message.match(/at main\.cb:(\d+):/);
+if (!location || !message.startsWith(`error[${code}]`) || source.split(plant.find).length !== 2) {
+  throw new Error(`Stale example or diagnostic for ${name}. Run just samples.`);
+}
+const broken = source.replace(plant.find, plant.replace);
+const first = source.slice(0, source.indexOf(plant.find)).split('\n').length;
+const changed = plant.find.trimEnd().split('\n').map((_, i) => first + i);
+const variants = [
+  { version: 'broken', text: broken, mark: [Number(location[1])] },
+  { version: 'fixed', text: source, mark: changed },
+].map(({ version, text, mark }) => {
+  const lines = text.split('\n');
+  const start = lines.findIndex((line) => line.startsWith(from)) + 1;
+  const last = lines.findIndex((line) => line.startsWith(through));
+  const end = lines.indexOf('}', last) + 1;
+  if (!start || last < start - 1 || mark.some((n) => n < start || n > end)) {
+    throw new Error(`The excerpt for ${name} misses the ${version} line.`);
+  }
+  return { version, text, excerpt: { start, end, mark } };
+});
+const [headline, at, ...detail] = message.split('\n');
 ---
 
-<div class="sample" data-sample>
-  <h3><slot name="title" /></h3>
-  <div class="split">
-    <div class="sample-program">
-      <Code lang="comeback" label="main.cb" code={source} />
-      <div class="sample-bar">
-        <button class="sample-run" type="button" data-module={module} hidden>Run</button>
-        <p class="sample-meta">
-          compiled by cb at commit <a href={`https://github.com/comeback-lang/comeback/commit/${commit}`}><code>{commit.slice(0, 7)}</code></a> on {date}, running in your browser, not editable yet
-        </p>
-      </div>
-      <figure class="cb-code sample-output" hidden><pre><code aria-live="polite"></code></pre></figure>
+<div class="sample" id={id} data-sample>
+  <div class="sample-info">
+    <h3>{title}</h3>
+    <p data-step="start"><slot name="start" /></p>
+    <p data-step="error"><slot name="error" /></p>
+    <p data-step="fixed"><slot name="fixed" /></p>
+    <div class="actions" hidden>
+      <button class="button primary sample-run" type="button" data-module={module}>
+        <Icon name="play" /><span>Run</span>
+      </button>
+      <button class="button sample-reset" type="button" hidden><Icon name="reset" /> Reset</button>
     </div>
-    <div class="sample-planted">
-      <p class="sample-caption"><slot /></p>
-      <Code lang="diagnostic" label="$ cb build main.cb" code={message} />
+  </div>
+  <div class="sample-editor">
+    {variants.map(({ version, text, excerpt }) => (
+      <div data-version={version}>
+        <Code lang="comeback" label="main.cb" code={text} excerpt={excerpt}>
+          <Icon name="file" slot="icon" />
+          <div class="source-tools" slot="tools">
+            <button type="button" class="sample-expand" aria-expanded="false" hidden>Full file</button>
+            <Copy />
+          </div>
+        </Code>
+      </div>
+    ))}
+    <div class="sample-results" aria-live="polite">
+      <div class="sample-diagnostic">
+        <Code lang="diagnostic" label="$ cb build main.cb" note="recorded" code={`${headline}\n${at}`} />
+        <details>
+          <summary>Full diagnostic</summary>
+          <Code lang="diagnostic" code={detail.join('\n')} />
+        </details>
+      </div>
+      <figure class="cb-code sample-output" hidden>
+        <figcaption class="cb-code-label"><strong><Icon name="terminal" /> Output</strong><span>WebAssembly</span></figcaption>
+        <pre><code></code></pre>
+      </figure>
     </div>
   </div>
 </div>
-
-<script src="../scripts/samples.js"></script>

@@ -1,16 +1,4 @@
----
-import Code from '@comeback-lang/style/components/Code.astro';
-
-const session = "$ cb convert ./myservice\n$ cb build --link=static\n$ cb run .\n$ cb explain E0703";
----
-
-<section class="section">
-  <div class="inner split">
-    <div class="prose">
-      <h2>Coming from Go?</h2>
-      <p><code>cb convert</code> will translate Go source for you. It rewrites what is mechanical, such as <code>if err != nil</code> into <code>or return</code> and pointer parameters into <code>inout</code>, picks a safe fallback where ownership is ambiguous, and marks every such site for review.</p>
-      <p>Nothing it produces is silently wrong: what it can't translate is marked and fails to compile there, and whatever compiles is memory safe. comeback's new words are contextual keywords, so Go code with a variable named <code>from</code>, <code>view</code> or <code>or</code> converts unchanged.</p>
-    </div>
-    <Code lang="terminal" note="planned for milestones 11 and 16" code={session} />
-  </div>
-</section>
+<aside class="conversion">
+  <h3>Porting Go code</h3>
+  <p>The planned <code>cb convert</code> tool will rewrite common patterns such as <code>if err != nil</code> and flag places where you need to decide who owns a value.</p>
+</aside>

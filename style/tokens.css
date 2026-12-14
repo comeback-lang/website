@@ -72,12 +72,23 @@
   --cb-page: 76rem;          /* the widest page */
   --cb-sidebar: 17rem;
   --cb-column: 20rem;        /* the narrowest column of a grid before the grid wraps */
-  /* The project page's headline, from the size of a page title on a phone to 48px. With
-   * the grid's column above, no page needs a media query for its width. */
-  --cb-size-hero: clamp(var(--cb-size-2xl), 7vw, var(--cb-size-3xl));
+  --cb-line-gutter: clamp(2.25rem, 6vw, var(--cb-space-7));
+  --cb-continuation: 4ch;
+  --cb-short-column: 13rem;
+  --cb-size-code: clamp(var(--cb-size-xs), 3.75vw, var(--cb-size-sm));
+  --cb-code-padding: clamp(var(--cb-space-2), 10vw - 1.5rem, var(--cb-space-4));
+  /* Reserve 34 columns for the diagnostic's code and line number. */
+  --cb-diagnostic-indent: clamp(0.5ch, 100% - 34ch, 5ch);
+  --cb-code-column: 27rem;   /* room for a short function and its gutter */
+  --cb-nav-gap: clamp(var(--cb-space-2), 2.5vw, var(--cb-space-5));
+  --cb-gutter: clamp(var(--cb-space-4), 4vw, var(--cb-space-5));
+  --cb-section: clamp(var(--cb-space-6), 5vw, var(--cb-space-8));
+  /* The three lines of the project title scale with its column. */
+  --cb-size-hero: clamp(1.625rem, 9cqi, var(--cb-size-3xl));
 
   /* Motion, which stops when the reader asks for less. */
   --cb-duration: 120ms;
+  --cb-cursor-period: 1.1s;
   --cb-ease: cubic-bezier(0.2, 0, 0, 1);
 
   /* Code blocks are dark in both themes, like the terminal the cursor comes from.
@@ -94,6 +105,16 @@
   --cb-code-error: #FF8A80;      /* a diagnostic's headline and its ^ marks */
   --cb-code-related: #8DB2FF;    /* a diagnostic's ~ marks and their labels */
   --cb-code-help: #4ADE80;       /* help: and the + of a suggested fix */
+  --cb-code-divider: color-mix(in srgb, var(--cb-code-fg) 10%, transparent);
+  --cb-code-error-bg: color-mix(in srgb, var(--cb-code-error) 9%, transparent);
+  --cb-code-fix-bg: color-mix(in srgb, var(--cb-code-help) 9%, transparent);
+}
+
+/* Keep a tab aligned with a wrapped continuation on small screens. */
+@media (width < 30rem) {
+  :root {
+    --cb-continuation: 2ch;
+  }
 }
 
 /* The light theme is the default. */

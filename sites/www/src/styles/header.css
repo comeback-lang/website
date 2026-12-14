@@ -1,21 +1,32 @@
-/*
- * The head of every page: the wordmark, the links to the sections and the theme switch.
- */
-
 .site-header {
   border-bottom: var(--cb-border-width) solid var(--cb-border);
 }
 
-.site-header-row {
+.site-header-row,
+.site-nav ul,
+.site-links,
+.repo-link {
   display: flex;
-  flex-wrap: wrap;
-  gap: var(--cb-space-3) var(--cb-space-5);
   align-items: center;
+}
+
+.site-header-row {
+  gap: var(--cb-space-4);
+  align-items: start;
   padding-block: var(--cb-space-4);
+  font-size: var(--cb-size-sm);
+}
+
+.site-links {
+  flex: 1;
+  flex-wrap: wrap;
+  min-height: calc(var(--cb-space-6) + 2 * var(--cb-border-width));
+  gap: var(--cb-space-4) var(--cb-space-6);
 }
 
 .site-home {
-  display: block;
+  margin-right: auto;
+  padding-block: var(--cb-space-2);
 }
 
 .site-home .wordmark {
@@ -23,45 +34,46 @@
   height: var(--cb-size-lg);
 }
 
-.wordmark-word {
-  fill: var(--cb-fg);
+.wordmark-word { fill: var(--cb-fg); }
+.wordmark-cursor { fill: var(--cb-accent); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .wordmark-cursor {
+    animation: cursor-blink var(--cb-cursor-period) steps(1) infinite;
+  }
 }
 
-.wordmark-cursor {
-  fill: var(--cb-accent);
+@keyframes cursor-blink {
+  50% { opacity: 0; }
 }
 
-/* The links and the switch: beside the wordmark where they fit, below it where they don't,
- * and the switch stays at the end of the links either way. */
-.site-tools {
-  display: flex;
-  gap: var(--cb-space-4);
-  align-items: center;
-  margin-left: auto;
-}
-
+/* If the links move below the logo, they can also use the space below the switch. */
 .site-nav {
-  min-width: 0;
+  flex-shrink: 0;
+  max-width: calc(100% + var(--cb-space-7));
 }
 
 .site-nav ul {
-  display: flex;
   flex-wrap: wrap;
-  gap: var(--cb-space-2) var(--cb-space-4);
+  gap: var(--cb-space-2) var(--cb-nav-gap);
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: var(--cb-size-sm);
 }
 
-.site-nav a {
+.site-header a {
   color: var(--cb-fg-muted);
   text-decoration: none;
 }
 
-.site-nav a:hover {
+.site-header a:hover {
+  color: var(--cb-link);
+}
+
+.site-header .repo-link {
+  gap: var(--cb-space-1);
   color: var(--cb-fg);
-  text-decoration: underline;
+  font-weight: var(--cb-weight-strong);
 }
 
 .theme-switch {
@@ -88,6 +100,4 @@
   stroke-width: 2;
 }
 
-.theme-icon-half {
-  fill: currentcolor;
-}
+.theme-icon-half { fill: currentcolor; }

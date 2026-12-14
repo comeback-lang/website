@@ -1,65 +1,154 @@
-/*
- * The programs that run in the page: a program with its Run button and output, and beside
- * it the message of its planted mistake. The output is a code block, dark in both themes.
- */
-
-.sample {
-  margin-top: var(--cb-space-7);
-}
-
-.sample h3 {
-  margin-bottom: var(--cb-space-4);
-}
-
-/* A title written in code, such as or return, is as large as the others. */
-.sample h3 code {
-  font-size: inherit;
-}
-
-.sample-bar {
+/* One example at a time, or all three when scripting is unavailable. */
+.sample-heading {
   display: flex;
+  justify-content: space-between;
+  align-items: baseline;
   flex-wrap: wrap;
-  align-items: center;
-  gap: var(--cb-space-3);
-  margin-top: var(--cb-space-3);
+  gap: 0 var(--cb-space-5);
+  border-bottom: var(--cb-border-width) solid var(--cb-border);
 }
 
-.sample-run {
-  padding: var(--cb-space-2) var(--cb-space-5);
-  border: var(--cb-border-width) solid var(--cb-accent);
-  border-radius: var(--cb-radius-m);
-  background: var(--cb-accent);
-  color: var(--cb-on-accent);
-  font-family: var(--cb-font-text);
+.sample-tabs,
+.sample-tabs button {
+  display: flex;
+  align-items: baseline;
+  gap: var(--cb-nav-gap);
+}
+
+.sample-tabs button {
+  gap: var(--cb-space-2);
+  cursor: pointer;
+  font: inherit;
   font-size: var(--cb-size-sm);
   font-weight: var(--cb-weight-strong);
+  padding: var(--cb-space-3) 0 var(--cb-space-4);
+  color: var(--cb-fg-muted);
+  border: none;
+  border-bottom: var(--cb-focus-width) solid transparent;
+  background: none;
+}
+
+.sample-tabs span {
+  font-family: var(--cb-font-code);
+  font-size: var(--cb-size-xs);
+  color: var(--cb-fg-subtle);
+}
+
+.sample-tabs [aria-selected="true"] {
+  color: var(--cb-fg);
+  border-color: var(--cb-accent);
+}
+
+.sample-tabs [aria-selected="true"] span,
+.sample-tabs button:hover {
+  color: var(--cb-link);
+}
+
+.sample {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cb-space-5) var(--cb-space-7);
+  margin-top: var(--cb-space-5);
+}
+
+.sample-info {
+  flex: 1 1 var(--cb-sidebar);
+  min-width: 0;
+}
+
+.sample:not([data-step]) [data-step]:not([data-step="error"]),
+.sample:not([data-step]) [data-version="broken"] {
+  display: none;
+}
+
+.sample-info h3 { margin-bottom: var(--cb-space-3); }
+
+.sample-info p {
+  color: var(--cb-fg-muted);
+}
+
+.sample-editor {
+  flex: 2 1 calc(2 * var(--cb-sidebar));
+  min-width: 0;
+}
+
+.source-tools {
+  display: flex;
+  align-items: center;
+  gap: var(--cb-space-2);
+}
+
+.sample-expand,
+.sample-diagnostic summary {
+  padding: var(--cb-space-1);
+  font-family: var(--cb-font-text);
+  font-size: var(--cb-size-xs);
+  background: none;
+  color: var(--cb-code-punct);
+  border: none;
   cursor: pointer;
 }
 
-.sample-run:hover {
-  border-color: var(--cb-accent-hover);
-  background: var(--cb-accent-hover);
+.sample-expand:hover,
+.sample-diagnostic summary:hover {
+  color: var(--cb-code-fg);
 }
 
-.sample-run:disabled {
-  border-color: var(--cb-border-strong);
-  background: var(--cb-border-strong);
-  cursor: progress;
+.sample-editor [data-version] pre {
+  padding: var(--cb-space-4) 0;
 }
 
-.sample-meta {
-  flex: 1 1 var(--cb-column);
-  margin: 0;
-  color: var(--cb-fg-muted);
-  font-size: var(--cb-size-xs);
+[data-version]:has([aria-expanded="false"]:not([hidden])) [data-context] {
+  display: none;
 }
 
+/* Keep the token colors readable on the dark code surface in both themes. */
+.sample[data-step="error"] [data-mark] {
+  box-shadow: inset var(--cb-radius-s) 0 var(--cb-code-error);
+  background: var(--cb-code-error-bg);
+}
+
+.sample[data-step="fixed"] [data-mark] {
+  box-shadow: inset var(--cb-radius-s) 0 var(--cb-code-help);
+  background: var(--cb-code-fix-bg);
+}
+
+.sample-diagnostic,
 .sample-output {
   margin-top: var(--cb-space-3);
 }
 
-.sample-caption {
-  margin-top: 0;
-  margin-bottom: var(--cb-space-3);
-  color: var(--cb-fg-muted);
+.sample-diagnostic {
+  overflow: hidden;
+  background: var(--cb-code-bg);
+  border: var(--cb-border-width) solid var(--cb-border);
+  border-radius: var(--cb-radius-l);
+}
+
+.sample-diagnostic .cb-code {
+  border: none;
+}
+
+.sample-diagnostic summary {
+  padding: var(--cb-space-2) var(--cb-space-4);
+  border-top: var(--cb-border-width) solid var(--cb-code-divider);
+}
+
+.sample-diagnostic summary:focus-visible {
+  outline-offset: calc(-1 * var(--cb-focus-width));
+}
+
+.sample-meta {
+  display: flex;
+  gap: 0 var(--cb-space-1);
+  flex-wrap: wrap;
+  max-width: none;
+  margin: var(--cb-space-5) 0 0;
+  font-size: var(--cb-size-xs);
+  color: var(--cb-fg-subtle);
+}
+
+.sample-meta a {
+  color: inherit;
+  white-space: nowrap;
 }

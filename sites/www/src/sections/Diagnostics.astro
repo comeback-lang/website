@@ -1,17 +1,31 @@
 ---
 import Code from '@comeback-lang/style/components/Code.astro';
 
-const message = "error[E0703]: `users` is used after it was moved\n  at main.cb:18:14\n   |\n16 |     archive(users)\n   |             ~~~~~ `users` is moved here\n17 |\n18 |     println(len(users))\n   |                 ^^^^^ `users` holds no value here\n   |\nnote: a slice is a move type: each value has one owner, and a value that is moved is no longer where it was\nhelp: to keep `users`, move a copy of it: `clone(users)`\nhelp: a function that only reads a value borrows it: a parameter without `sink` leaves `users` with its caller\n\ncb: found 1 error; run `cb explain E0703` to read more about it";
+const message = `error[E0703]: \`users\` is used after it was moved
+  at main.cb:18:14
+   |
+16 |     archive(users)
+   |             ~~~~~ \`users\` is moved here
+17 |
+18 |     println(len(users))
+   |                 ^^^^^ \`users\` holds no value here
+   |
+note: a slice is a move type: each value has one owner, and a value that is moved is no longer where it was
+help: to keep \`users\`, move a copy of it: \`clone(users)\`
+help: a function that only reads a value borrows it: a parameter without \`sink\` leaves \`users\` with its caller
+
+cb: found 1 error; run \`cb explain E0703\` to read more about it`;
 ---
 
 <section class="section" id="diagnostics">
-  <div class="inner split">
+  <div class="inner aside-layout">
     <div class="prose">
       <p class="eyebrow">Diagnostics</p>
-      <h2>The compiler explains itself.</h2>
-      <p>comeback asks you to accept an ownership model stricter than Rust's, and its messages are what make that fair. Each one has a stable code, names the things involved by the names your program gives them, shows both sides of a conflict, and offers a fix as code.</p>
-      <p>Every fix the compiler suggests is applied and compiled by its test suite. <code>cb explain E0703</code> prints the rule with an example of the mistake and of the fix, and <code>--diagnostics=json</code> gives editors the same information.</p>
+      <h2>Where did <code>users</code> go?</h2>
+      <p>Line 18 fails because <code>archive</code> took ownership of the slice two lines earlier. The compiler points to both places.</p>
+      <p>If you need the slice again, pass <code>clone(users)</code>. If <code>archive</code> only reads it, drop <code>sink</code> from its parameter.</p>
+      <p>Run <code>cb explain E0703</code> for a worked example. Editors can get the same diagnostic with <code>--diagnostics=json</code>.</p>
     </div>
-    <Code lang="diagnostic" label="$ cb build main.cb" note="ownership check, milestone 5" code={message} />
+    <Code lang="diagnostic" label="$ cb build main.cb" code={message} />
   </div>
 </section>

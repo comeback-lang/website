@@ -1,0 +1,32 @@
+---
+import Icon from './Icon.astro';
+---
+
+<button class="copy" type="button" aria-label="Copy full source" title="Copy full source" hidden>
+  <Icon name="copy" /><Icon name="check" />
+  <span aria-live="polite"></span>
+</button>
+
+<script>
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.copy')) {
+    if (!navigator.clipboard) continue;
+    const status = button.querySelector('span')!;
+    let timer: number;
+    button.hidden = false;
+    button.addEventListener('click', async () => {
+      const source = button.closest('figure')!.querySelector('pre')!.textContent;
+      try {
+        await navigator.clipboard.writeText(source);
+        button.dataset.copied = '';
+        status.textContent = 'Copied';
+      } catch {
+        status.textContent = 'Copy failed';
+      }
+      clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        delete button.dataset.copied;
+        status.textContent = '';
+      }, 1800);
+    });
+  }
+</script>

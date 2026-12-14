@@ -1,15 +1,110 @@
-// The Run buttons of the programs on the page. A run gets a worker of its own
-// (wasi-worker.js), which is ended when the program ends, or after five seconds. Without
-// scripts the buttons stay hidden, and the page shows each program and its message.
+// Without scripts the three examples are ordinary articles. Enable the tabs and
+// show the relevant lines of each file once their controls are ready.
+const tablist = document.querySelector('.sample-tabs');
+const tabs = [...tablist.querySelectorAll('[role="tab"]')];
+const panels = tabs.map((tab) => document.getElementById(tab.getAttribute('aria-controls')));
 
-const limit = 5000;
+function select(index) {
+  tabs.forEach((tab, i) => {
+    tab.setAttribute('aria-selected', i === index);
+    tab.tabIndex = i === index ? 0 : -1;
+    panels[i].hidden = i !== index;
+  });
+}
 
-for (const sample of document.querySelectorAll('[data-sample]')) {
+tabs.forEach((tab, index) => {
+  const panel = panels[index];
+  panel.setAttribute('role', 'tabpanel');
+  panel.setAttribute('aria-labelledby', tab.id);
+  tab.addEventListener('click', () => select(index));
+  tab.addEventListener('keydown', (event) => {
+    const next = {
+      ArrowLeft: (index + tabs.length - 1) % tabs.length,
+      ArrowRight: (index + 1) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1,
+    }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    select(next);
+    tabs[next].focus();
+  });
+});
+select(0);
+tablist.hidden = false;
+
+for (const sample of panels) {
   const button = sample.querySelector('.sample-run');
+  const label = button.querySelector('span');
+  const reset = sample.querySelector('.sample-reset');
+  const diagnostic = sample.querySelector('.sample-diagnostic');
   const output = sample.querySelector('.sample-output');
   const lines = output.querySelector('code');
 
-  // append adds what the program wrote, or a note of the page in the color of a comment.
+  const expanders = sample.querySelectorAll('.sample-expand');
+  function expandFile(control, full) {
+    control.setAttribute('aria-expanded', full);
+    control.textContent = full ? 'Excerpt' : 'Full file';
+  }
+  for (const control of expanders) {
+    control.hidden = false;
+    control.addEventListener('click', () => expandFile(control, control.getAttribute('aria-expanded') !== 'true'));
+  }
+
+  // Keep the result in view even if Run was at the bottom of the screen.
+  function reveal() {
+    if (sample.getBoundingClientRect().bottom > window.innerHeight) {
+      sample.scrollIntoView({ block: 'nearest' });
+    }
+  }
+
+  function show(step) {
+    sample.dataset.step = step;
+    for (const copy of sample.querySelectorAll('[data-step]')) copy.hidden = copy.dataset.step !== step;
+    for (const file of sample.querySelectorAll('[data-version]')) {
+      file.hidden = file.dataset.version !== (step === 'fixed' ? 'fixed' : 'broken');
+    }
+    for (const control of expanders) expandFile(control, false);
+    diagnostic.hidden = step !== 'error';
+    diagnostic.querySelector('details').open = false;
+    output.hidden = step !== 'fixed';
+    reset.hidden = step === 'start';
+    label.textContent = { start: 'Run', error: 'Fix it', fixed: 'Run again' }[step];
+    lines.replaceChildren();
+    delete sample.dataset.ran;
+  }
+
+  sample.querySelector('.actions').hidden = false;
+  show('start');
+  reset.addEventListener('click', () => {
+    show('start');
+    button.focus();
+  });
+  button.addEventListener('click', () => {
+    if (button.getAttribute('aria-disabled') === 'true') return;
+    if (sample.dataset.step === 'start') {
+      // This file cannot compile. Its message was recorded when cb built the samples.
+      show('error');
+      reveal();
+      return;
+    }
+    show('fixed');
+    // Keep keyboard focus on the action while its worker is running.
+    button.setAttribute('aria-disabled', 'true');
+    reset.disabled = true;
+    label.textContent = 'Running...';
+    run(button.dataset.module, lines, () => {
+      button.removeAttribute('aria-disabled');
+      reset.disabled = false;
+      label.textContent = 'Run again';
+      sample.dataset.ran = '';
+      if (!sample.hidden) reveal();
+    });
+  });
+}
+
+// Only the corrected file has a module. Give every run a fresh WASI worker.
+function run(url, lines, done) {
   const append = (text, kind) => {
     const run = document.createElement('span');
     if (kind) run.className = kind;
@@ -17,23 +112,17 @@ for (const sample of document.querySelectorAll('[data-sample]')) {
     lines.append(run);
   };
 
-  button.hidden = false;
-  button.addEventListener('click', () => {
-    button.disabled = true;
-    lines.replaceChildren();
-    output.hidden = false;
+  let worker;
+  const timer = setTimeout(() => end('stopped after five seconds'), 5000);
+  function end(note) {
+    clearTimeout(timer);
+    worker?.terminate();
+    if (note) append(`${lines.textContent === '' || lines.textContent.endsWith('\n') ? '' : '\n'}${note}\n`, 'tok-comment');
+    done();
+  }
 
-    const worker = new Worker(new URL('./wasi-worker.js', import.meta.url), { type: 'module' });
-    let timer;
-    const end = (note) => {
-      clearTimeout(timer);
-      worker.terminate();
-      if (note) append(`${lines.textContent === '' || lines.textContent.endsWith('\n') ? '' : '\n'}${note}\n`, 'tok-comment');
-      button.disabled = false;
-      sample.dataset.ran = '';
-    };
-    timer = setTimeout(() => end('stopped after five seconds'), limit);
-
+  try {
+    worker = new Worker(new URL('./wasi-worker.js', import.meta.url), { type: 'module' });
     worker.onmessage = ({ data }) => {
       if (data.kind === 'write') append(data.text, data.fd === 2 ? 'tok-error' : '');
       else if (data.kind === 'exit') end(data.code === 0 ? '' : `exit status ${data.code}`);
@@ -45,7 +134,8 @@ for (const sample of document.querySelectorAll('[data-sample]')) {
       event.preventDefault();
       end(`not run: ${event.message}`);
     };
-    delete sample.dataset.ran;
-    worker.postMessage({ url: button.dataset.module });
-  });
+    worker.postMessage({ url });
+  } catch (error) {
+    end(`not run: ${error.message}`);
+  }
 }

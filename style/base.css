@@ -9,6 +9,11 @@
   box-sizing: border-box;
 }
 
+/* Controls enhanced by scripts may have a layout of their own. */
+html [hidden] {
+  display: none;
+}
+
 html {
   text-size-adjust: 100%;
 }
@@ -89,7 +94,8 @@ pre {
 pre {
   margin: 0 0 var(--cb-space-4);
   padding: var(--cb-space-4);
-  overflow-x: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
   border-radius: var(--cb-radius-m);
   background: var(--cb-code-bg);
   color: var(--cb-code-fg);

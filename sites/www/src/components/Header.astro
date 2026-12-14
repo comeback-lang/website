@@ -1,36 +1,29 @@
 ---
-// The head of every page of cblang.dev: the wordmark, the links to the sections of the
-// home page, and the switch between the light and the dark theme, which public/theme.js
-// shows and runs. Without scripts the switch stays hidden and the page follows the system.
-//
-// The links name the home page as well as the section, so they lead there from any page; on
-// the home page itself the browser only scrolls.
-
 import Wordmark from './Wordmark.astro';
+import Icon from './Icon.astro';
 import '../styles/header.css';
 
 const links = [
-  ['/#foreword', 'foreword'],
-  ['/#vision', 'vision'],
-  ['/#differences', 'differences'],
-  ['/#status', 'status'],
-  ['/#acknowledgements', 'credits'],
+  ['/#try-it', 'Try it'],
+  ['/#differences', 'Compare'],
+  ['/#status', 'Status'],
+  ['/#foreword', 'About'],
 ];
 ---
 
 <header class="site-header">
   <div class="inner site-header-row">
-    <a class="site-home" href="/" aria-label="comeback home"><Wordmark /></a>
-    <div class="site-tools">
-      <nav class="site-nav">
+    <div class="site-links">
+      <a class="site-home" href="/" aria-label="comeback home"><Wordmark /></a>
+      <nav class="site-nav" aria-label="Main">
         <ul>
           {links.map(([href, label]) => <li><a href={href}>{label}</a></li>)}
-          <li><a href="https://github.com/comeback-lang/comeback">GitHub</a></li>
+          <li><a class="repo-link" href="https://github.com/comeback-lang/comeback">GitHub <Icon name="arrow" /></a></li>
         </ul>
       </nav>
-      <button id="theme-switch" class="theme-switch" type="button" aria-label="Dark theme" aria-pressed="false" hidden>
-        <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true"><circle class="theme-icon-ring" cx="12" cy="12" r="8" /><path class="theme-icon-half" d="M12 4a8 8 0 0 1 0 16z" /></svg>
-      </button>
     </div>
+    <button id="theme-switch" class="theme-switch" type="button" aria-label="Dark theme" aria-pressed="false" hidden>
+      <svg class="theme-icon" viewBox="0 0 24 24" aria-hidden="true"><circle class="theme-icon-ring" cx="12" cy="12" r="8" /><path class="theme-icon-half" d="M12 4a8 8 0 0 1 0 16z" /></svg>
+    </button>
   </div>
 </header>

@@ -1,31 +1,14 @@
-<section class="section">
-  <div class="inner">
-    <h2>What comes back with it</h2>
-    <div class="grid">
-      <article class="card">
-        <h3>Safe without lifetimes</h3>
-        <p>Single ownership, three parameter modes (borrow, <code>inout</code>, <code>sink</code>) and an <code>&amp;</code> wherever a value is lent out to be changed. Not one apostrophe.</p>
-      </article>
-      <article class="card">
-        <h3>Goroutines, kept</h3>
-        <p>Sending on a channel moves the value, so channel traffic can't race. An M:N scheduler as in Go, and no <code>async</code>, no colored functions.</p>
-      </article>
-      <article class="card">
-        <h3>No nil. One line errors.</h3>
-        <p>Absence is <code>T?</code>, failure is <code>T ! E</code>, and <code>or return</code> replaces four lines of boilerplate. An ignored error doesn't compile.</p>
-      </article>
-      <article class="card">
-        <h3>Panics that clean up</h3>
-        <p><code>panic</code>, <code>defer</code> and <code>recover</code> work as in Go. Unwinding frees everything a frame owns, so a server can contain one failed request and keep serving.</p>
-      </article>
-      <article class="card">
-        <h3>C at full speed</h3>
-        <p>No garbage collector and stacks that never move: a C call is a plain call. Headers are imported directly; static or dynamic linking is a build flag.</p>
-      </article>
-      <article class="card">
-        <h3>A compiler that teaches</h3>
-        <p>Every message says what is wrong, shows where, explains why and offers a fix you can paste. Rust's standard, from the first milestone.</p>
-      </article>
-    </div>
-  </div>
-</section>
+<div class="grid">
+  <article class="principle">
+    <h3>Function calls</h3>
+    <p>Parameters borrow for reading by default. Use <code>inout</code> to change a value and <code>sink</code> to take ownership. At the call site, <code>&amp;</code> marks a mutable borrow.</p>
+  </article>
+  <article class="principle">
+    <h3>Goroutines</h3>
+    <p>The design keeps Go's <code>go</code> statement and channels. Any function can run in a goroutine. Receiving from a closed, empty channel yields <code>none</code>.</p>
+  </article>
+  <article class="principle">
+    <h3>Cleanup</h3>
+    <p>When a value goes out of scope, its owner runs <code>cleanup</code> if the type defines it. The design extends that rule to panics, alongside <code>defer</code> and <code>recover</code>.</p>
+  </article>
+</div>

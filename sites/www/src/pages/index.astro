@@ -1,29 +1,22 @@
 ---
-// The project page of comeback. Its words are those of the page it replaces, section by
-// section in the same order; the sections are in src/sections.
-
 import Page from '../layouts/Page.astro';
 import Hero from '../sections/Hero.astro';
-import ComesBack from '../sections/ComesBack.astro';
-import Diagnostics from '../sections/Diagnostics.astro';
 import TryIt from '../sections/TryIt.astro';
-import ComingFromGo from '../sections/ComingFromGo.astro';
-import Status from '../sections/Status.astro';
-import Foreword from '../sections/Foreword.astro';
+import Diagnostics from '../sections/Diagnostics.astro';
 import Vision from '../sections/Vision.astro';
 import Differences from '../sections/Differences.astro';
+import Status from '../sections/Status.astro';
+import Foreword from '../sections/Foreword.astro';
 import Acknowledgements from '../sections/Acknowledgements.astro';
 ---
 
-<Page title="comeback: a systems language">
+<Page title="comeback: a systems language" description="A systems programming language with Go's syntax and compile-time memory safety. Try three comeback programs and compare them with Go.">
   <Hero />
-  <ComesBack />
-  <Diagnostics />
   <TryIt />
-  <ComingFromGo />
+  <Vision />
+  <Diagnostics />
+  <Differences />
   <Status />
   <Foreword />
-  <Vision />
-  <Differences />
   <Acknowledgements />
 </Page>

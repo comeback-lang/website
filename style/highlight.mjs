@@ -143,7 +143,13 @@ export function diagnostic(code) {
       return line;
     }
     push(line, 'punct', gutter[0]);
-    const rest = text.slice(gutter[0].length);
+    // Keep the inset separate so narrow screens can reduce it equally
+    // on a source line and the line of carets immediately below it.
+    let rest = text.slice(gutter[0].length);
+    if (rest.startsWith('     ')) {
+      push(line, 'indent', rest.slice(0, 5));
+      rest = rest.slice(5);
+    }
     if (/\d/.test(gutter[0]) || !/^\s*[\^~+-]/.test(rest)) {
       push(line, 'plain', rest); // a line of source
       return line;

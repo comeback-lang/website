@@ -15,9 +15,11 @@ interface Props {
   label?: string;
   note?: string;
   accent?: boolean;
+  // Keep the whole file in the DOM so expanding or copying it needs no fetch.
+  excerpt?: { start: number; end: number; mark: number[] };
 }
 
-const { code, lang, label, note, accent } = Astro.props;
+const { code, lang, label, note, accent, excerpt } = Astro.props;
 const text = code.replace(/^\n+|\s+$/g, '');
 
 let lines;
@@ -38,9 +40,18 @@ if (lang === 'terminal') {
   {
     (label || note) && (
       <figcaption class="cb-code-label">
-        <strong>{label}</strong>{note && ' '}{note && <span>{note}</span>}
+        <strong><slot name="icon" />{label}</strong>{note && ' '}{note && <span>{note}</span>}
+        <slot name="tools" />
       </figcaption>
     )
   }
-  <pre><code>{lines.map((line, i) => (<>{i > 0 && '\n'}{line.map((run) => (run.kind === 'plain' ? run.text : <span class={`tok-${run.kind}`}>{run.text}</span>))}</>))}</code></pre>
+  <pre><code>{lines.map((line, i) => {
+    const runs = line.map((run) => (run.kind === 'plain' ? run.text : <span class={`tok-${run.kind}`}>{run.text}</span>));
+    if (!excerpt) return <>{i > 0 && '\n'}{runs}</>;
+    const number = i + 1;
+    return (
+      <span class="cb-line" data-line={number} data-context={number < excerpt.start || number > excerpt.end || undefined} data-mark={excerpt.mark.includes(number) || undefined}>{runs}{'\n'}</span>
+    );
+  })}</code></pre>
+  <slot />
 </figure>
