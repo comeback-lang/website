@@ -1,6 +1,7 @@
 // The pages of cblang.dev in a browser: how they look at three widths in both themes, that
 // they load nothing from another origin and break no rule of their Content Security Policy,
-// and that the theme switch works and is remembered.
+// that every character is drawn with a font of the site, and that the theme switch works and
+// is remembered.
 
 import { test, expect } from '@playwright/test';
 
@@ -47,6 +48,31 @@ for (const [name, path] of pages) {
     await page.evaluate(() => document.fonts.ready);
     expect(elsewhere).toEqual([]);
     expect(errors).toEqual([]);
+  });
+
+  // A character missing from the site's fonts is drawn with a font of the reader's system,
+  // which differs from reader to reader. Chromium tells which fonts drew each element's text.
+  test(`${name} draws every character with a font of the site`, async ({ page }) => {
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('DOM.enable');
+    await cdp.send('CSS.enable');
+    const { root } = await cdp.send('DOM.getDocument', { depth: -1 });
+    const fallbacks = [];
+    const visit = async (node) => {
+      if (node.nodeType === 1) {
+        const { fonts } = await cdp.send('CSS.getPlatformFontsForNode', { nodeId: node.nodeId });
+        for (const font of fonts) {
+          if (font.isCustomFont) continue;
+          const { outerHTML } = await cdp.send('DOM.getOuterHTML', { nodeId: node.nodeId });
+          fallbacks.push(`${font.familyName} draws ${font.glyphCount} in ${outerHTML.slice(0, 120)}`);
+        }
+      }
+      for (const child of node.children ?? []) await visit(child);
+    };
+    await visit(root);
+    expect(fallbacks).toEqual([]);
   });
 }
 

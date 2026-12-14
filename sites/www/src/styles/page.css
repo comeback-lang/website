@@ -193,3 +193,11 @@ main :not(pre) > code {
   background: var(--cb-accent-soft);
   color: var(--cb-fg);
 }
+
+/*
+ * A word kept on one line, such as B-tree. Its hyphen is a plain one: Inter has no
+ * non-breaking hyphen, which would be drawn in a font of the reader's system.
+ */
+.nowrap {
+  white-space: nowrap;
+}

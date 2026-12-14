@@ -57,9 +57,13 @@ checks that:
   `tests/screenshots/`;
 * each page loads nothing from another origin and breaks no rule of its Content Security
   Policy;
+* each page draws every character with a font of the site, never with one of the reader's
+  system;
 * the theme switch changes the theme, and the next visit keeps it.
 
-A change that alters how a page looks fails the tests until its pictures are approved again:
+The browser draws text with the settings of `tests/fonts.conf`, not with those of the machine,
+so the pictures are the same on every Linux. A change that alters how a page looks fails the
+tests until its pictures are approved again:
 
 ```sh
 just test-update   # rewrite the pictures from the pages as built now
