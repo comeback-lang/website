@@ -1,6 +1,8 @@
 ---
 // The frame of every page of cblang.dev: the fonts, the tokens and the base stylesheet of
-// the comeback style, in that order, the theme script, the header and the footer.
+// the comeback style, in that order, the icons, the theme script, the header and the footer.
+// favicon.svg turns light in the dark theme of the system by itself; favicon.ico is the
+// fallback of older browsers.
 
 import '@comeback-lang/style/fonts.css';
 import '@comeback-lang/style/tokens.css';
@@ -28,6 +30,9 @@ const { title, description, noindex } = Astro.props;
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
     {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script is:inline src="/theme.js"></script>
   </head>
   <body>
