@@ -166,6 +166,7 @@ test('the page, code and compiler messages fit even with the full text expanded'
     await sample.getByText('Full diagnostic').click();
     await checkWidths();
     await sample.getByRole('button', { name: 'Fix it' }).click();
+    await sample.getByRole('button', { name: 'Run again' }).click();
     await expect(sample).toHaveAttribute('data-ran', '');
     await sample.getByRole('button', { name: 'Full file' }).click();
     await checkWidths();

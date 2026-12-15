@@ -51,23 +51,26 @@ for (const sample of panels) {
     control.addEventListener('click', () => expandFile(control, control.getAttribute('aria-expanded') !== 'true'));
   }
 
-  // Keep the result in view even if Run was at the bottom of the screen.
-  function reveal() {
-    if (sample.getBoundingClientRect().bottom > window.innerHeight) {
-      sample.scrollIntoView({ block: 'nearest' });
-    }
-  }
-
   function show(step) {
     sample.dataset.step = step;
-    for (const copy of sample.querySelectorAll('[data-step]')) copy.hidden = copy.dataset.step !== step;
+    for (const copy of sample.querySelectorAll('[data-step]')) {
+      copy.classList.toggle('inactive', copy.dataset.step !== step);
+    }
+
+    if (step === 'result') {
+      if (document.activeElement === button) reset.focus({ preventScroll: true });
+      button.hidden = true;
+      return;
+    }
+
     for (const file of sample.querySelectorAll('[data-version]')) {
       file.hidden = file.dataset.version !== (step === 'fixed' ? 'fixed' : 'broken');
     }
     for (const control of expanders) expandFile(control, false);
     diagnostic.hidden = step !== 'error';
     diagnostic.querySelector('details').open = false;
-    output.hidden = step !== 'fixed';
+    output.hidden = true;
+    button.hidden = false;
     reset.hidden = step === 'start';
     label.textContent = { start: 'Run', error: 'Fix it', fixed: 'Run again' }[step];
     lines.replaceChildren();
@@ -85,20 +88,30 @@ for (const sample of panels) {
     if (sample.dataset.step === 'start') {
       // This file cannot compile. Its message was recorded when cb built the samples.
       show('error');
-      reveal();
       return;
     }
-    show('fixed');
+    if (sample.dataset.step === 'error') {
+      show('fixed');
+      return;
+    }
+
+    lines.replaceChildren();
+    delete sample.dataset.ran;
+    output.hidden = false;
     // Keep keyboard focus on the action while its worker is running.
     button.setAttribute('aria-disabled', 'true');
     reset.disabled = true;
     label.textContent = 'Running...';
-    run(button.dataset.module, lines, () => {
+    run(button.dataset.module, lines, (success) => {
       button.removeAttribute('aria-disabled');
       reset.disabled = false;
       label.textContent = 'Run again';
       sample.dataset.ran = '';
-      if (!sample.hidden) reveal();
+      if (success) show('result');
+      // Keep the button in place until the reader has run the corrected file.
+      if (!sample.hidden && output.getBoundingClientRect().bottom > window.innerHeight) {
+        output.scrollIntoView({ block: 'nearest' });
+      }
     });
   });
 }
@@ -118,7 +131,7 @@ function run(url, lines, done) {
     clearTimeout(timer);
     worker?.terminate();
     if (note) append(`${lines.textContent === '' || lines.textContent.endsWith('\n') ? '' : '\n'}${note}\n`, 'tok-comment');
-    done();
+    done(!note);
   }
 
   try {

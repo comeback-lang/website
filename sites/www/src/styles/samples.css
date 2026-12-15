@@ -54,6 +54,8 @@
 .sample-info {
   flex: 1 1 var(--cb-sidebar);
   min-width: 0;
+  display: grid;
+  align-content: start;
 }
 
 .sample:not([data-step]) [data-step]:not([data-step="error"]),
@@ -63,8 +65,15 @@
 
 .sample-info h3 { margin-bottom: var(--cb-space-3); }
 
+/* Reserve the tallest explanation's space so the button stays under the pointer. */
 .sample-info p {
+  grid-area: 2 / 1;
+  margin: 0;
   color: var(--cb-fg-muted);
+}
+
+.sample-info .inactive {
+  visibility: hidden;
 }
 
 .sample-editor {
@@ -108,7 +117,7 @@
   background: var(--cb-code-error-bg);
 }
 
-.sample[data-step="fixed"] [data-mark] {
+.sample:is([data-step="fixed"], [data-step="result"]) [data-mark] {
   box-shadow: inset var(--cb-radius-s) 0 var(--cb-code-help);
   background: var(--cb-code-fix-bg);
 }

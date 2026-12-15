@@ -57,6 +57,7 @@ const [headline, at, ...detail] = message.split('\n');
     <p data-step="start"><slot name="start" /></p>
     <p data-step="error"><slot name="error" /></p>
     <p data-step="fixed"><slot name="fixed" /></p>
+    <p data-step="result"><slot name="result" /></p>
     <div class="actions" hidden>
       <button class="button primary sample-run" type="button" data-module={module}>
         <Icon name="play" /><span>Run</span>

@@ -9,10 +9,9 @@ import { test, expect } from '@playwright/test';
 const samples = new URL('../sites/www/src/samples/', import.meta.url);
 const programs = JSON.parse(await readFile(new URL('programs.json', samples), 'utf8'));
 
-// The broken build replays the compiler's captured message. Only Fix it and
-// Run again start workers.
+// Only Run again starts a worker, after the reader has seen the fix.
 async function run(sample) {
-  await sample.locator('.sample-run').click();
+  await sample.getByRole('button', { name: 'Run again' }).click();
   await expect(sample).toHaveAttribute('data-ran', '', { timeout: 10_000 });
   return sample.locator('.sample-output code').textContent();
 }
@@ -56,23 +55,52 @@ test.describe('the programs of the page', () => {
       expect(message.join('\n')).toBe(diagnostic.trimEnd());
       expect(workers).toHaveLength(0);
 
-      await expect(sample.locator('.sample-run')).toHaveText('Fix it');
-      expect(await run(sample)).toBe(expected);
+      await sample.getByRole('button', { name: 'Fix it' }).click();
       await expect(sample.locator('.sample-diagnostic')).toBeHidden();
-      await expect(sample.locator('.sample-output')).toBeVisible();
+      await expect(sample.locator('.sample-output')).toBeHidden();
+      await expect(sample.locator('.sample-output code')).toBeEmpty();
+      await expect(sample.locator('[data-version="fixed"] [data-mark]').first()).toBeVisible();
+      await expect(sample.locator('p[data-step="fixed"]')).toBeVisible();
       await copy.click();
       expect(await page.evaluate(() => window.copied)).toBe(source);
+      expect(workers).toHaveLength(0);
+
       expect(await run(sample)).toBe(expected);
-      expect(workers).toHaveLength(2);
+      expect(workers).toHaveLength(1);
+      await expect(sample.locator('.sample-output')).toBeVisible();
+      await expect(sample.locator('p[data-step="result"]')).toBeVisible();
+      await expect(sample.locator('.sample-run')).toBeHidden();
+      await expect(sample.locator('.sample-reset')).toBeFocused();
 
       await sample.getByRole('button', { name: 'Reset' }).click();
       await expect(sample.locator('.sample-output')).toBeHidden();
       await expect(sample.locator('.sample-diagnostic')).toBeHidden();
-      await expect(sample.locator('.sample-run')).toHaveText('Run');
+      await expect(sample.getByRole('button', { name: 'Run', exact: true })).toBeFocused();
       expect(await file.textContent()).toBe(broken);
       expect(errors).toEqual([]);
     });
   }
+
+  test('Run, Fix it and Run again stay under the pointer', async ({ page }) => {
+    await page.goto('/#try-it');
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [360, 1280]) {
+      await page.setViewportSize({ width, height: 740 });
+      for (const tab of await page.getByRole('tab').all()) {
+        await tab.click();
+        await page.locator('#try-it').evaluate((section) => section.scrollIntoView());
+        const sample = page.getByRole('tabpanel');
+        const button = sample.locator('.sample-run');
+        const box = await button.boundingBox();
+        for (const label of ['Run', 'Fix it', 'Run again']) {
+          await expect(button).toHaveText(label);
+          await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+        }
+        await expect(sample).toHaveAttribute('data-step', 'result');
+        await sample.getByRole('button', { name: 'Reset' }).click();
+      }
+    }
+  });
 
   test('keyboard navigation keeps each example at its own step', async ({ page }) => {
     await page.goto('/');
@@ -124,7 +152,10 @@ async function runModule(page, bytes) {
     button.dataset.module = '/test-module.wasm';
   });
   await sample.locator('.sample-run').click();
-  return run(sample);
+  await sample.getByRole('button', { name: 'Fix it' }).click();
+  const output = await run(sample);
+  await expect(sample.getByRole('button', { name: 'Run again' })).toBeEnabled();
+  return output;
 }
 
 test('a module that asks for more than the page provides is refused', async ({ page }) => {

@@ -20,18 +20,21 @@ const { commit } = manifest.comeback;
     </div>
     <Sample id="example-0" name="showcase_or_return" from="func add(" through="func add(" title="What if parsing fails?">
       <Fragment slot="start"><code>parse</code> returns an integer or a <code>BadDigit</code>. Will <code>add</code> compile if it only checks the second call?</Fragment>
-      <Fragment slot="error"><code>x</code> might hold a <code>BadDigit</code>. Add <code>or return</code> on the first call so <code>add</code> passes the error back to its caller.</Fragment>
-      <Fragment slot="fixed">With both errors handled, <code>main</code> can report the bad digit in <code>"2x"</code> and use zero for the sum.</Fragment>
+      <Fragment slot="error"><code>x</code> might hold a <code>BadDigit</code>. The first call to <code>parse</code> needs <code>or return</code> too.</Fragment>
+      <Fragment slot="fixed">If either call fails, <code>or return</code> passes the error back to the caller of <code>add</code>.</Fragment>
+      <Fragment slot="result"><code>main</code> reports the bad digit in <code>"2x"</code> and falls back to zero for the sum.</Fragment>
     </Sample>
     <Sample id="example-1" name="showcase_union_switch" from="type Event " through="func describe(" title="Which event is missing?">
       <Fragment slot="start">An <code>Event</code> can be a key press, a click, or a resize. Run the switch with just two cases.</Fragment>
       <Fragment slot="error">The switch skips <code>Resize</code>. Add a case for it so the function handles every member of <code>Event</code>.</Fragment>
-      <Fragment slot="fixed">The switch now handles all three events. The last line shows the width and height from <code>Resize</code>.</Fragment>
+      <Fragment slot="fixed">With <code>case Resize</code> in place, the switch covers all three kinds of <code>Event</code>.</Fragment>
+      <Fragment slot="result">The last line prints the width and height from the <code>Resize</code> event.</Fragment>
     </Sample>
     <Sample id="example-2" name="showcase_move_cleanup" from="func archive(" through="func main(" title="Who closes the file?">
       <Fragment slot="start">The <code>sink</code> parameter gives <code>archive</code> ownership of the file. Can <code>main</code> still print its name?</Fragment>
       <Fragment slot="error"><code>archive</code> owns <code>log</code> now. Remove the line that reads <code>log.name</code> after the move.</Fragment>
-      <Fragment slot="fixed"><code>archive</code> closes the log when it returns. The notes file stays open until <code>main</code> returns. Each file gets one call to <code>cleanup</code>.</Fragment>
+      <Fragment slot="fixed">After <code>archive(log)</code>, <code>main</code> only reads from <code>notes</code>, the file it still owns.</Fragment>
+      <Fragment slot="result"><code>archive</code> closes the log when it returns. <code>main</code> closes the notes file when it returns.</Fragment>
     </Sample>
     <p class="sample-meta">
       <span>Compiler messages recorded with <a href={`https://github.com/comeback-lang/comeback/commit/${commit}`}>cb {commit.slice(0, 7)}</a>.</span>
