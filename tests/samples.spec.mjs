@@ -102,6 +102,43 @@ test.describe('the programs of the page', () => {
     }
   });
 
+  test('the proof links to Ownership and back without resetting the example', async ({ page }) => {
+    await page.goto('/#proof');
+    const proof = page.locator('#proof');
+    const example = proof.getByRole('link', { name: 'Try the ownership example' });
+    const ownership = page.getByRole('tab', { name: /Ownership/ });
+    const sample = page.locator('#ownership');
+    const link = sample.getByRole('link', { name: 'See what we proved' });
+    await example.click();
+    await expect(ownership).toBeFocused();
+    await expect(ownership).toHaveAttribute('aria-selected', 'true');
+    await expect(link).toBeHidden();
+    await sample.getByRole('button', { name: 'Run' }).click();
+    await expect(sample.locator('.sample-diagnostic')).toContainText('E0703');
+    await link.click();
+    await expect(proof).toBeInViewport();
+    await example.click();
+    await expect(sample).toHaveAttribute('data-step', 'error');
+    await sample.getByRole('button', { name: 'Fix it' }).click();
+    await expect(link).toBeVisible();
+    await run(sample);
+    await link.click();
+    await example.click();
+    await expect(sample.locator('.sample-output')).toBeVisible();
+    await sample.getByRole('button', { name: 'Reset' }).click();
+    await expect(link).toBeHidden();
+  });
+
+  test('a direct link opens the right example with the tabs in view', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto('/#ownership');
+    await expect(page.getByRole('tabpanel')).toHaveAttribute('id', 'ownership');
+    await expect(page.getByRole('tablist')).toBeInViewport({ ratio: 1 });
+    await page.getByRole('tab', { name: /Ownership/ }).press('ArrowLeft');
+    await expect(page).toHaveURL(/#unions$/);
+    await expect(page.getByRole('tabpanel')).toHaveAttribute('id', 'unions');
+  });
+
   test('keyboard navigation keeps each example at its own step', async ({ page }) => {
     await page.goto('/');
     const tabs = page.getByRole('tab');
@@ -178,5 +215,9 @@ test('without scripts, no Run button shows', async ({ browser }) => {
   await expect(page.locator('#try-it button:visible')).toHaveCount(0);
   await expect(page.locator('[data-version="fixed"]:visible')).toHaveCount(programs.length);
   await expect(page.locator('.sample-diagnostic:visible')).toHaveCount(programs.length);
+  await page.locator('#proof a[href="#ownership"]').click();
+  await expect(page.locator('#ownership')).toBeInViewport();
+  await page.locator('#ownership a[href="#proof"]').click();
+  await expect(page.locator('#proof')).toBeInViewport();
   await context.close();
 });

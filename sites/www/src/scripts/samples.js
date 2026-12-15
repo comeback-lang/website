@@ -12,11 +12,21 @@ function select(index) {
   });
 }
 
+// A link to an example selects its tab without resetting the reader's progress.
+function linkedExample() {
+  return panels.findIndex((panel) => location.hash === '#' + panel.id);
+}
+
+function selectTab(index) {
+  select(index);
+  if (linkedExample() !== -1) history.replaceState(history.state, '', '#' + panels[index].id);
+}
+
 tabs.forEach((tab, index) => {
   const panel = panels[index];
   panel.setAttribute('role', 'tabpanel');
   panel.setAttribute('aria-labelledby', tab.id);
-  tab.addEventListener('click', () => select(index));
+  tab.addEventListener('click', () => selectTab(index));
   tab.addEventListener('keydown', (event) => {
     const next = {
       ArrowLeft: (index + tabs.length - 1) % tabs.length,
@@ -26,12 +36,19 @@ tabs.forEach((tab, index) => {
     }[event.key];
     if (next === undefined) return;
     event.preventDefault();
-    select(next);
+    selectTab(next);
     tabs[next].focus();
   });
 });
-select(0);
+select(Math.max(0, linkedExample()));
 tablist.hidden = false;
+window.addEventListener('hashchange', () => {
+  const index = linkedExample();
+  if (index < 0) return;
+  select(index);
+  tabs[index].focus({ preventScroll: true });
+  tablist.closest('section').scrollIntoView();
+});
 
 for (const sample of panels) {
   const button = sample.querySelector('.sample-run');
@@ -109,8 +126,9 @@ for (const sample of panels) {
       sample.dataset.ran = '';
       if (success) show('result');
       // Keep the button in place until the reader has run the corrected file.
-      if (!sample.hidden && output.getBoundingClientRect().bottom > window.innerHeight) {
-        output.scrollIntoView({ block: 'nearest' });
+      const end = sample.querySelector('.sample-note') ?? output;
+      if (!sample.hidden && end.getBoundingClientRect().bottom > window.innerHeight) {
+        end.scrollIntoView({ block: 'nearest' });
       }
     });
   });

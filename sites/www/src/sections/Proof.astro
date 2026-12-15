@@ -1,0 +1,26 @@
+---
+import Icon from '../components/Icon.astro';
+
+// Keep the theorem and its scope together at the revision that closed part 1.
+const proof = 'https://github.com/comeback-lang/comeback/blob/73e678f74e7f389e9f56a507ee855cf630909764/proof';
+---
+
+<section class="section" id="proof" aria-labelledby="proof-title">
+  <div class="inner aside-layout">
+    <div>
+      <p class="eyebrow">Formal verification</p>
+      <h2 id="proof-title">What can we prove?</h2>
+      <a class="button" href="#ownership"><Icon name="play" /> Try the ownership example</a>
+    </div>
+    <div class="prose">
+      <p>We wrote an independent model of comeback’s ownership rules in Lean 4, directly from the language specification. It covers a subset of safe, sequential code.</p>
+      <p>We proved that if the model’s checker accepts a function, no path through it can read from a variable emptied by a move, use an invalidated borrow or copy a move-only value.</p>
+      <p>On every change, we check that <code>cb</code> and the model agree on each function in scope across our test suite and 2,000 generated variants.</p>
+      <p>The compiler, generated code, runtime, <code>unsafe</code> code and concurrency fall outside the proof.</p>
+      <div class="proof-links">
+        <a href={`${proof}/CbModel/Proof/Sound.lean#L150-L156`}>Read the proof <Icon name="arrow" /></a>
+        <a href={`${proof}/README.md#what-is-proven`}>Scope and limitations <Icon name="arrow" /></a>
+      </div>
+    </div>
+  </div>
+</section>

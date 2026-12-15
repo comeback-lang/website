@@ -248,6 +248,19 @@ h2 code {
   margin: 0;
 }
 
+.proof-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cb-space-2) var(--cb-space-5);
+  font-size: var(--cb-size-sm);
+}
+
+.proof-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cb-space-1);
+}
+
 .roadmap {
   margin-top: var(--cb-space-6);
   border-bottom: var(--cb-border-width) solid var(--cb-border);

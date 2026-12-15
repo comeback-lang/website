@@ -51,6 +51,11 @@
   margin-top: var(--cb-space-5);
 }
 
+/* Keep the tab strip in view when a reader opens a link to an example. */
+.sample[role="tabpanel"] {
+  scroll-margin-top: calc(2 * var(--cb-space-8));
+}
+
 .sample-info {
   flex: 1 1 var(--cb-sidebar);
   min-width: 0;
@@ -74,6 +79,16 @@
 
 .sample-info .inactive {
   visibility: hidden;
+}
+
+.sample[data-step="start"] .sample-note {
+  display: none;
+}
+
+.sample-note {
+  margin-top: var(--cb-space-3);
+  color: var(--cb-fg-muted);
+  font-size: var(--cb-size-sm);
 }
 
 .sample-editor {
