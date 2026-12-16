@@ -1,8 +1,8 @@
 ---
 // A program of a lesson, in one of the two ways a lesson shows it.
 //
-// The program (start "ready") is the whole file, main.cb, with the output it gave when the
-// samples were made. Run runs its WebAssembly module in the page; readers who know Go also
+// The program (start "ready") includes the whole file, main.cb, even if the reader sees
+// an excerpt. Run runs its WebAssembly module in the page; readers who know Go also
 // get main.go, its Go twin, which tools/samples.mjs checked with go run.
 //
 // The mistake (start "broken") is the program with its planted mistake: the function that
@@ -18,9 +18,11 @@ import programs from '../../samples/programs.json';
 interface Props {
   name: string;
   start?: 'ready' | 'broken';
+  // First and last declarations to show in both files, and lines to emphasize in main.cb.
+  focus?: { from: string; to?: string; mark: number[] };
 }
 
-const { name, start = 'ready' } = Astro.props;
+const { name, start = 'ready', focus } = Astro.props;
 const sources = import.meta.glob('../../samples/*.cb', { query: '?raw', import: 'default', eager: true });
 const outputs = import.meta.glob('../../samples/*.out', { query: '?raw', import: 'default', eager: true });
 const messages = import.meta.glob('../../samples/*.planted.txt', { query: '?raw', import: 'default', eager: true });
@@ -67,12 +69,27 @@ function around(text: string, near: number[], mark: number[]) {
   if (starts.includes(-1) || ends.includes(-1)) return { start: 1, end: lines.length, mark };
   return { start: Math.min(...starts) + 1, end: Math.max(...ends) + 1, mark };
 }
-const whole = (text: string, mark: number[]) => ({ start: 1, end: text.replace(/\s+$/, '').split('\n').length, mark });
+// Find each language's range independently. They share declaration names, not line numbers.
+function excerpt(text: string, mark: number[]) {
+  const lines = text.trimEnd().split('\n');
+  if (!focus) return { start: 1, end: lines.length, mark };
+  const { from, to = from } = focus;
+  const first = lines.findIndex((line) => line.startsWith(from));
+  const last = lines.findIndex((line) => line.startsWith(to));
+  const end = lines.indexOf('}', last);
+  if (first < 0 || last < first || end < 0 || mark.some((n) => n <= first || n > end + 1)) {
+    throw new Error(`Check the excerpt from ${from} to ${to} in ${name}.`);
+  }
+  return { start: first + 1, end: end + 1, mark };
+}
 const ready = start === 'ready';
+const cbView = ready ? excerpt(source, focus?.mark ?? []) : around(source, anchor, fixed);
+const goView = typeof twin === 'string' ? excerpt(twin, []) : undefined;
+const range = (view: typeof cbView) => `${view.start}–${view.end}`;
 const recorded = output.replace(/\s+$/, '');
 ---
 
-<div class="cell" data-cell data-name={name} data-state={start} data-module={module}>
+<div class="cell" data-cell data-name={name} data-state={start} data-module={module} data-full={ready || undefined}>
   <div class="cell-bar">
     <span class="cell-file" data-file-label>main.cb</span>
     {
@@ -84,17 +101,17 @@ const recorded = output.replace(/\s+$/, '');
       )
     }
     <div class="cell-actions" data-actions hidden>
-      {!ready && <button class="cell-tool" type="button" aria-expanded="false" data-expand>Full file</button>}
-      <button class="cell-tool cell-copy" type="button" aria-label="Copy the program" title="Copy the program" data-copy>
+      {(!ready || focus) && <button class="cell-tool" type="button" aria-expanded={ready} data-expand>{ready ? 'Excerpt' : 'Full file'}</button>}
+      <button class="cell-tool cell-copy" type="button" aria-label="Copy the program" title="Copy the full file" data-copy>
         <Icon name="copy" /><Icon name="check" /><span aria-live="polite"></span>
       </button>
       {!ready && <button class="button" type="button" data-break hidden>Break it again</button>}
       {!ready && <button class="button primary" type="button" data-fix>Fix it</button>}
-      <button class="button primary" type="button" data-run hidden={!ready}><Icon name="play" /><span>Run</span></button>
+      <button class="button primary" type="button" title="Run the full program" data-run hidden={!ready}><Icon name="play" /><span>Run</span></button>
     </div>
   </div>
-  <div class="cell-source" data-version="fixed" hidden={!ready}>
-    <Code lang="comeback" code={source} excerpt={ready ? whole(source, fixed) : around(source, anchor, fixed)} />
+  <div class="cell-source" data-version="fixed" data-range={focus && range(cbView)} hidden={!ready}>
+    <Code lang="comeback" code={source} excerpt={cbView} />
   </div>
   {
     !ready && (
@@ -104,9 +121,9 @@ const recorded = output.replace(/\s+$/, '');
     )
   }
   {
-    twin && (
-      <div class="cell-source" data-version="go" hidden>
-        <Code lang="comeback" code={twin} excerpt={whole(twin, [])} />
+    goView && (
+      <div class="cell-source" data-version="go" data-range={focus && range(goView)} hidden>
+        <Code lang="comeback" code={twin} excerpt={goView} />
       </div>
     )
   }
@@ -118,7 +135,10 @@ const recorded = output.replace(/\s+$/, '');
     )
   }
   <figure class="cb-code cell-output" data-output data-recorded={recorded} hidden={!ready} aria-live="polite">
-    <figcaption class="cb-code-label"><strong><Icon name="terminal" /> Output</strong><span data-output-note>recorded</span></figcaption>
+    <figcaption class="cb-code-label">
+      <strong><Icon name="terminal" /> Output</strong>
+      <span>{focus && <span class="output-scope">full program · </span>}<span data-output-note>recorded</span></span>
+    </figcaption>
     <pre><code data-output-text>{ready ? recorded : ''}</code></pre>
   </figure>
 </div>

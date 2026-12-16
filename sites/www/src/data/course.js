@@ -2,7 +2,7 @@
 // is ready: the compiler supports what it teaches. A unit without lessons is coming later. A
 // lesson is a page once it is written: its text is src/content/learn/<unit>/<lesson>.astro,
 // and course.json marks it written, with its reading time and how it compares with Go
-// ("same", "different" or "new"). The other lessons are listed and not linked.
+// ("familiar", "different" or "new"). The other lessons are listed and not linked.
 
 import course from './course.json';
 
@@ -34,7 +34,7 @@ export const parts = {
 };
 
 export const marks = {
-  same: { short: 'Same', long: 'Same as Go' },
+  familiar: { short: 'Familiar', long: 'Familiar from Go' },
   different: { short: 'Different', long: 'Different from Go' },
   new: { short: 'New', long: 'New in comeback' },
 };

@@ -1,7 +1,7 @@
 // The learning pages under /learn/, in Chromium under their Content Security Policy: every
 // written lesson runs its program and breaks it exactly as recorded; the question about Go is
-// asked once and every page follows the answer; a lesson that is the same as Go shrinks for
-// readers who know Go; without scripts every lesson is whole and shows no Go; nothing
+// asked once and every page follows the answer; readers who know Go can skip
+// familiar explanations; without scripts every lesson is whole and shows no Go; nothing
 // overflows at any width; and the course home leads on to the first lesson not read yet.
 // How the pages look is tested with the other pages, in pages.spec.mjs.
 
@@ -98,7 +98,7 @@ test('the question about Go is asked once, and every page follows the answer', a
   const ask = page.getByRole('region', { name: 'Do you already know Go?' });
   await expect(ask).toBeVisible();
   await expect(page.locator('.mark').first()).toBeHidden();
-  await ask.getByRole('button', { name: /^Yes/ }).click();
+  await ask.getByRole('button', { name: /^I know Go/ }).click();
   await expect(ask).toBeHidden();
   await expect(page.getByRole('link', { name: 'Start with lesson 1' })).toBeFocused();
   await expect(page.getByRole('switch', { name: 'I know Go' })).toHaveAttribute('aria-checked', 'true');
@@ -123,14 +123,92 @@ test('the question about Go is asked once, and every page follows the answer', a
   await expect(page.getByText('Different from Go')).toBeHidden();
 });
 
-test('a lesson that is the same as Go shrinks to a sentence for readers who know Go', async ({ page }) => {
+test('familiar lessons keep the program, output and mistake in view for readers who know Go', async ({ page }) => {
   await answer(page, 'yes');
   await page.goto('/learn/basics/welcome-back/');
-  await expect(page.locator('.same-summary')).toBeVisible();
-  await expect(page.locator('#program')).toBeHidden();
-  await page.getByRole('button', { name: 'Read the whole lesson' }).click();
-  await expect(page.locator('#program')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'The program' })).toBeFocused();
+  await expect(page.getByText('Familiar from Go')).toBeVisible();
+  await expect(page.locator('.lesson-lead:visible')).toContainText('standard output');
+  await expect(page.locator('#program [data-output]')).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'main.go' })).toBeVisible();
+  await expect(page.locator('#break [data-diagnostic]')).toBeVisible();
+  const fold = page.getByRole('button', { name: /^How it works/ });
+  await expect(fold).toHaveAttribute('aria-expanded', 'false');
+  await expect(page.locator('#how-text')).toBeHidden();
+  await fold.click();
+  await expect(page.locator('#how-text')).toBeVisible();
+  await fold.click();
+  await page.getByRole('switch').click();
+  await expect(fold).toBeHidden();
+  await expect(page.locator('#how-text')).toBeVisible();
+  await expect(page.locator('.lesson-lead:visible')).toContainText('greeting');
+});
+
+test('links open the requested section, including the folded explanation', async ({ page }) => {
+  await answer(page, 'yes');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const path = '/learn/basics/welcome-back/';
+  await page.goto(path + '#break');
+  await expect(page.locator('#break-title')).toBeInViewport();
+  await expect(page.locator('#how-text')).toBeHidden();
+  await expect(page.locator('[data-read]')).toHaveCount(0);
+  await page.goto(path + '#how');
+  await expect(page.locator('#how-text')).toBeInViewport();
+  await page.reload();
+  await expect(page.locator('#how-text')).toBeInViewport();
+  await page.locator('[data-fold]').click();
+  await expect(page.locator('#how-text')).toBeHidden();
+  await page.locator('[data-part="how"]').click();
+  await expect(page.locator('#how-text')).toBeInViewport();
+});
+
+test('excerpts keep file line numbers and run and copy the complete programs', async ({ page }) => {
+  await answer(page, 'yes');
+  await page.addInitScript(() => {
+    navigator.clipboard.writeText = async (text) => { window.copied = text; };
+  });
+  await page.goto('/learn/errors/or-return/');
+  const program = page.locator('#program');
+  const shown = program.locator('.cb-line:visible');
+  await expect(program.locator('[data-excerpt-label]')).toHaveText('Excerpt · lines 23–27');
+  await expect(shown).toHaveCount(5);
+  await expect(shown.first()).toHaveAttribute('data-line', '23');
+  await program.getByRole('button', { name: 'Copy the program' }).click();
+  expect(await page.evaluate(() => window.copied)).toBe(await sample('showcase_or_return', '.cb'));
+  await program.getByRole('button', { name: 'Run' }).click();
+  await expect(program.locator('[data-output-note]')).toHaveText('ran in your browser');
+  await expect(program.locator('[data-output-text]')).toHaveText(await sample('showcase_or_return', '.out'));
+
+  await program.getByRole('tab', { name: 'main.go' }).click();
+  await expect(program.locator('[data-excerpt-label]')).toHaveText('Excerpt · lines 29–39');
+  await expect(shown.first()).toHaveAttribute('data-line', '29');
+  await program.getByRole('button', { name: 'Copy the program' }).click();
+  expect(await page.evaluate(() => window.copied)).toBe(await sample('showcase_or_return', '.go'));
+  await program.getByRole('button', { name: 'Full file' }).click();
+  await expect(shown.first()).toHaveAttribute('data-line', '1');
+  await expect(program.locator('[data-excerpt-label]')).toBeHidden();
+  await program.getByRole('button', { name: 'Excerpt' }).click();
+  await expect(shown.first()).toHaveAttribute('data-line', '29');
+  await page.getByRole('switch').click();
+  await expect(shown.first()).toHaveAttribute('data-line', '1');
+  await expect(shown).toHaveCount(36);
+});
+
+test('a line reference returns to main.cb and reveals code outside the excerpt', async ({ page }) => {
+  await answer(page, 'yes');
+  await page.goto('/learn/errors/or-return/');
+  const program = page.locator('#program');
+  await program.getByRole('tab', { name: 'main.go' }).click();
+  const mention = page.locator('#how [data-line="24"]');
+  await mention.hover();
+  await expect(program.locator('[data-version="go"] [data-lit]')).toHaveCount(0);
+  await mention.click();
+  await expect(program.getByRole('tab', { name: 'main.cb' })).toHaveAttribute('aria-selected', 'true');
+  await expect(program.locator('[data-lit]:visible')).toHaveText(['x := parse(a) or return', 'y := parse(b) or return']);
+  await expect(program.locator('[data-excerpt-label]')).toBeVisible();
+  await program.getByRole('tab', { name: 'main.go' }).click();
+  await page.locator('#how [data-line="11"]').press('Enter');
+  await expect(program.locator('[data-version="fixed"] [data-line="11"][data-lit]')).toBeInViewport();
+  await expect(program.getByRole('button', { name: 'Excerpt' })).toHaveAttribute('aria-expanded', 'true');
 });
 
 test('without scripts every lesson is whole, with its recorded output, and shows no Go', async ({ browser }) => {
@@ -139,6 +217,8 @@ test('without scripts every lesson is whole, with its recorded output, and shows
   for (const lesson of lessons) {
     await page.goto(lesson.path);
     await expect(page.locator('#program [data-output]')).toBeVisible();
+    await expect(page.locator('#program [data-version="fixed"] [data-line="1"]')).toBeVisible();
+    await expect(page.locator('#how p').first()).toBeVisible();
     await expect(page.locator('#break [data-diagnostic]')).toBeVisible();
     await expect(page.locator('#go')).toBeHidden();
     await expect(page.locator('.go-ask:visible, .mark:visible, [data-go-switch]:visible, [data-toc]:visible')).toHaveCount(0);
@@ -151,7 +231,8 @@ test('the lessons fit at every width, with the whole file and the course open', 
   await answer(page, 'yes');
   for (const lesson of lessons) {
     await page.goto(lesson.path);
-    if (lesson.go === 'same') await page.getByRole('button', { name: 'Read the whole lesson' }).click();
+    if (lesson.go === 'familiar') await page.locator('[data-fold]').click();
+    else await page.locator('#program').getByRole('button', { name: 'Full file' }).click();
     await page.locator('#break').getByRole('button', { name: 'Full file' }).click();
     await page.locator('details').evaluateAll((all) => all.forEach((el) => { el.open = true; }));
     for (const width of [320, 360, 390, 768, 912, 1024, 1280, 1440]) {
@@ -203,14 +284,20 @@ test('the course home leads on to the first lesson not read yet', async ({ page 
   await page.goto('/learn/');
   await expect(page.getByRole('link', { name: /^Continue/ })).toBeHidden();
 
+  await expect(page.locator('.available a')).toHaveCount(lessons.length);
+  await expect(page.locator('.lesson-soon:visible')).toHaveCount(0);
+  await page.getByText('Full course outline').click();
+  await expect(page.locator('.lesson-soon:visible')).toHaveCount(course.units.flatMap((unit) => unit.lessons ?? []).length - lessons.length);
+
   await page.goto(lessons[0].path);
   await page.locator('#next').scrollIntoViewIfNeeded();
   await expect(page.locator(`[data-lesson="basics/welcome-back"]`).first()).toHaveAttribute('data-read', '');
   await page.goto('/learn/');
-  const resume = page.getByRole('link', { name: `Continue: ${lessons[1].title}` });
+  const resume = page.getByRole('link', { name: `Continue · ${lessons[1].title}` });
   await expect(resume).toBeVisible();
   await expect(resume).toHaveAttribute('href', lessons[1].path);
-  await expect(page.getByText('1 of 8 read')).toBeVisible();
+  await expect(page.getByText(`1 of ${lessons.length} available lessons read`)).toBeVisible();
+  await expect(page.locator('.available .lesson-item-read:visible')).toHaveCount(1);
 });
 
 test('a mention of a line lights it, from the keyboard too, and brings it into view', async ({ page }) => {
@@ -226,4 +313,48 @@ test('a mention of a line lights it, from the keyboard too, and brings it into v
   await expect(line).toBeInViewport();
   await mention.blur();
   await expect(line).not.toHaveAttribute('data-lit', '');
+});
+
+test('opening a familiar lesson leaves it unread even when its end is already visible', async ({ page }) => {
+  await answer(page, 'yes');
+  await page.setViewportSize({ width: 1440, height: 2200 });
+  await page.goto(lessons[0].path);
+  await expect(page.locator('#next')).toBeInViewport();
+  await page.getByRole('link', { name: 'Course home' }).click();
+  await expect(page.locator('.available [data-read]')).toHaveCount(0);
+  await expect(page.locator('[data-start]')).toHaveAttribute('href', lessons[0].path);
+  await page.locator('[data-start]').click();
+  await page.locator('.toc-next').click();
+  await expect(page.locator('[data-lesson="basics/welcome-back"]')).toHaveAttribute('data-read', '');
+});
+
+test('readers who finished the available lessons can review them', async ({ page }) => {
+  await answer(page, 'yes');
+  for (const lesson of lessons) {
+    await page.goto(lesson.path);
+    await page.locator('#next').scrollIntoViewIfNeeded();
+    await expect(page.locator('.lesson-item:has([aria-current="page"])')).toHaveAttribute('data-read', '');
+  }
+  await page.goto('/learn/');
+  await expect(page.locator('[data-progress]')).toContainText('You’re caught up');
+  await expect(page.getByRole('link', { name: 'Review lessons' })).toHaveAttribute('href', lessons[0].path);
+  await expect(page.locator('.available [data-read]')).toHaveCount(lessons.length);
+});
+
+test('the course outline stays within the page when Go badges and read checks are visible', async ({ page }) => {
+  await answer(page, 'yes');
+  await page.addInitScript((lessons) => {
+    localStorage.setItem('cb-learn-read', JSON.stringify(lessons.map(({ path }) => path.split('/').slice(2, -1).join('/'))));
+    localStorage.setItem('cb-learn-last', 'ownership/sink');
+  }, lessons);
+  await page.goto('/learn/');
+  await page.getByText('Full course outline').click();
+  await expect(page.locator('.course .lesson-item-read:visible')).toHaveCount(lessons.length);
+  await page.getByText('How a lesson works').click();
+  for (const width of [320, 360, 390, 768, 912, 1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    const overflows = await page.evaluate(() => [...document.querySelectorAll('.learn-home, .course-unit, .lesson-item, .available a')]
+      .filter((item) => item.scrollWidth > item.clientWidth).map((item) => item.innerText.slice(0, 60)));
+    expect(overflows, `overflow at ${width}px`).toEqual([]);
+  }
 });

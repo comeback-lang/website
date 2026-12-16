@@ -7,7 +7,7 @@ import Mark from './Mark.astro';
 import { href } from '../../data/course.js';
 
 interface Props {
-  unit: { slug: string; lessons: { slug: string; title: string; written?: boolean; go?: 'same' | 'different' | 'new' }[] };
+  unit: { slug: string; lessons: { slug: string; title: string; written?: boolean; go?: 'familiar' | 'different' | 'new' }[] };
   current?: string;
 }
 

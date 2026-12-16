@@ -21,7 +21,7 @@ html:not([data-go="yes"]) .go-only {
   flex-wrap: wrap;
   align-items: start;
   gap: var(--cb-space-5) var(--cb-space-7);
-  padding-block: var(--cb-space-6) var(--cb-section);
+  padding-block: calc(var(--cb-section) / 2) var(--cb-section);
 }
 
 body:has(.rail) .inner {
@@ -125,6 +125,24 @@ body:has(.rail) .inner {
   background: var(--cb-surface);
 }
 
+.learn:has(.rail[data-stacked]) {
+  padding-top: var(--cb-space-4);
+}
+
+.rail[data-stacked] .rail-summary {
+  display: flex;
+  gap: var(--cb-space-3);
+}
+
+.rail[data-stacked] .rail-title {
+  flex: none;
+  font-size: var(--cb-size-base);
+}
+
+.rail[data-stacked] .rail-where {
+  margin-left: auto;
+}
+
 .rail-body {
   display: grid;
   gap: var(--cb-space-4);
@@ -212,7 +230,7 @@ body:has(.rail) .inner {
   visibility: hidden;
 }
 
-.lesson-item[data-read] .lesson-item-read {
+[data-read] .lesson-item-read {
   visibility: visible;
 }
 
@@ -273,7 +291,7 @@ body:has(.rail) .inner {
   white-space: nowrap;
 }
 
-.mark-same {
+.mark-familiar {
   background: var(--cb-sunken);
   color: var(--cb-fg-muted);
 }
@@ -349,8 +367,8 @@ html[data-go="unset"] .go-switch {
 
 .go-ask {
   display: none;
-  margin-block: var(--cb-space-6);
-  padding: var(--cb-space-5);
+  margin-block: var(--cb-space-5);
+  padding: var(--cb-space-4) var(--cb-gutter);
   border: var(--cb-border-width) solid var(--cb-border);
   border-radius: var(--cb-radius-l);
   background: var(--cb-surface);
@@ -361,8 +379,8 @@ html[data-go="unset"] .go-ask {
 }
 
 .go-ask h2 {
-  margin-bottom: var(--cb-space-2);
-  font-size: var(--cb-size-lg);
+  margin-bottom: var(--cb-space-3);
+  font-size: var(--cb-size-md);
 }
 
 .go-ask p {
@@ -379,12 +397,13 @@ html[data-go="unset"] .go-ask {
   display: grid;
   align-content: start;
   gap: var(--cb-space-1);
-  padding: var(--cb-space-3) var(--cb-space-4);
+  padding: var(--cb-space-2) var(--cb-space-4);
   border: var(--cb-border-width) solid var(--cb-border-strong);
   border-radius: var(--cb-radius-m);
   background: var(--cb-bg);
   color: var(--cb-fg);
   font: inherit;
+  font-size: var(--cb-size-sm);
   text-align: left;
   cursor: pointer;
 }
@@ -395,12 +414,11 @@ html[data-go="unset"] .go-ask {
 
 .go-option span {
   color: var(--cb-fg-muted);
-  font-size: var(--cb-size-sm);
 }
 
 .go-ask .go-ask-note {
   margin: var(--cb-space-3) 0 0;
-  font-size: var(--cb-size-sm);
+  font-size: var(--cb-size-xs);
 }
 
 /* A lesson. */
@@ -418,19 +436,28 @@ html[data-go="unset"] .go-ask {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--cb-space-1) var(--cb-space-4);
+  gap: var(--cb-space-1) var(--cb-space-3);
+  margin-bottom: var(--cb-space-5);
   color: var(--cb-fg-muted);
   font-size: var(--cb-size-sm);
 }
 
 .lesson-lead {
-  font-size: var(--cb-size-md);
+  margin: 0;
 }
 
-/* A lead is larger, so it keeps to fewer characters a line than the measure gives. */
-.lesson-lead,
-.learn-home .lead {
-  max-width: calc(0.85 * var(--cb-measure));
+html[data-go="yes"] .lesson-lead.go-only + .lesson-text > .lesson-lead {
+  display: none;
+}
+
+.learn:has(.rail[data-stacked]) .lesson-header h1 {
+  font-size: var(--cb-size-xl);
+}
+
+.learn:has(.rail[data-stacked]) .lesson-meta {
+  gap: var(--cb-space-2);
+  font-size: var(--cb-size-xs);
+  margin-bottom: var(--cb-space-4);
 }
 
 .learn p,
@@ -443,12 +470,31 @@ html[data-go="unset"] .go-ask {
 }
 
 .lesson-part {
-  margin-top: var(--cb-space-7);
+  margin-top: var(--cb-space-6);
   scroll-margin-top: var(--cb-space-5);
 }
 
 .lesson-part h2 {
+  margin-bottom: var(--cb-space-3);
   font-size: var(--cb-size-lg);
+}
+
+.learn:has(.rail[data-stacked]) .lesson-part {
+  margin-top: var(--cb-space-5);
+}
+
+.learn:has(.rail[data-stacked]) .lesson-part h2 {
+  font-size: var(--cb-size-md);
+}
+
+#program h2 {
+  display: inline-block;
+  margin: 0 var(--cb-space-4) 0 0;
+}
+
+.excerpt-label {
+  font-size: var(--cb-size-sm);
+  color: var(--cb-fg-muted);
 }
 
 .lesson-part > p,
@@ -461,35 +507,71 @@ html[data-go="unset"] .go-ask {
 }
 
 .lesson-part .cell {
-  margin-block: var(--cb-space-4) var(--cb-space-5);
+  margin-block: var(--cb-space-3) var(--cb-space-5);
 }
 
-/* For readers who know Go, a lesson that is the same as Go shrinks to one sentence. */
-.same-summary {
-  margin-block: var(--cb-space-5);
-  padding: var(--cb-space-4) var(--cb-space-5);
-  border: var(--cb-border-width) solid var(--cb-border);
-  border-radius: var(--cb-radius-l);
-  background: var(--cb-surface);
+/* Only the explanation folds. The program and diagnostic stay in the reading order. */
+.lesson-part:has(.fold:not([hidden])) {
+  margin-top: var(--cb-space-5);
+  border-block: var(--cb-border-width) solid var(--cb-border);
 }
 
-.same-summary p {
+.lesson-part:has(.fold:not([hidden])) h2 {
   margin: 0;
 }
 
-.same-summary .button {
-  margin-top: var(--cb-space-4);
+.fold,
+.home-details > summary {
+  display: flex;
+  align-items: center;
+  gap: var(--cb-space-3);
+  padding: var(--cb-space-4) 0;
+  color: var(--cb-fg-muted);
+  font-size: var(--cb-size-sm);
+  cursor: pointer;
 }
 
-html[data-go="yes"] .lesson[data-same]:not([data-expanded]) .lesson-text {
+.fold {
+  width: 100%;
+  background: none;
+  border: none;
+  text-align: left;
+  font-family: var(--cb-font-text);
+  font-size: var(--cb-size-base);
+  font-weight: var(--cb-weight-strong);
+  color: var(--cb-fg);
+}
+
+.fold span {
+  font-size: var(--cb-size-sm);
+  font-weight: var(--cb-weight-text);
+  color: var(--cb-fg-subtle);
+}
+
+.learn:has(.rail[data-stacked]) .fold span {
   display: none;
+}
+
+.fold:hover,
+.home-details > summary:hover {
+  color: var(--cb-link);
+}
+
+.fold .icon,
+.home-details > summary .icon {
+  margin-left: auto;
+}
+
+.fold[aria-expanded="true"] .icon,
+.home-details[open] > summary .icon {
+  transform: rotate(180deg);
 }
 
 /* A mention of a line of the program, which lights the line while the pointer is on it. */
 .line-ref[data-live] {
   text-decoration: underline dotted var(--cb-fg-subtle);
   text-underline-offset: 20%;
-  cursor: default;
+  cursor: pointer;
 }
 
 .line-ref[data-live]:hover,
@@ -653,14 +735,14 @@ html[data-go="yes"] .lesson[data-same]:not([data-expanded]) .lesson-text {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: var(--cb-space-2) var(--cb-space-4);
-  padding: var(--cb-space-2) var(--cb-space-3) var(--cb-space-2) var(--cb-space-4);
+  gap: var(--cb-space-2);
+  padding: var(--cb-space-2) var(--cb-space-3) var(--cb-space-2) var(--cb-code-padding);
   border-bottom: var(--cb-border-width) solid var(--cb-code-divider);
 }
 
 .cell-files {
   display: flex;
-  gap: var(--cb-space-4);
+  gap: var(--cb-code-padding);
   align-self: stretch;
 }
 
@@ -694,7 +776,7 @@ html[data-go="yes"] .lesson[data-same]:not([data-expanded]) .lesson-text {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--cb-space-2);
+  gap: var(--cb-space-1);
   margin-left: auto;
 }
 
@@ -717,6 +799,7 @@ html[data-go="yes"] .lesson[data-same]:not([data-expanded]) .lesson-text {
 
 .cell-copy {
   flex-direction: row-reverse;
+  padding-inline: var(--cb-space-1);
 }
 
 .cell-copy[data-copied] {
@@ -730,7 +813,7 @@ html[data-go="yes"] .lesson[data-same]:not([data-expanded]) .lesson-text {
 }
 
 .cell .button {
-  padding-block: var(--cb-space-1);
+  padding: var(--cb-space-1) var(--cb-gutter);
   border-color: var(--cb-code-comment);
   background: none;
   color: var(--cb-code-fg);
@@ -762,12 +845,13 @@ html[data-go="yes"] .lesson[data-same]:not([data-expanded]) .lesson-text {
   padding: var(--cb-space-4) 0;
 }
 
+.cell[data-full] .output-scope,
 .cell:not([data-full]) [data-context] {
   display: none;
 }
 
 .cell-diagnostic,
-.cell-output {
+.cell .cell-output {
   border-top: var(--cb-border-width) solid var(--cb-code-divider);
 }
 
@@ -782,6 +866,7 @@ html[data-go="yes"] .lesson[data-same]:not([data-expanded]) .lesson-text {
   background: var(--cb-code-error-bg);
 }
 
+.cell[data-state="ready"]:not([data-full]) [data-mark]:not([data-lit]),
 .cell[data-state="fixed"] [data-version="fixed"] [data-mark] {
   background: var(--cb-code-fix-bg);
 }
@@ -801,15 +886,92 @@ html[data-go="yes"] .lesson[data-same]:not([data-expanded]) .lesson-text {
 /* The course home. */
 
 .learn-home {
+  container-type: inline-size;
   max-width: calc(var(--cb-page) * 0.75);
 }
 
 .learn-home h1 {
+  font-size: var(--cb-size-hero);
   margin-bottom: var(--cb-space-3);
 }
 
+.learn-home .lead {
+  max-width: calc(0.85 * var(--cb-measure));
+}
+
+.learn-home .actions {
+  margin-top: var(--cb-space-4);
+}
+
+.progress {
+  margin: var(--cb-space-3) 0 0;
+  font-size: var(--cb-size-sm);
+  font-weight: var(--cb-weight-strong);
+}
+
 .home-part {
-  margin-top: var(--cb-space-8);
+  margin-top: min(var(--cb-section), var(--cb-space-7));
+}
+
+.available {
+  max-width: none;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.available a {
+  display: flex;
+  align-items: center;
+  gap: min(var(--cb-nav-gap), var(--cb-space-4));
+  padding-block: var(--cb-space-4);
+  border-top: var(--cb-border-width) solid var(--cb-border);
+  color: var(--cb-fg-muted);
+  font-size: var(--cb-size-sm);
+  text-decoration: none;
+}
+
+.available-text {
+  margin-right: auto;
+}
+
+.available-title {
+  display: flex;
+  align-items: center;
+  gap: var(--cb-space-2);
+  margin-bottom: var(--cb-space-1);
+  color: var(--cb-fg);
+  font-family: var(--cb-font-display);
+  font-size: var(--cb-size-md);
+  font-weight: var(--cb-weight-display);
+  letter-spacing: var(--cb-tracking-display);
+  line-height: var(--cb-leading-heading);
+}
+
+.available a > .icon {
+  flex: none;
+  color: var(--cb-fg-subtle);
+}
+
+.available a:hover .available-title,
+.available a:hover > .icon {
+  color: var(--cb-link);
+}
+
+.home-details {
+  border-top: var(--cb-border-width) solid var(--cb-border);
+}
+
+.home-details:last-child {
+  border-bottom: var(--cb-border-width) solid var(--cb-border);
+}
+
+.home-details > summary {
+  list-style: none;
+}
+
+.home-details > summary::-webkit-details-marker {
+  display: none;
 }
 
 .how {
@@ -831,12 +993,17 @@ html[data-go="yes"] .lesson[data-same]:not([data-expanded]) .lesson-text {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: var(--cb-space-3) var(--cb-space-5);
-  margin-bottom: var(--cb-space-5);
+  gap: var(--cb-space-2);
+  margin-bottom: var(--cb-space-4);
+}
+
+.course-heading .go-switch {
+  gap: var(--cb-nav-gap);
 }
 
 .course-heading h2 {
   margin: 0;
+  font-size: var(--cb-size-lg);
 }
 
 .course {
@@ -872,6 +1039,7 @@ html[data-go="yes"] .lesson[data-same]:not([data-expanded]) .lesson-text {
 
 .course-unit h3 {
   display: flex;
+  flex-wrap: wrap;
   align-items: baseline;
   gap: var(--cb-space-3);
   margin-bottom: var(--cb-space-1);
@@ -890,15 +1058,15 @@ html[data-go="yes"] .lesson[data-same]:not([data-expanded]) .lesson-text {
 }
 
 .course-unit .lesson-item a {
-  flex: none;
+  flex: 0 1 auto;
   color: var(--cb-link);
 }
 
 .course-unit .lesson-soon .lesson-item-title {
-  flex: none;
+  flex: 0 1 auto;
 }
 
-.course-unit .lesson-item:not([data-read]) .lesson-item-read {
+.learn-home [data-lesson]:not([data-read]) .lesson-item-read {
   display: none;
 }
 
@@ -910,10 +1078,6 @@ html[data-go="yes"] .lesson[data-same]:not([data-expanded]) .lesson-text {
   margin: 0 0 var(--cb-space-1);
   padding-top: var(--cb-space-5);
   border-top: var(--cb-border-width) solid var(--cb-border);
-}
-
-.course-later-note {
-  color: var(--cb-fg-muted);
 }
 
 .course-later {

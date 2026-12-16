@@ -40,7 +40,7 @@ const where = `${number}. ${ready[number - 1].title}`;
                   <span class="rail-unit-title">
                     {u + 1}. {unit.title}
                   </span>
-                  <span class="count" data-count data-total={unit.lessons.length} hidden />
+                  <span class="count" data-count hidden />
                 </summary>
                 <LessonList unit={unit} current={unit.slug === currentUnit ? currentLesson : undefined} />
               </details>

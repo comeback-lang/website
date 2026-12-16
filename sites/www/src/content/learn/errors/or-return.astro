@@ -11,15 +11,15 @@ import Line from '../../../components/learn/Line.astro';
 </p>
 
 <Section id="program">
-  <Cell name="showcase_or_return" />
+  <Cell name="showcase_or_return" focus={{ from: 'func add(', mark: [24, 25] }} />
 </Section>
 
 <Section id="how">
   <p>
-    <Line n={11} />: <code>parse</code> returns <code>int ! BadDigit</code>, a result: an <code>int</code> when it works, or an error of type <code>BadDigit</code> when it does not. <Line n={16} /> returns the error and <Line n={20} /> the value; the compiler tells them apart by their types.
+    <Line n={24} to={25} />: each call of <code>parse</code> ends with <code>or return</code>. When <code>parse</code> gives a value, it goes into <code>x</code> or <code>y</code>. When it gives an error, <code>add</code> returns that error to its own caller at once. <code>add</code> can do that because it returns a result with the same error type (<Line n={23} />).
   </p>
   <p>
-    <Line n={24} to={25} />: each call of <code>parse</code> ends with <code>or return</code>. When <code>parse</code> gives a value, it goes into <code>x</code> or <code>y</code>. When it gives an error, <code>add</code> returns that error to its own caller at once. <code>add</code> can do that because it returns a result with the same error type (<Line n={23} />).
+    <Line n={11} />: <code>parse</code> returns <code>int ! BadDigit</code>, a result: an <code>int</code> when it works, or an error of type <code>BadDigit</code> when it does not. <Line n={16} /> returns the error and <Line n={20} /> the value; the compiler tells them apart by their types.
   </p>
   <p>
     <Line n={26} />: by the time this line runs, <code>x</code> and <code>y</code> are plain <code>int</code>s, so the sum needs no check.

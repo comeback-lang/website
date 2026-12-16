@@ -29,17 +29,44 @@ function save(key, value) {
 // Go: the question, asked until it is answered, and the switches that change the answer.
 
 const switches = [...document.querySelectorAll('[data-go-switch]')];
-const cells = [];
+const cells = new Map();
+const fold = document.querySelector('[data-fold]');
+
+function explain(open) {
+  fold.setAttribute('aria-expanded', open);
+  document.getElementById(fold.getAttribute('aria-controls')).hidden = !open;
+}
+
+if (fold) {
+  fold.addEventListener('click', () => explain(fold.getAttribute('aria-expanded') !== 'true'));
+  // Following a link to the explanation also opens it, even on a second click on #how.
+  document.querySelector('[data-part="how"]').addEventListener('click', () => explain(true));
+  window.addEventListener('hashchange', () => {
+    if (location.hash === '#how') explain(true);
+  });
+}
+
+function applyPreference() {
+  const go = root.dataset.go === 'yes';
+  for (const control of switches) control.setAttribute('aria-checked', go);
+  if (fold) {
+    fold.hidden = !go;
+    document.querySelector('[data-heading]').hidden = go;
+    explain(!go || location.hash === '#how');
+  }
+  for (const [element, cell] of cells) {
+    if (!go) cell.show('cb');
+    if (element.dataset.state === 'ready') cell.full(!go);
+  }
+}
 
 function answerGo(answer) {
   root.dataset.go = answer;
   save('cb-learn-go', answer);
-  for (const control of switches) control.setAttribute('aria-checked', answer === 'yes');
-  if (answer !== 'yes') for (const cell of cells) cell.show('cb');
+  applyPreference();
 }
 
 for (const control of switches) {
-  control.setAttribute('aria-checked', root.dataset.go === 'yes');
   control.hidden = false;
   control.addEventListener('click', () => answerGo(control.getAttribute('aria-checked') === 'true' ? 'no' : 'yes'));
 }
@@ -65,8 +92,9 @@ function showRead() {
   for (const item of document.querySelectorAll('[data-lesson]')) item.toggleAttribute('data-read', read.has(item.dataset.lesson));
   for (const unit of document.querySelectorAll('[data-unit]')) {
     const count = unit.querySelector('[data-count]');
-    const done = [...unit.querySelectorAll('[data-lesson]')].filter((item) => read.has(item.dataset.lesson)).length;
-    count.textContent = `${done} of ${count.dataset.total} read`;
+    const lessons = unit.querySelectorAll('[data-lesson]');
+    const done = unit.querySelectorAll('[data-read]').length;
+    count.textContent = `${done} of ${lessons.length} read`;
     count.hidden = done === 0;
   }
 }
@@ -76,53 +104,55 @@ showRead();
 // read yet, from the one opened last.
 
 const start = document.querySelector('[data-start]');
-const resume = document.querySelector('[data-continue]');
-if (start && resume) {
-  const links = [...document.querySelectorAll('.course [data-lesson] a')];
-  const last = links.findIndex((link) => link.closest('[data-lesson]').dataset.lesson === load('cb-learn-last'));
-  if (last >= 0) {
-    const order = links.slice(last).concat(links.slice(0, last));
-    const next = order.find((link) => !read.has(link.closest('[data-lesson]').dataset.lesson));
+if (start) {
+  const available = [...document.querySelectorAll('.available [data-lesson]')];
+  const last = load('cb-learn-last');
+  const index = available.findIndex((item) => item.dataset.lesson === last);
+  if (index >= 0) {
+    const next = available.slice(index).concat(available.slice(0, index)).find((item) => !read.has(item.dataset.lesson));
+    const done = available.filter((item) => read.has(item.dataset.lesson)).length;
+    const progress = document.querySelector('[data-progress]');
+    document.querySelector('[data-intro]').hidden = true;
+    progress.hidden = false;
+    progress.textContent = `${done} of ${available.length} available lessons read`;
     if (next) {
-      resume.href = next.getAttribute('href');
-      resume.querySelector('span').textContent = `Continue: ${next.textContent.trim()}`;
-      resume.hidden = false;
-      start.classList.remove('primary');
+      start.href = next.querySelector('a').getAttribute('href');
+      start.querySelector('span').textContent = `Continue · ${next.querySelector('.lesson-item-title').textContent}`;
+    } else {
+      progress.textContent = `You’re caught up. ${progress.textContent}.`;
+      start.querySelector('span').textContent = 'Review lessons';
     }
   }
 }
 
-// A lesson: remember it, and count it read once the reader reaches its end.
-
+// Seeing the end on initial layout (or by opening a deep link) isn't reading the lesson.
+// Count a scroll to the end, or an explicit choice to move on to the next lesson.
 const lesson = document.querySelector('[data-lesson-id]');
 if (lesson) {
   const id = lesson.dataset.lessonId;
   save('cb-learn-last', id);
   const end = document.getElementById('next');
-  const seen = new IntersectionObserver((entries) => {
-    if (!entries.some((entry) => entry.isIntersecting)) return;
-    seen.disconnect();
+  const finish = () => {
+    if (read.has(id)) return;
     read.add(id);
     save('cb-learn-read', JSON.stringify([...read]));
     showRead();
-  });
-  seen.observe(end);
-
-  // A lesson that is the same as Go shows readers who know Go one sentence and this button.
-  const expand = lesson.querySelector('[data-expand-lesson]');
-  const open = () => {
-    lesson.dataset.expanded = '';
-    if (expand) expand.hidden = true;
   };
-  if (expand) {
-    expand.hidden = false;
-    expand.addEventListener('click', () => {
-      open();
-      document.getElementById('program-title')?.setAttribute('tabindex', '-1');
-      document.getElementById('program-title')?.focus();
-    });
+  for (const link of document.querySelectorAll('.pager-next, .toc-next, .pager-end a')) {
+    link.addEventListener('click', finish);
   }
-  for (const link of document.querySelectorAll('[data-part]')) link.addEventListener('click', open);
+  if (!read.has(id)) {
+    // Wait for the whole pager. Its top can peek into view alongside the diagnostic.
+    let above = false;
+    const seen = new IntersectionObserver(([entry]) => {
+      if (above && entry.intersectionRatio === 1 && window.scrollY > 0) {
+        seen.disconnect();
+        finish();
+      }
+      above = entry.boundingClientRect.bottom > window.innerHeight;
+    }, { threshold: 1 });
+    seen.observe(end);
+  }
 }
 
 // The frame: beside the page the course is always open; above it, on a narrow screen, it
@@ -183,6 +213,7 @@ if (toc) {
     links.forEach((link, i) => (i === current ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current')));
   };
   window.addEventListener('scroll', () => (frameRequest ||= requestAnimationFrame(mark)), { passive: true });
+  new ResizeObserver(mark).observe(lesson);
   mark();
 }
 
@@ -193,6 +224,7 @@ for (const element of document.querySelectorAll('[data-cell]')) {
   const version = (name) => element.querySelector(`[data-version="${name}"]`);
   const files = [...element.querySelectorAll('[data-show]')];
   const expand = element.querySelector('[data-expand]');
+  const label = element.closest('section').querySelector('[data-excerpt-label]');
   const copy = element.querySelector('[data-copy]');
   const fix = element.querySelector('[data-fix]');
   const breakAgain = element.querySelector('[data-break]');
@@ -206,6 +238,15 @@ for (const element of document.querySelectorAll('[data-cell]')) {
 
   function render() {
     const state = element.dataset.state;
+    if (expand) {
+      const full = element.hasAttribute('data-full');
+      expand.setAttribute('aria-expanded', full);
+      expand.textContent = full ? 'Excerpt' : 'Full file';
+      if (label) {
+        label.hidden = full;
+        label.textContent = `Excerpt · lines ${version(file === 'go' ? 'go' : 'fixed').dataset.range}`;
+      }
+    }
     version('fixed').hidden = file !== 'cb' || state === 'broken';
     if (version('broken')) version('broken').hidden = state !== 'broken';
     if (version('go')) version('go').hidden = file !== 'go';
@@ -227,6 +268,11 @@ for (const element of document.querySelectorAll('[data-cell]')) {
   }
 
   const cell = {
+    full(value) {
+      if (!expand) return;
+      element.toggleAttribute('data-full', value);
+      render();
+    },
     show(name) {
       if (name === file || !version(name === 'go' ? 'go' : 'fixed')) return;
       file = name;
@@ -234,7 +280,7 @@ for (const element of document.querySelectorAll('[data-cell]')) {
       render();
     },
   };
-  cells.push(cell);
+  cells.set(element, cell);
 
   for (const tab of files) {
     tab.addEventListener('click', () => cell.show(tab.dataset.show));
@@ -248,12 +294,7 @@ for (const element of document.querySelectorAll('[data-cell]')) {
     });
   }
 
-  expand?.addEventListener('click', () => {
-    const full = !element.hasAttribute('data-full');
-    element.toggleAttribute('data-full', full);
-    expand.setAttribute('aria-expanded', full);
-    expand.textContent = full ? 'Only the function' : 'Full file';
-  });
+  expand?.addEventListener('click', () => cell.full(!element.hasAttribute('data-full')));
 
   fix?.addEventListener('click', () => {
     element.dataset.state = 'fixed';
@@ -315,6 +356,8 @@ for (const element of document.querySelectorAll('[data-cell]')) {
   render();
 }
 
+applyPreference();
+
 // A mention of a line lights the line in the cell of its part of the lesson, or in the
 // program, while the pointer is on it or it has the focus. Pressing it also brings the line
 // into view when it is out of sight.
@@ -324,22 +367,27 @@ for (const mention of document.querySelectorAll('.line-ref')) {
   if (!cell) continue;
   const from = Number(mention.dataset.line);
   const to = Number(mention.dataset.to ?? from);
-  const lines = () => {
-    const shown = [...cell.querySelectorAll('[data-version]')].find((source) => !source.hidden);
-    return [...shown.querySelectorAll('.cb-line')].filter((line) => Number(line.dataset.line) >= from && Number(line.dataset.line) <= to);
-  };
+  // Lesson references always refer to comeback, even while the Go tab is active.
+  const targets = [...cell.querySelectorAll('[data-version]:not([data-version="go"]) .cb-line')]
+    .filter((line) => Number(line.dataset.line) >= from && Number(line.dataset.line) <= to);
+  const lines = () => targets.filter((line) => !line.closest('[hidden]'));
   const light = () => {
     for (const line of lines()) line.dataset.lit = '';
   };
   const dim = () => {
     if (mention.matches(':hover') || document.activeElement === mention) return;
-    for (const line of cell.querySelectorAll('[data-lit]')) delete line.dataset.lit;
+    for (const line of targets) delete line.dataset.lit;
   };
   const show = () => {
+    const program = cells.get(cell);
+    program.show('cb');
+    const visible = lines();
+    if (visible.some((line) => line.hasAttribute('data-context'))) program.full(true);
     light();
-    const [first] = lines();
-    const box = first?.getBoundingClientRect();
-    if (box && (box.top < 0 || box.bottom > window.innerHeight)) first.scrollIntoView({ block: 'center' });
+    const first = visible[0];
+    if (first && (first.getBoundingClientRect().top < 0 || visible.at(-1).getBoundingClientRect().bottom > window.innerHeight)) {
+      first.scrollIntoView({ block: 'center' });
+    }
   };
   mention.dataset.live = '';
   mention.tabIndex = 0;

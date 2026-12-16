@@ -7,14 +7,14 @@ import Line from '../../../components/learn/Line.astro';
 ---
 
 <p class="lesson-lead">
-  The first program of every course prints one line. This is comeback's, and it is a whole program: nothing else is needed to build it and run it.
+  This five-line program prints a greeting. Press <strong>Run</strong> to try it in your browser.
 </p>
 
 <Section id="program">
   <Cell name="welcome_back" />
 </Section>
 
-<Section id="how">
+<Section id="how" hint="Package, entry point and output">
   <p>
     <Line n={1} /> says which package the file belongs to. A program is the package <code>main</code>; the packages you write later get names of their own.
   </p>
@@ -28,15 +28,16 @@ import Line from '../../../components/learn/Line.astro';
 </Section>
 
 <Section id="break">
-  <p>Take away the quote that closes the string, and the compiler refuses the program before it can run:</p>
+  <p>The closing quote is missing. Where does the compiler point?</p>
   <Cell name="welcome_back" start="broken" />
   <p>
-    Read the message from the top. The first line says what is wrong, with a code, <code>E0002</code>. The next one says where: the file, the line and the column. Then comes the line itself, marked where the trouble starts, and last, help that says how to fix it. Every message of the compiler has this shape, and <code>cb explain E0002</code> tells more about this one.
+    The first line names the error and gives its code, <code>E0002</code>. The next line gives the file, line and column.
+    The compiler marks the opening quote and suggests a fix. For more detail, run <code>cb explain E0002</code>.
   </p>
 </Section>
 
 <Section id="go">
   <p>
-    This program is the same in Go, with one difference: Go's version calls <code>fmt.Println</code>, as the main.go tab shows, because Go's own <code>println</code> writes to standard error. comeback has no <code>fmt</code> yet, and its <code>println</code> writes to standard output.
+    Go’s built-in <code>println</code> writes to standard error. For standard output, use <code>fmt.Println</code>, as shown in <code>main.go</code>.
   </p>
 </Section>
