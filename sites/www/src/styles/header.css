@@ -26,15 +26,17 @@
 
 .site-home {
   margin-right: auto;
-  padding-block: var(--cb-space-2);
+  display: flex;
 }
 
 .site-home .wordmark {
   width: auto;
-  height: var(--cb-size-lg);
+  height: calc(2 * var(--cb-size-lg));
 }
 
+.upstream-body,
 .wordmark-word { fill: var(--cb-fg); }
+.upstream-tail,
 .wordmark-cursor { fill: var(--cb-accent); }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -77,6 +79,7 @@
 }
 
 .theme-switch {
+  margin-top: var(--cb-space-1);
   padding: var(--cb-space-2);
   border: var(--cb-border-width) solid var(--cb-border);
   border-radius: var(--cb-radius-m);

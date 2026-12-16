@@ -102,13 +102,22 @@ test('the switch changes the theme and the next visit keeps it', async ({ page }
   await open(page, '/', 'light', 1280);
   const root = page.locator('html');
   const button = page.locator('#theme-switch');
+  const home = page.getByRole('link', { name: 'comeback home' });
+  const checkLogo = async (body, accent) => {
+    await expect(home.locator('.upstream-body')).toHaveCSS('fill', body);
+    await expect(home.locator('.wordmark-word')).toHaveCSS('fill', body);
+    await expect(home.locator('.upstream-tail')).toHaveCSS('fill', accent);
+    await expect(home.locator('.wordmark-cursor')).toHaveCSS('fill', accent);
+  };
   await expect(button).toBeVisible();
   await expect(button).toHaveAttribute('aria-pressed', 'false');
   await expect(root).not.toHaveAttribute('data-theme');
+  await checkLogo('rgb(17, 19, 24)', 'rgb(21, 128, 61)');
 
   await button.click();
   await expect(root).toHaveAttribute('data-theme', 'dark');
   await expect(button).toHaveAttribute('aria-pressed', 'true');
+  await checkLogo('rgb(244, 244, 240)', 'rgb(74, 222, 128)');
 
   await page.reload();
   await expect(root).toHaveAttribute('data-theme', 'dark');
