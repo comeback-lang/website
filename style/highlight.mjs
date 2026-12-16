@@ -111,7 +111,9 @@ export function terminal(code) {
 // headline, note: and help: in strong text; the gutter, the line numbers and "at" as
 // punctuation; and under a fix, what it adds (+) in the color of help, what it puts in
 // place of other text (~) in the color of absence, which is cb's yellow, and what it
-// removes (-) in the color of an error.
+// removes (-) in the color of an error. A line that starts with the gutter is marked
+// gutter: its first run is the gutter, and Code.astro keeps the rest of the line, when it
+// wraps on a narrow screen, to the right of it.
 export function diagnostic(code) {
   let fixes = false; // past the first help:, marks are the marks of a fix
   return code.split('\n').map((text) => {
@@ -143,6 +145,7 @@ export function diagnostic(code) {
       return line;
     }
     push(line, 'punct', gutter[0]);
+    line.gutter = true;
     // Keep the inset separate so narrow screens can reduce it equally
     // on a source line and the line of carets immediately below it.
     let rest = text.slice(gutter[0].length);

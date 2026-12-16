@@ -161,6 +161,16 @@ test('the lessons fit at every width, with the whole file and the course open', 
         return nodes.filter((node) => node.scrollWidth > node.clientWidth).map((node) => node.textContent.trim().slice(0, 50));
       });
       expect(overflows, `overflow in ${lesson.path} at ${width}px`).toEqual([]);
+      // What wraps of a line of a compiler message stays to the right of its gutter.
+      const under = await page.locator('[data-diagnostic] pre').evaluateAll((blocks) =>
+        blocks.flatMap((block) => [...block.querySelectorAll('.cb-hang')].filter((line) => {
+          const edge = line.firstElementChild.getBoundingClientRect().right;
+          const range = document.createRange();
+          range.selectNodeContents(line.lastElementChild);
+          return [...range.getClientRects()].some((box) => box.width > 0 && box.left < edge - 0.5);
+        }).map((line) => line.textContent.trim().slice(0, 50))),
+      );
+      expect(under, `message text under the gutter in ${lesson.path} at ${width}px`).toEqual([]);
     }
   }
 });

@@ -146,16 +146,23 @@ test('the page, code and compiler messages fit even with the full text expanded'
 
       // A wrapped source line would leave the caret under the wrong column.
       const wrapped = await page.locator('.sample-diagnostic details[open] pre:visible').evaluateAll((blocks) =>
-        blocks.flatMap((block) => [...block.querySelectorAll('.tok-punct')].filter((gutter) => {
+        blocks.flatMap((block) => [...block.querySelectorAll('.cb-hang > .tok-punct')].filter((gutter) => {
           if (!/^\d+ \|$/.test(gutter.textContent.trim())) return false;
-          const line = gutter.nextElementSibling.nextSibling;
-          const range = document.createRange();
-          range.setStart(line, 0);
-          range.setEnd(line, line.textContent.indexOf('\n'));
-          return range.getBoundingClientRect().height > parseFloat(getComputedStyle(block).lineHeight);
+          return gutter.nextElementSibling.getBoundingClientRect().height > parseFloat(getComputedStyle(block).lineHeight) + 1;
         }).map((gutter) => gutter.textContent)),
       );
       expect(wrapped, `wrapped diagnostic source at ${width}px`).toEqual([]);
+
+      // What wraps of a line with a gutter stays to the right of the gutter.
+      const under = await page.locator('pre:visible').evaluateAll((blocks) =>
+        blocks.flatMap((block) => [...block.querySelectorAll('.cb-hang')].filter((line) => {
+          const edge = line.firstElementChild.getBoundingClientRect().right;
+          const range = document.createRange();
+          range.selectNodeContents(line.lastElementChild);
+          return [...range.getClientRects()].some((box) => box.width > 0 && box.left < edge - 0.5);
+        }).map((line) => line.textContent.trim().slice(0, 50))),
+      );
+      expect(under, `diagnostic text under the gutter at ${width}px`).toEqual([]);
     }
   }
 

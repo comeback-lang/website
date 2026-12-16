@@ -53,6 +53,27 @@
   max-width: var(--cb-diagnostic-indent);
 }
 
+/* The lines of a diagnostic. What wraps of a line with a gutter stays to the right of the
+ * gutter, as the line itself does, so a long label never runs back under the line numbers.
+ * The newline at the end of a line is kept for copying, and takes no room in the row. */
+.cb-dline {
+  display: block;
+}
+
+.cb-hang {
+  display: flex;
+}
+
+.cb-hang > .tok-punct {
+  flex: none;
+  white-space: pre;
+}
+
+.cb-hang-rest {
+  flex: 1 1 0%;
+  min-width: 0;
+}
+
 .tok-comment { color: var(--cb-code-comment); }
 .tok-string { color: var(--cb-code-string); }
 .tok-number { color: var(--cb-code-number); }

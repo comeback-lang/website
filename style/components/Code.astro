@@ -4,7 +4,8 @@
 // comeback, the first line that starts with "$ " begins a session in a terminal, which
 // runs to the end. label and note make the line above the code, a name on the left and a
 // remark on the right. accent frames the block in the accent color, as the comeback side
-// of a comparison is framed.
+// of a comparison is framed. Each line of a diagnostic is a block of its own, and a line
+// that starts with the gutter keeps what wraps of it to the right of the gutter.
 
 import { diagnostic, highlight, terminal } from '../highlight.mjs';
 import '../code.css';
@@ -47,6 +48,12 @@ if (lang === 'terminal') {
   }
   <pre><code>{lines.map((line, i) => {
     const runs = line.map((run) => (run.kind === 'plain' ? run.text : <span class={`tok-${run.kind}`}>{run.text}</span>));
+    if (lang === 'diagnostic') {
+      const end = i < lines.length - 1 ? '\n' : '';
+      if (!line.gutter) return <span class="cb-dline">{runs}{end}</span>;
+      const [gutter, ...rest] = runs;
+      return <span class="cb-dline cb-hang">{gutter}<span class="cb-hang-rest">{rest}</span>{end}</span>;
+    }
     if (!excerpt) return <>{i > 0 && '\n'}{runs}</>;
     const number = i + 1;
     return (
