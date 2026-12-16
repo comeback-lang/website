@@ -1,13 +1,14 @@
 {
   "comeback": {
-    "commit": "1809818b546c5b7431a36a16cc1bf86efea226ac",
-    "date": "2026-12-14"
+    "commit": "6fc599c401243f8e58bb75a526c84e9b82fdb8b0",
+    "date": "2026-12-15"
   },
   "tools": {
     "cb": "cb version 0.1.0 linux/amd64",
     "clang": "clang version 23.1.5",
     "llvm-strip": "LLVM version 23.1.5",
-    "node": "v26.15.0"
+    "node": "v26.15.0",
+    "go": "go version go1.27.5-X:nodwarf5 linux/amd64"
   },
   "programs": [
     {
@@ -27,6 +28,12 @@
       "module": "showcase_move_cleanup.wasm",
       "bytes": 5282,
       "sha256": "3908207d58fc4b8a41ae97624d4113c5948ad7e06cbfaa2673363905ef66d3b3"
+    },
+    {
+      "name": "welcome_back",
+      "module": "welcome_back.wasm",
+      "bytes": 878,
+      "sha256": "87157a70fd76088a7d2971da293960882b6de09c14c037969025b15eebf960fb"
     }
   ]
 }

@@ -1,0 +1,47 @@
+---
+// The text of the lesson Closed unions (unit Interfaces, unions and enums). The prose is
+// under CC BY 4.0; see the README.
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">
+  Some values are one of a few kinds and nothing else: a key press, a click or a resize. A closed union says so in the type, and every switch over it has to handle each kind.
+</p>
+
+<Section id="program">
+  <Cell name="showcase_union_switch" />
+</Section>
+
+<Section id="how">
+  <p><Line n={6} to={18} /> declare three ordinary struct types.</p>
+  <p>
+    <Line n={20} to={22} />: <code>Event</code> lists them, <code>Key | Click | Resize</code>. An <code>Event</code> holds a value of exactly one of the three, and no other type can join from outside: the union is closed.
+  </p>
+  <p>
+    <Line n={25} />: a type switch asks which one it holds. In each case <code>v</code> has the type of that case, so <Line n={27} /> can read the <code>name</code> of a <code>Key</code> and <Line n={31} /> the <code>width</code> of a <code>Resize</code>.
+  </p>
+  <p>
+    <Line n={36} />: a slice of <code>Event</code> holds all three kinds side by side, and the loop describes each one. Since the union is closed, the compiler knows that the switch covers every kind.
+  </p>
+</Section>
+
+<Section id="break">
+  <p>Delete the case for <code>Resize</code>. The switch no longer handles every member of <code>Event</code>, and the compiler says which one is missing:</p>
+  <Cell name="showcase_union_switch" start="broken" />
+  <p>
+    This is what a closed union is for. Add a fourth member to <code>Event</code> one day, and every switch that does not handle it stops compiling, each with this message: the compiler finds every place that has to change. A switch that means to leave some members out says so with <code>default</code>.
+  </p>
+</Section>
+
+<Section id="go">
+  <p>
+    Go has no closed unions. The usual way, which the main.go tab shows, is an interface with an unexported marker method, here <code>isEvent</code>, that each member type implements. The switch reads the same. What is different:
+  </p>
+  <ul>
+    <li>Nothing closes the set in Go: any type of the package that adds the method becomes an <code>Event</code>.</li>
+    <li>Go does not check that a switch covers every member. A missing case is skipped at run time, without a word.</li>
+    <li>Go accepts <code>Key | Click | Resize</code> in an interface only as a constraint of a type parameter; in comeback it is a type of its own.</li>
+  </ul>
+</Section>

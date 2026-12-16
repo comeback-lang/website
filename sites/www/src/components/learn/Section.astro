@@ -1,0 +1,17 @@
+---
+// A part of a lesson. Every lesson has the same parts, with the same ids and titles, so that
+// a reader always knows where they are and the contents beside the lesson link to each one
+// (see parts in course.js). The part go is shown only to readers who know Go.
+import { parts } from '../../data/course.js';
+
+interface Props {
+  id: keyof typeof parts;
+}
+
+const { id } = Astro.props;
+---
+
+<section class:list={['lesson-part', id === 'go' && 'go-only']} id={id} aria-labelledby={`${id}-title`}>
+  <h2 id={`${id}-title`}>{parts[id]}</h2>
+  <slot />
+</section>

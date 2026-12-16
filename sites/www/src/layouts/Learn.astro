@@ -1,0 +1,37 @@
+---
+// The frame of the learning pages under /learn/: the course on the left, the page in the
+// middle, and an aside on the right (the parts of a lesson), each of which wraps below the
+// one before it when the screen is too narrow for it. The pages are not linked from the rest
+// of the site yet, and ask search engines not to index them.
+//
+// learn-prefs.js runs in the head, before the page is drawn, so that what a reader said
+// about Go is applied without a flash; learn.js does the rest once the page is there.
+import Page from './Page.astro';
+import CourseRail from '../components/learn/CourseRail.astro';
+import '../styles/learn.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  // The lesson on this page, whose unit the course opens; none on the course home.
+  unit?: string;
+  lesson?: string;
+}
+
+const { title, description, unit, lesson } = Astro.props;
+---
+
+<Page title={title} description={description} noindex>
+  <Fragment slot="head"><script is:inline src="/learn-prefs.js"></script></Fragment>
+  <div class="inner learn" data-learn>
+    {unit && lesson && <CourseRail unit={unit} lesson={lesson} />}
+    <div class="learn-body">
+      <div class="learn-main">
+        <slot />
+      </div>
+      <slot name="aside" />
+    </div>
+  </div>
+</Page>
+
+<script src="../scripts/learn.js"></script>

@@ -1,0 +1,124 @@
+---
+// A program of a lesson, in one of the two ways a lesson shows it.
+//
+// The program (start "ready") is the whole file, main.cb, with the output it gave when the
+// samples were made. Run runs its WebAssembly module in the page; readers who know Go also
+// get main.go, its Go twin, which tools/samples.mjs checked with go run.
+//
+// The mistake (start "broken") is the program with its planted mistake: the function that
+// holds it, with Full file to see the rest, and the whole message cb gave for it. Fix it
+// shows the program again with the fixed lines marked, and Run runs it.
+//
+// name is a program of src/samples/programs.json. Without scripts a cell is a plain figure:
+// the program and its recorded output, or the mistake and its message.
+import Code from '@comeback-lang/style/components/Code.astro';
+import Icon from '../Icon.astro';
+import programs from '../../samples/programs.json';
+
+interface Props {
+  name: string;
+  start?: 'ready' | 'broken';
+}
+
+const { name, start = 'ready' } = Astro.props;
+const sources = import.meta.glob('../../samples/*.cb', { query: '?raw', import: 'default', eager: true });
+const outputs = import.meta.glob('../../samples/*.out', { query: '?raw', import: 'default', eager: true });
+const messages = import.meta.glob('../../samples/*.planted.txt', { query: '?raw', import: 'default', eager: true });
+const twins = import.meta.glob('../../samples/*.go', { query: '?raw', import: 'default', eager: true });
+const modules = import.meta.glob('../../samples/*.wasm', { query: '?url', import: 'default', eager: true });
+
+const program = programs.find((p) => p.name === name);
+const source = sources[`../../samples/${name}.cb`];
+const output = outputs[`../../samples/${name}.out`];
+const message = messages[`../../samples/${name}.planted.txt`];
+const module = modules[`../../samples/${name}.wasm`];
+const twin = start === 'ready' ? twins[`../../samples/${name}.go`] : undefined;
+if (!program || typeof source !== 'string' || typeof output !== 'string' || typeof message !== 'string' || typeof module !== 'string') {
+  throw new Error(`Missing files for ${name}. Run just samples.`);
+}
+
+// The same edit as tools/samples.mjs makes. The message points at the use that failed; the
+// fix may be on another line, or on several.
+const { plant, code } = program;
+const location = message.match(/at main\.cb:(\d+):/);
+if (!location || !message.startsWith(`error[${code}]`) || source.split(plant.find).length !== 2) {
+  throw new Error(`Stale example or diagnostic for ${name}. Run just samples.`);
+}
+const broken = source.replace(plant.find, plant.replace);
+
+// The lines of the program that the fix writes: those between the lines the two versions
+// share at the start and at the end. A fix that only takes a line away writes none, and the
+// excerpt of the fixed program is then the function where the line was.
+const fixedLines = source.replace(/\s+$/, '').split('\n');
+const brokenLines = broken.replace(/\s+$/, '').split('\n');
+let head = 0;
+while (head < fixedLines.length && fixedLines[head] === brokenLines[head]) head++;
+let tail = 0;
+while (tail < Math.min(fixedLines.length, brokenLines.length) - head && fixedLines.at(-1 - tail) === brokenLines.at(-1 - tail)) tail++;
+const fixed = Array.from({ length: fixedLines.length - tail - head }, (_, i) => head + 1 + i);
+const anchor = fixed.length > 0 ? fixed : [Math.min(head + 1, fixedLines.length)];
+
+// The lines of the function around the given lines, from its func to its closing brace,
+// with the marked lines; the other lines are context, shown with Full file.
+function around(text: string, near: number[], mark: number[]) {
+  const lines = text.replace(/\s+$/, '').split('\n');
+  const starts = near.map((n) => lines.findLastIndex((line, i) => i < n && line.startsWith('func ')));
+  const ends = near.map((n) => lines.findIndex((line, i) => i >= n - 1 && line === '}'));
+  if (starts.includes(-1) || ends.includes(-1)) return { start: 1, end: lines.length, mark };
+  return { start: Math.min(...starts) + 1, end: Math.max(...ends) + 1, mark };
+}
+const whole = (text: string, mark: number[]) => ({ start: 1, end: text.replace(/\s+$/, '').split('\n').length, mark });
+const ready = start === 'ready';
+const recorded = output.replace(/\s+$/, '');
+---
+
+<div class="cell" data-cell data-name={name} data-state={start} data-module={module}>
+  <div class="cell-bar">
+    <span class="cell-file" data-file-label>main.cb</span>
+    {
+      twin && (
+        <div class="cell-files" role="tablist" aria-label="Language of the program" hidden>
+          <button class="cell-file" type="button" role="tab" aria-selected="true" data-show="cb">main.cb</button>
+          <button class="cell-file go-only" type="button" role="tab" aria-selected="false" tabindex="-1" data-show="go">main.go</button>
+        </div>
+      )
+    }
+    <div class="cell-actions" data-actions hidden>
+      {!ready && <button class="cell-tool" type="button" aria-expanded="false" data-expand>Full file</button>}
+      <button class="cell-tool cell-copy" type="button" aria-label="Copy the program" title="Copy the program" data-copy>
+        <Icon name="copy" /><Icon name="check" /><span aria-live="polite"></span>
+      </button>
+      {!ready && <button class="button" type="button" data-break hidden>Break it again</button>}
+      {!ready && <button class="button primary" type="button" data-fix>Fix it</button>}
+      <button class="button primary" type="button" data-run hidden={!ready}><Icon name="play" /><span>Run</span></button>
+    </div>
+  </div>
+  <div class="cell-source" data-version="fixed" hidden={!ready}>
+    <Code lang="comeback" code={source} excerpt={ready ? whole(source, fixed) : around(source, anchor, fixed)} />
+  </div>
+  {
+    !ready && (
+      <div class="cell-source" data-version="broken">
+        <Code lang="comeback" code={broken} excerpt={around(broken, [Number(location[1])], [Number(location[1])])} />
+      </div>
+    )
+  }
+  {
+    twin && (
+      <div class="cell-source" data-version="go" hidden>
+        <Code lang="comeback" code={twin} excerpt={whole(twin, [])} />
+      </div>
+    )
+  }
+  {
+    !ready && (
+      <div class="cell-diagnostic" data-diagnostic>
+        <Code lang="diagnostic" label="$ cb build main.cb" note="recorded" code={message} />
+      </div>
+    )
+  }
+  <figure class="cb-code cell-output" data-output data-recorded={recorded} hidden={!ready} aria-live="polite">
+    <figcaption class="cb-code-label"><strong><Icon name="terminal" /> Output</strong><span data-output-note>recorded</span></figcaption>
+    <pre><code data-output-text>{ready ? recorded : ''}</code></pre>
+  </figure>
+</div>

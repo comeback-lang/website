@@ -1,3 +1,5 @@
+import { run } from './wasi-run.js';
+
 // Without scripts the three examples are ordinary articles. Enable the tabs and
 // show the relevant lines of each file once their controls are ready.
 const tablist = document.querySelector('.sample-tabs');
@@ -132,41 +134,4 @@ for (const sample of panels) {
       }
     });
   });
-}
-
-// Only the corrected file has a module. Give every run a fresh WASI worker.
-function run(url, lines, done) {
-  const append = (text, kind) => {
-    const run = document.createElement('span');
-    if (kind) run.className = kind;
-    run.textContent = text;
-    lines.append(run);
-  };
-
-  let worker;
-  const timer = setTimeout(() => end('stopped after five seconds'), 5000);
-  function end(note) {
-    clearTimeout(timer);
-    worker?.terminate();
-    if (note) append(`${lines.textContent === '' || lines.textContent.endsWith('\n') ? '' : '\n'}${note}\n`, 'tok-comment');
-    done(!note);
-  }
-
-  try {
-    worker = new Worker(new URL('./wasi-worker.js', import.meta.url), { type: 'module' });
-    worker.onmessage = ({ data }) => {
-      if (data.kind === 'write') append(data.text, data.fd === 2 ? 'tok-error' : '');
-      else if (data.kind === 'exit') end(data.code === 0 ? '' : `exit status ${data.code}`);
-      else if (data.kind === 'trap') end(`trap: ${data.message}`);
-      else if (data.kind === 'refused') end(`not run: the module asks for ${data.names.join(', ')}, which this page does not provide`);
-      else end(`not run: ${data.message}`);
-    };
-    worker.onerror = (event) => {
-      event.preventDefault();
-      end(`not run: ${event.message}`);
-    };
-    worker.postMessage({ url });
-  } catch (error) {
-    end(`not run: ${error.message}`);
-  }
 }

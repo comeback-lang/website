@@ -1,0 +1,66 @@
+---
+// The course home: what a lesson is, the one question about Go, the way in (the first
+// lesson, or the next unread one for a reader who has been here), and the whole course:
+// each ready unit with its lessons, and the units coming later.
+import Learn from '../../layouts/Learn.astro';
+import GoAsk from '../../components/learn/GoAsk.astro';
+import GoSwitch from '../../components/learn/GoSwitch.astro';
+import LessonList from '../../components/learn/LessonList.astro';
+import Icon from '../../components/Icon.astro';
+import { ready, later, written, href } from '../../data/course.js';
+
+const first = written[0];
+---
+
+<Learn title="Learn comeback" description="Learn comeback in short lessons: one idea each, a program that runs in your browser, and the message the compiler gives when it breaks.">
+  <div class="learn-home">
+    <h1>Learn comeback</h1>
+    <p class="lead">
+      Short lessons, one idea each. Every lesson has a program that runs right here in your browser, one small mistake that breaks it, and the message the compiler gives when it does.
+    </p>
+    <GoAsk />
+    <div class="actions">
+      <a class="button primary" href={href(first.unit, first.lesson)} data-continue data-go-focus hidden><span>Continue</span> <Icon name="next" /></a>
+      <a class="button primary" href={href(first.unit, first.lesson)} data-start data-go-focus>Start with lesson 1 <Icon name="next" /></a>
+    </div>
+
+    <section class="home-part" aria-labelledby="how-title">
+      <h2 id="how-title">How a lesson works</h2>
+      <ul class="how">
+        <li><strong>The program.</strong> A small, complete program that shows the idea, with what it prints. Run it, and it runs in this page, built to WebAssembly by the comeback compiler.</li>
+        <li><strong>How it works.</strong> The idea, line by line. Where the text names a line, point at it or press it, and the line lights up in the program.</li>
+        <li><strong>Break it.</strong> One small mistake, and the message the compiler gives for it, word for word. Then fix it and run it again.</li>
+        <li class="go-only"><strong>In Go.</strong> How Go writes the same program, and what is different. Each program also has a main.go tab.</li>
+      </ul>
+    </section>
+
+    <section class="home-part" aria-labelledby="course-title">
+      <div class="course-heading">
+        <h2 id="course-title">The course</h2>
+        <GoSwitch />
+      </div>
+      <ol class="course">
+        {
+          ready.map((unit, u) => (
+            <li class="course-unit" data-unit={unit.slug}>
+              <span class="course-number">{u + 1}</span>
+              <div class="course-unit-text">
+                <h3>
+                  {unit.title}
+                  <span class="count" data-count data-total={unit.lessons.length} hidden />
+                </h3>
+                <p>{unit.summary}</p>
+                <LessonList unit={unit} />
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+      <h3 class="course-later-title">Coming later</h3>
+      <p class="course-later-note">These units come as the compiler learns what they teach.</p>
+      <ul class="course-later">
+        {later.map((unit) => <li>{unit.title}</li>)}
+      </ul>
+    </section>
+  </div>
+</Learn>

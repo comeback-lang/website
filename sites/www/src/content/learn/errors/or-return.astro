@@ -1,0 +1,56 @@
+---
+// The text of the lesson Pass the error on (unit Errors and absence). The prose is under
+// CC BY 4.0; see the README.
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">
+  A function that can fail says so in its type. When a step of your function fails, <code>or return</code> hands the error to your caller, so the steps that do the work read straight down, with no check between them.
+</p>
+
+<Section id="program">
+  <Cell name="showcase_or_return" />
+</Section>
+
+<Section id="how">
+  <p>
+    <Line n={11} />: <code>parse</code> returns <code>int ! BadDigit</code>, a result: an <code>int</code> when it works, or an error of type <code>BadDigit</code> when it does not. <Line n={16} /> returns the error and <Line n={20} /> the value; the compiler tells them apart by their types.
+  </p>
+  <p>
+    <Line n={24} to={25} />: each call of <code>parse</code> ends with <code>or return</code>. When <code>parse</code> gives a value, it goes into <code>x</code> or <code>y</code>. When it gives an error, <code>add</code> returns that error to its own caller at once. <code>add</code> can do that because it returns a result with the same error type (<Line n={23} />).
+  </p>
+  <p>
+    <Line n={26} />: by the time this line runs, <code>x</code> and <code>y</code> are plain <code>int</code>s, so the sum needs no check.
+  </p>
+  <p>
+    <Line n={30} />: <code>main</code> has no caller to pass the error to, so it handles it: <code>or {'{'} -1 {'}'}</code> gives a value to use in place of the error.
+  </p>
+  <p>
+    <Line n={31} to={34} />: an <code>or</code> block can do more first. Inside it, <code>err</code> is the error, here a <code>BadDigit</code>, so its fields are at hand. The last line of the block, <code>0</code>, is the value <code>sum</code> gets.
+  </p>
+</Section>
+
+<Section id="break">
+  <p>
+    Take <code>or return</code> off <Line n={24} />. Now <code>x</code> is not an <code>int</code> but the whole result, which may hold an error, and the sum on <Line n={26} /> cannot use it:
+  </p>
+  <Cell name="showcase_or_return" start="broken" />
+  <p>
+    The message points at <code>x</code> where it is used, and at the line where it came from. Its help lists the ways out: a value in its place with <code>or {'{'} ... {'}'}</code>, a test with <code>if v := x {'{'} ... {'}'}</code>, or the error passed on with <code>or return</code>, as the program did. An error cannot be dropped by forgetting to check it.
+  </p>
+</Section>
+
+<Section id="go">
+  <p>
+    Go returns the error as a second value, <code>(int, error)</code>, and checks it after each call with <code>if err != nil</code>, as the main.go tab shows. comeback puts the error in the type and passes it on in two words. What is different:
+  </p>
+  <ul>
+    <li>
+      The error type is part of the signature. A caller of <code>add</code> knows it can fail only with a <code>BadDigit</code>, where Go's <code>error</code> may hold any error, and Go's <code>main</code> needs <code>errors.As</code> to get the <code>BadDigit</code> back.
+    </li>
+    <li>A result holds a value or an error, never both: no <code>0</code> returned beside an error, and no <code>nil</code> error beside a value.</li>
+    <li>A result that is not handled is a compile error, as Break it showed. In Go, <code>x, _ := parse(a)</code> compiles.</li>
+  </ul>
+</Section>

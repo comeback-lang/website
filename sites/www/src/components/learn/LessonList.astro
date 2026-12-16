@@ -1,0 +1,36 @@
+---
+// The lessons of a unit, in the course beside a lesson and on the course home. A written
+// lesson is a link, with a check once the reader has read it and, for readers who know Go,
+// how it compares with Go. A lesson not written yet is listed, not linked.
+import Icon from '../Icon.astro';
+import Mark from './Mark.astro';
+import { href } from '../../data/course.js';
+
+interface Props {
+  unit: { slug: string; lessons: { slug: string; title: string; written?: boolean; go?: 'same' | 'different' | 'new' }[] };
+  current?: string;
+}
+
+const { unit, current } = Astro.props;
+---
+
+<ol class="lessons">
+  {
+    unit.lessons.map((lesson) =>
+      lesson.written ? (
+        <li class="lesson-item" data-lesson={`${unit.slug}/${lesson.slug}`}>
+          <a href={href(unit, lesson)} aria-current={lesson.slug === current ? 'page' : undefined}>
+            <span class="lesson-item-title">{lesson.title}</span>
+          </a>
+          <span class="lesson-item-read" title="Read"><Icon name="check" /></span>
+          <Mark go={lesson.go} />
+        </li>
+      ) : (
+        <li class="lesson-item lesson-soon">
+          <span class="lesson-item-title">{lesson.title}</span>
+          <span class="lesson-soon-note">Soon</span>
+        </li>
+      ),
+    )
+  }
+</ol>

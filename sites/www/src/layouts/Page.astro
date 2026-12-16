@@ -1,6 +1,8 @@
 ---
 // The frame of every page of cblang.dev: the fonts, the tokens and the base stylesheet of
 // the comeback style, in that order, the icons, the theme script, the header and the footer.
+// A page may add to the head through the slot named head, as the learning pages add the
+// script that applies the reader's answer about Go before the page is drawn.
 // favicon.svg turns light in the dark theme of the system by itself; favicon.ico is the
 // fallback of older browsers.
 
@@ -34,6 +36,7 @@ const { title, description, noindex } = Astro.props;
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <script is:inline src="/theme.js"></script>
+    <slot name="head" />
   </head>
   <body>
     <Header />

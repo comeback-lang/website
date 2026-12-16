@@ -13,5 +13,10 @@
     "name": "showcase_move_cleanup",
     "plant": { "find": "\tarchive(log)\n", "replace": "\tarchive(log)\n\tprintln(\"archived\", log.name)\n" },
     "code": "E0703"
+  },
+  {
+    "name": "welcome_back",
+    "plant": { "find": "World!\")", "replace": "World!)" },
+    "code": "E0002"
   }
 ]

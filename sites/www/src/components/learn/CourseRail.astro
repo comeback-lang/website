@@ -1,0 +1,59 @@
+---
+// The course, beside every lesson: the switch for Go, each ready unit with its lessons, and
+// the units coming later. The unit of the current lesson is open, and the block cursor
+// marks the lesson. Beside the page the course is always open, and stays in view when it
+// fits the window; above it, on a narrow screen, learn.js closes it to one line that says
+// where the reader is.
+import Icon from '../Icon.astro';
+import GoSwitch from './GoSwitch.astro';
+import LessonList from './LessonList.astro';
+import { ready, later } from '../../data/course.js';
+
+interface Props {
+  unit: string;
+  lesson: string;
+}
+
+const { unit: currentUnit, lesson: currentLesson } = Astro.props;
+// Closed above the page, the course names the unit; the line under the lesson's title says
+// which lesson of it this is.
+const number = ready.findIndex((unit) => unit.slug === currentUnit) + 1;
+const where = `${number}. ${ready[number - 1].title}`;
+---
+
+<nav class="rail" aria-label="Course">
+  <details class="rail-frame" open data-rail>
+    <summary class="rail-summary">
+      <span class="rail-title">Learn comeback</span>
+      <span class="rail-where">{where}</span>
+      <Icon name="down" />
+    </summary>
+    <div class="rail-body">
+      <a class="rail-home" href="/learn/">Course home</a>
+      <GoSwitch />
+      <ol class="rail-units">
+        {
+          ready.map((unit, u) => (
+            <li class="rail-unit" data-unit={unit.slug}>
+              <details open={unit.slug === currentUnit}>
+                <summary>
+                  <span class="rail-unit-title">
+                    {u + 1}. {unit.title}
+                  </span>
+                  <span class="count" data-count data-total={unit.lessons.length} hidden />
+                </summary>
+                <LessonList unit={unit} current={unit.slug === currentUnit ? currentLesson : undefined} />
+              </details>
+            </li>
+          ))
+        }
+      </ol>
+      <details class="rail-later">
+        <summary>Coming later <Icon name="down" /></summary>
+        <ul>
+          {later.map((unit) => <li>{unit.title}</li>)}
+        </ul>
+      </details>
+    </div>
+  </details>
+</nav>

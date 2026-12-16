@@ -1,0 +1,48 @@
+---
+// The text of the lesson Taking ownership: sink (unit Ownership). The prose is under
+// CC BY 4.0; see the README.
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">
+  Some values must have one owner at a time. An open file is one: with two owners, it would be closed twice. A parameter marked <code>sink</code> takes the value over, and the caller can no longer use it.
+</p>
+
+<Section id="program">
+  <Cell name="showcase_move_cleanup" />
+</Section>
+
+<Section id="how">
+  <p>
+    <Line n={10} to={12} />: <code>File</code> has a cleanup method. comeback calls it once for each <code>File</code>, when its last owner is done with it, so a file closes itself. A type with a cleanup method is a move type: each of its values has exactly one owner.
+  </p>
+  <p>
+    <Line n={19} />: <code>archive</code> takes its parameter as <code>sink File</code>, so it takes the file over. When <code>archive</code> returns, the owner that is done is <code>archive</code>, and the file closes there: in the output, <code>close log.txt</code> comes right after <code>archive log.txt</code>.
+  </p>
+  <p>
+    <Line n={26} />: the call moves the file out of <code>log</code>. From here on, <code>log</code> holds nothing.
+  </p>
+  <p>
+    <Line n={25} />: <code>notes</code> is never moved, so <code>main</code> owns it to the end, and it closes when <code>main</code> returns, on the last line of the output.
+  </p>
+</Section>
+
+<Section id="break">
+  <p>Use <code>log</code> after the move: print its name on a line after <Line n={26} />. The compiler refuses the program:</p>
+  <Cell name="showcase_move_cleanup" start="broken" />
+  <p>
+    The message shows both places: where <code>log</code> was moved, marked with <code>~</code>, and where it is used after, marked with <code>^</code>. It is a compile error, not a crash, and not a file closed twice. The help names the way out for a function that only needs to look at the file: a parameter without <code>sink</code> borrows the value and leaves it with the caller. Use <code>sink</code> when the function keeps the value or ends it.
+  </p>
+</Section>
+
+<Section id="go">
+  <p>
+    Go passes a pointer, <code>*File</code>, and who closes the file is a matter of agreement: main.go states it in a comment above <code>archive</code>. What is different:
+  </p>
+  <ul>
+    <li>In Go nothing stops <code>main</code> from using <code>log</code> after the call, or from closing it again. In comeback the type says who owns the file, and the compiler refuses a use after the move.</li>
+    <li>In Go a file stays open until someone calls <code>Close</code>, which is why main.go needs <code>defer notes.Close()</code>. In comeback the cleanup method runs exactly once, by itself, so there is nothing to forget.</li>
+  </ul>
+</Section>

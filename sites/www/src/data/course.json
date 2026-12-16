@@ -1,0 +1,111 @@
+{
+  "units": [
+    {
+      "slug": "basics",
+      "title": "Basics",
+      "summary": "The shape of a program: values, functions, loops, structs, slices and maps.",
+      "lessons": [
+        {
+          "slug": "welcome-back",
+          "title": "Welcome back, World!",
+          "written": true,
+          "minutes": 3,
+          "go": "same",
+          "goSummary": "The same program as Go's hello world, except that comeback has no `fmt` yet, and its `println` writes to standard output."
+        },
+        { "slug": "values-and-variables", "title": "Values and variables" },
+        { "slug": "functions", "title": "Functions" },
+        { "slug": "if-and-for", "title": "if and for" },
+        { "slug": "switch", "title": "switch" },
+        { "slug": "structs-and-methods", "title": "Structs and methods" },
+        { "slug": "slices", "title": "Slices" },
+        { "slug": "maps", "title": "Maps" }
+      ]
+    },
+    {
+      "slug": "errors",
+      "title": "Errors and absence",
+      "summary": "Results, optionals and or: failure and absence in the type, and no nil.",
+      "lessons": [
+        { "slug": "results", "title": "Results: T ! E" },
+        {
+          "slug": "or-return",
+          "title": "Pass the error on",
+          "written": true,
+          "minutes": 5,
+          "go": "different"
+        },
+        { "slug": "or-block", "title": "Handle it with or" },
+        { "slug": "named-errors", "title": "Name the error" },
+        { "slug": "optionals", "title": "Optionals: T?" },
+        { "slug": "comma-ok", "title": "Comma ok becomes T?" },
+        { "slug": "no-ignored-errors", "title": "Errors you cannot ignore" }
+      ]
+    },
+    {
+      "slug": "unions",
+      "title": "Interfaces, unions and enums",
+      "summary": "Closed sets of types and of values, checked case by case.",
+      "lessons": [
+        { "slug": "interfaces", "title": "Interfaces" },
+        { "slug": "type-switches", "title": "Type switches" },
+        {
+          "slug": "closed-unions",
+          "title": "Closed unions",
+          "written": true,
+          "minutes": 5,
+          "go": "new"
+        },
+        { "slug": "closed-enums", "title": "Closed enums" }
+      ]
+    },
+    {
+      "slug": "ownership",
+      "title": "Ownership",
+      "summary": "Who owns each value, who may borrow it, and when it is freed, with no garbage collector.",
+      "lessons": [
+        { "slug": "copy-and-move", "title": "Copy and move types" },
+        { "slug": "moves", "title": "Moves" },
+        { "slug": "borrowing", "title": "Borrowing by default" },
+        { "slug": "inout", "title": "Changing a value: inout and &" },
+        {
+          "slug": "sink",
+          "title": "Taking ownership: sink",
+          "written": true,
+          "minutes": 6,
+          "go": "new"
+        },
+        { "slug": "owning-pointers", "title": "Owning pointers: *T and new" },
+        { "slug": "cleanup-and-defer", "title": "Cleanup and defer" },
+        { "slug": "closures", "title": "Closures and ownership" }
+      ]
+    },
+    {
+      "slug": "packages",
+      "title": "Packages",
+      "summary": "Programs in several files and several packages.",
+      "lessons": [
+        { "slug": "packages-and-imports", "title": "Packages and imports" },
+        { "slug": "exported-names", "title": "Exported names" }
+      ]
+    },
+    {
+      "slug": "unsafe",
+      "title": "Unsafe",
+      "summary": "Raw pointers and calls into C, inside a fence the compiler can see.",
+      "lessons": [
+        { "slug": "unsafe-blocks", "title": "unsafe blocks" },
+        { "slug": "raw-pointers", "title": "Raw pointers" },
+        { "slug": "extern-functions", "title": "Calling C by hand" }
+      ]
+    },
+    { "slug": "panics", "title": "Panics and recover" },
+    { "slug": "generics", "title": "Generics" },
+    { "slug": "views-and-sharing", "title": "Views and sharing" },
+    { "slug": "goroutines", "title": "Goroutines and channels" },
+    { "slug": "c-libraries", "title": "C libraries" },
+    { "slug": "network-and-timers", "title": "Network and timers" },
+    { "slug": "standard-library", "title": "The standard library" },
+    { "slug": "modules", "title": "Modules" }
+  ]
+}

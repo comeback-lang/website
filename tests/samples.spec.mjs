@@ -7,7 +7,11 @@ import { readFile } from 'node:fs/promises';
 import { test, expect } from '@playwright/test';
 
 const samples = new URL('../sites/www/src/samples/', import.meta.url);
-const programs = JSON.parse(await readFile(new URL('programs.json', samples), 'utf8'));
+// The project page shows the three showcase programs, in this order; the learning pages
+// show the others too, and tests/learn.spec.mjs tests them there.
+const programs = JSON.parse(await readFile(new URL('programs.json', samples), 'utf8')).filter(({ name }) =>
+  name.startsWith('showcase_'),
+);
 
 // Only Run again starts a worker, after the reader has seen the fix.
 async function run(sample) {

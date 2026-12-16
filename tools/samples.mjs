@@ -14,16 +14,22 @@
 // versions of the tools and the SHA-256 of each module. These files are committed, so the
 // site builds without the compiler and without LLVM.
 //
+// A program may have a Go twin, <name>.go beside programs.json, written by hand: the same
+// program as Go writes it, which the learning pages show to readers who know Go. make checks
+// that gofmt leaves it as it is and that go run prints the run case's expected output, so a
+// twin can never say something the comeback program does not.
+//
 // check makes sure that every file is there, that each module is the one the manifest
-// names, and that nothing else is in the folder.
+// names, and that nothing else is in the folder but the Go twins of named programs.
 
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdtemp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, mkdtemp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 
 const made = ['.cb', '.out', '.wasm', '.planted.txt'];
+const twin = '.go';
 const usage = 'usage: node tools/samples.mjs make <comeback checkout> <samples dir>\n       node tools/samples.mjs check <samples dir>';
 
 function fail(message) {
@@ -41,6 +47,15 @@ function run(command, args, options = {}) {
 
 function firstLine(text) {
   return text.split('\n').find((line) => line.trim() !== '') ?? '';
+}
+
+async function exists(path) {
+  try {
+    await access(path);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 function sha256(bytes) {
@@ -84,6 +99,9 @@ async function make(checkout, dir) {
     'llvm-strip': run('llvm-strip', ['--version']).stdout.match(/LLVM version \S+/)?.[0] ?? 'unknown',
     node: process.version,
   };
+  const twins = [];
+  for (const p of programs) if (await exists(join(dir, `${p.name}${twin}`))) twins.push(p.name);
+  if (twins.length > 0) tools.go = firstLine(run('go', ['version']).stdout);
 
   const cases = join(checkout, 'tests', 'run');
   const caseFiles = await readdir(cases);
@@ -126,6 +144,16 @@ async function make(checkout, dir) {
       if (message.status === 0) fail(`the planted mistake of ${p.name} compiles; it must give ${p.code}`);
       if (!message.stderr.startsWith(`error[${p.code}]`)) fail(`the planted mistake of ${p.name} gives\n${firstLine(message.stderr)}\nwhere ${p.code} was expected`);
 
+      if (twins.includes(p.name)) {
+        const file = join(dir, `${p.name}${twin}`);
+        const unformatted = run('gofmt', ['-l', file]);
+        if (unformatted.status !== 0 || unformatted.stdout !== '') fail(`gofmt would change ${p.name}${twin}; run gofmt -w on it`);
+        const goCopy = join(work, `${p.name}.go-twin`);
+        await mkdir(goCopy);
+        await writeFile(join(goCopy, 'main.go'), await readFile(file, 'utf8'));
+        compare('as its Go twin under go run', run('go', ['run', 'main.go'], { cwd: goCopy }));
+      }
+
       await writeFile(join(dir, `${p.name}.cb`), source);
       await writeFile(join(dir, `${p.name}.out`), expected);
       await writeFile(join(dir, `${p.name}.planted.txt`), message.stderr);
@@ -146,7 +174,7 @@ async function make(checkout, dir) {
   const manifest = { comeback: { commit, date }, tools, programs: entries };
   await writeFile(join(dir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   console.log(
-    `samples: ${entries.length} programs from comeback ${commit.slice(0, 7)} (${date}); each runs natively and under WASI as expected, and each planted mistake gives its error`,
+    `samples: ${entries.length} programs from comeback ${commit.slice(0, 7)} (${date}); each runs natively and under WASI as expected, and each planted mistake gives its error${twins.length > 0 ? `; ${twins.length} Go twin${twins.length === 1 ? '' : 's'} formatted by gofmt print the same under go run` : ''}`,
   );
 }
 
@@ -177,6 +205,7 @@ async function check(dir) {
   const names = new Set(programs.map((p) => p.name));
   for (const file of files) {
     if (file === 'programs.json' || file === 'manifest.json') continue;
+    if (file.endsWith(twin) && names.has(file.slice(0, -twin.length))) continue;
     const suffix = made.find((s) => file.endsWith(s));
     if (!suffix || !names.has(file.slice(0, -suffix.length))) problems.push(`${file} belongs to no program of programs.json`);
   }

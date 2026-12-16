@@ -1,0 +1,15 @@
+---
+// How a lesson compares with Go: the same, different, or new in comeback. Only readers who
+// said they know Go see it.
+import { marks } from '../../data/course.js';
+
+interface Props {
+  go?: 'same' | 'different' | 'new';
+  long?: boolean;
+}
+
+const { go, long } = Astro.props;
+const mark = go && marks[go];
+---
+
+{mark && <span class:list={['mark', `mark-${go}`, 'go-only']}>{long ? mark.long : mark.short}</span>}

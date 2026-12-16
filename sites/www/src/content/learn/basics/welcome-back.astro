@@ -1,0 +1,42 @@
+---
+// The text of the lesson Welcome back, World! (unit Basics). The prose is under CC BY 4.0;
+// see the README.
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">
+  The first program of every course prints one line. This is comeback's, and it is a whole program: nothing else is needed to build it and run it.
+</p>
+
+<Section id="program">
+  <Cell name="welcome_back" />
+</Section>
+
+<Section id="how">
+  <p>
+    <Line n={1} /> says which package the file belongs to. A program is the package <code>main</code>; the packages you write later get names of their own.
+  </p>
+  <p>
+    <Line n={3} /> declares the function <code>main</code>. It takes nothing and returns nothing. The program starts by calling it, and ends when it returns.
+  </p>
+  <p>
+    <Line n={4} /> calls <code>println</code>, which is built into the language: it writes its arguments to standard output, with a space between them, and ends the line.
+  </p>
+  <p>Statements end where their line ends, so there are no semicolons, and the body of a function is indented with a tab.</p>
+</Section>
+
+<Section id="break">
+  <p>Take away the quote that closes the string, and the compiler refuses the program before it can run:</p>
+  <Cell name="welcome_back" start="broken" />
+  <p>
+    Read the message from the top. The first line says what is wrong, with a code, <code>E0002</code>. The next one says where: the file, the line and the column. Then comes the line itself, marked where the trouble starts, and last, help that says how to fix it. Every message of the compiler has this shape, and <code>cb explain E0002</code> tells more about this one.
+  </p>
+</Section>
+
+<Section id="go">
+  <p>
+    This program is the same in Go, with one difference: Go's version calls <code>fmt.Println</code>, as the main.go tab shows, because Go's own <code>println</code> writes to standard error. comeback has no <code>fmt</code> yet, and its <code>println</code> writes to standard output.
+  </p>
+</Section>

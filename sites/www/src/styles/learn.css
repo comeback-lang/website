@@ -1,0 +1,928 @@
+/*
+ * The learning pages under /learn/: the frame of course, lesson and parts, the course
+ * beside a lesson, the lesson itself, its cells, and the course home. Like every stylesheet
+ * of the sites it uses the tokens and nothing else, so it has no media query: each column
+ * wraps below the one before it when it would get too narrow, and learn.js closes the
+ * course and hides the parts when they have wrapped.
+ */
+
+/* What the reader said about Go. learn-prefs.js sets data-go before the page is drawn:
+ * "yes", "no", or "unset" until the reader answers. Without scripts it is never set, and
+ * the pages show no Go. */
+html:not([data-go="yes"]) .go-only {
+  display: none;
+}
+
+/* The frame: the course, then the page and its parts. A lesson is wider than the other
+ * pages, by the course beside it, and the header and the footer follow it. */
+
+.learn {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: var(--cb-space-5) var(--cb-space-7);
+  padding-block: var(--cb-space-6) var(--cb-section);
+}
+
+body:has(.rail) .inner {
+  max-width: calc(var(--cb-page) + var(--cb-sidebar));
+}
+
+.rail {
+  flex: 1 1 var(--cb-sidebar);
+  min-width: 0;
+  top: var(--cb-space-5);
+}
+
+/* learn.js keeps the course in view while the reader scrolls when all of it fits the window. */
+.rail[data-sticky] {
+  position: sticky;
+}
+
+.learn-body {
+  flex: 999 1 0%;
+  min-width: 65%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  column-gap: var(--cb-space-7);
+}
+
+.learn-main {
+  flex: 999 1 0%;
+  min-width: 70%;
+}
+
+/* The block cursor of the wordmark marks where the reader is. */
+.rail [aria-current="page"] .lesson-item-title::after,
+.toc-parts a::before {
+  content: "";
+  display: inline-block;
+  width: var(--cb-cursor-width);
+  height: calc(1.46 * var(--cb-cursor-width)); /* the proportions of the wordmark's cursor, on the baseline */
+  background: var(--cb-accent);
+}
+
+.rail [aria-current="page"] .lesson-item-title::after {
+  margin-left: var(--cb-space-1);
+}
+
+/* The course beside a lesson. */
+
+.rail-summary {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 var(--cb-space-3);
+  list-style: none;
+  cursor: pointer;
+}
+
+.rail-summary::-webkit-details-marker {
+  display: none;
+}
+
+.rail-title,
+.rail-where {
+  grid-column: 1;
+}
+
+.rail-title {
+  font-family: var(--cb-font-display);
+  font-size: var(--cb-size-md);
+  font-weight: var(--cb-weight-display);
+  letter-spacing: var(--cb-tracking-display);
+}
+
+.rail-where {
+  color: var(--cb-fg-muted);
+  font-size: var(--cb-size-sm);
+}
+
+.rail-summary .icon {
+  grid-area: 1 / 2 / 3;
+  color: var(--cb-fg-muted);
+}
+
+.rail-frame[open] .rail-summary .icon {
+  transform: rotate(180deg);
+}
+
+/* Beside the page the course is always open, so its summary is only its title. */
+.rail:not([data-stacked]) .rail-summary {
+  cursor: default;
+}
+
+.rail:not([data-stacked]) .rail-where,
+.rail:not([data-stacked]) .rail-summary .icon {
+  display: none;
+}
+
+.rail[data-stacked] .rail-frame {
+  padding: var(--cb-space-3) var(--cb-space-4);
+  border: var(--cb-border-width) solid var(--cb-border);
+  border-radius: var(--cb-radius-l);
+  background: var(--cb-surface);
+}
+
+.rail-body {
+  display: grid;
+  gap: var(--cb-space-4);
+  padding-top: var(--cb-space-4);
+  font-size: var(--cb-size-sm);
+}
+
+.rail-home {
+  justify-self: start;
+}
+
+.rail-units,
+.rail-later ul,
+.lessons,
+.toc-parts {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.rail-units {
+  display: grid;
+  gap: var(--cb-space-1);
+}
+
+.rail-unit summary {
+  display: flex;
+  align-items: baseline;
+  gap: var(--cb-space-3);
+  padding-block: var(--cb-space-1);
+  list-style: none;
+  cursor: pointer;
+}
+
+.rail-unit summary::-webkit-details-marker {
+  display: none;
+}
+
+.rail-unit summary:hover {
+  color: var(--cb-link);
+}
+
+.rail-unit [open] > summary {
+  font-weight: var(--cb-weight-strong);
+}
+
+.count {
+  margin-left: auto;
+  color: var(--cb-fg-subtle);
+  font-size: var(--cb-size-xs);
+  font-weight: var(--cb-weight-text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.rail .lessons {
+  padding: var(--cb-space-1) 0 var(--cb-space-2) var(--cb-space-4);
+}
+
+.lesson-item {
+  display: flex;
+  align-items: baseline;
+  gap: var(--cb-space-2);
+  padding-block: var(--cb-space-1);
+}
+
+.lesson-item a {
+  flex: 1 1 auto;
+  color: var(--cb-fg-muted);
+  text-decoration: none;
+}
+
+.lesson-item a:hover,
+.lesson-item a[aria-current="page"] {
+  color: var(--cb-fg);
+}
+
+.lesson-item a:hover .lesson-item-title {
+  text-decoration: underline;
+}
+
+.lesson-item-read {
+  align-self: center;
+  color: var(--cb-accent);
+  visibility: hidden;
+}
+
+.lesson-item[data-read] .lesson-item-read {
+  visibility: visible;
+}
+
+.lesson-soon {
+  color: var(--cb-fg-subtle);
+}
+
+.lesson-soon .lesson-item-title {
+  flex: 1 1 auto;
+}
+
+.lesson-soon-note {
+  font-size: var(--cb-size-xs);
+}
+
+.rail-later {
+  padding-top: var(--cb-space-3);
+  border-top: var(--cb-border-width) solid var(--cb-border);
+  color: var(--cb-fg-muted);
+}
+
+.rail-later summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: var(--cb-space-1);
+  list-style: none;
+  cursor: pointer;
+}
+
+.rail-later summary::-webkit-details-marker {
+  display: none;
+}
+
+.rail-later[open] summary .icon {
+  transform: rotate(180deg);
+}
+
+.rail-later summary:hover {
+  color: var(--cb-link);
+}
+
+.rail-later ul {
+  display: grid;
+  gap: var(--cb-space-1);
+  padding: var(--cb-space-1) 0 0 var(--cb-space-4);
+  color: var(--cb-fg-subtle);
+}
+
+/* How a lesson compares with Go. */
+
+.mark {
+  display: inline-block;
+  padding: 0 var(--cb-space-2);
+  border-radius: var(--cb-radius-s);
+  font-size: var(--cb-size-xs);
+  font-weight: var(--cb-weight-strong);
+  white-space: nowrap;
+}
+
+.mark-same {
+  background: var(--cb-sunken);
+  color: var(--cb-fg-muted);
+}
+
+.mark-different {
+  background: var(--cb-info-soft);
+  color: var(--cb-info);
+}
+
+.mark-new {
+  background: var(--cb-accent-soft);
+  color: var(--cb-link);
+}
+
+/* The switch for Go. */
+
+.go-switch {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--cb-space-4);
+  padding: var(--cb-space-2) var(--cb-space-3);
+  border: var(--cb-border-width) solid var(--cb-border);
+  border-radius: var(--cb-radius-m);
+  background: var(--cb-surface);
+  color: var(--cb-fg);
+  font: inherit;
+  font-size: var(--cb-size-sm);
+  cursor: pointer;
+}
+
+.go-switch:hover {
+  border-color: var(--cb-border-strong);
+}
+
+/* Until the reader answers the question on the page, the switch would answer for them. */
+html[data-go="unset"] .go-switch {
+  display: none;
+}
+
+.go-switch-track {
+  display: flex;
+  align-items: center;
+  width: calc(2 * var(--cb-space-5));
+  height: var(--cb-space-5);
+  padding: var(--cb-space-1);
+  border: var(--cb-border-width) solid var(--cb-border-strong);
+  border-radius: var(--cb-space-5);
+  background: var(--cb-sunken);
+  transition: background var(--cb-duration) var(--cb-ease);
+}
+
+.go-switch-track::before {
+  content: "";
+  width: var(--cb-space-4);
+  height: var(--cb-space-4);
+  border-radius: 50%;
+  background: var(--cb-fg-subtle);
+  transition: transform var(--cb-duration) var(--cb-ease);
+}
+
+.go-switch[aria-checked="true"] .go-switch-track {
+  border-color: var(--cb-accent);
+  background: var(--cb-accent);
+}
+
+.go-switch[aria-checked="true"] .go-switch-track::before {
+  background: var(--cb-on-accent);
+  transform: translateX(calc(2 * var(--cb-space-5) - var(--cb-space-4) - 2 * var(--cb-space-1) - 2 * var(--cb-border-width)));
+}
+
+/* The question about Go, until the reader answers it. */
+
+.go-ask {
+  display: none;
+  margin-block: var(--cb-space-6);
+  padding: var(--cb-space-5);
+  border: var(--cb-border-width) solid var(--cb-border);
+  border-radius: var(--cb-radius-l);
+  background: var(--cb-surface);
+}
+
+html[data-go="unset"] .go-ask {
+  display: block;
+}
+
+.go-ask h2 {
+  margin-bottom: var(--cb-space-2);
+  font-size: var(--cb-size-lg);
+}
+
+.go-ask p {
+  color: var(--cb-fg-muted);
+}
+
+.go-ask-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--cb-short-column)), 1fr));
+  gap: var(--cb-space-3);
+}
+
+.go-option {
+  display: grid;
+  align-content: start;
+  gap: var(--cb-space-1);
+  padding: var(--cb-space-3) var(--cb-space-4);
+  border: var(--cb-border-width) solid var(--cb-border-strong);
+  border-radius: var(--cb-radius-m);
+  background: var(--cb-bg);
+  color: var(--cb-fg);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.go-option:hover {
+  border-color: var(--cb-accent);
+}
+
+.go-option span {
+  color: var(--cb-fg-muted);
+  font-size: var(--cb-size-sm);
+}
+
+.go-ask .go-ask-note {
+  margin: var(--cb-space-3) 0 0;
+  font-size: var(--cb-size-sm);
+}
+
+/* A lesson. */
+
+.lesson-header h1 {
+  margin-bottom: var(--cb-space-3);
+  text-wrap: balance;
+}
+
+.lesson-header h1:focus {
+  outline: none;
+}
+
+.lesson-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cb-space-1) var(--cb-space-4);
+  color: var(--cb-fg-muted);
+  font-size: var(--cb-size-sm);
+}
+
+.lesson-lead {
+  font-size: var(--cb-size-md);
+}
+
+/* A lead is larger, so it keeps to fewer characters a line than the measure gives. */
+.lesson-lead,
+.learn-home .lead {
+  max-width: calc(0.85 * var(--cb-measure));
+}
+
+.learn p,
+.learn li {
+  text-wrap: pretty;
+}
+
+.learn h3 {
+  text-wrap: balance;
+}
+
+.lesson-part {
+  margin-top: var(--cb-space-7);
+  scroll-margin-top: var(--cb-space-5);
+}
+
+.lesson-part h2 {
+  font-size: var(--cb-size-lg);
+}
+
+.lesson-part > p,
+.lesson-part > ul {
+  max-width: var(--cb-measure);
+}
+
+.lesson-part li + li {
+  margin-top: var(--cb-space-2);
+}
+
+.lesson-part .cell {
+  margin-block: var(--cb-space-4) var(--cb-space-5);
+}
+
+/* For readers who know Go, a lesson that is the same as Go shrinks to one sentence. */
+.same-summary {
+  margin-block: var(--cb-space-5);
+  padding: var(--cb-space-4) var(--cb-space-5);
+  border: var(--cb-border-width) solid var(--cb-border);
+  border-radius: var(--cb-radius-l);
+  background: var(--cb-surface);
+}
+
+.same-summary p {
+  margin: 0;
+}
+
+.same-summary .button {
+  margin-top: var(--cb-space-4);
+}
+
+html[data-go="yes"] .lesson[data-same]:not([data-expanded]) .lesson-text {
+  display: none;
+}
+
+/* A mention of a line of the program, which lights the line while the pointer is on it. */
+.line-ref[data-live] {
+  text-decoration: underline dotted var(--cb-fg-subtle);
+  text-underline-offset: 20%;
+  cursor: default;
+}
+
+.line-ref[data-live]:hover,
+.line-ref[data-live]:focus-visible {
+  text-decoration-color: var(--cb-accent);
+}
+
+.line-ref[data-live]:focus-visible {
+  outline-offset: 0;
+  border-radius: var(--cb-radius-s);
+}
+
+/* The way on. */
+
+.pager {
+  display: grid;
+  gap: var(--cb-space-4);
+  margin-top: var(--cb-space-8);
+  padding-top: var(--cb-space-6);
+  border-top: var(--cb-border-width) solid var(--cb-border);
+  scroll-margin-top: var(--cb-space-5);
+}
+
+.pager-next {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0 var(--cb-space-4);
+  padding: var(--cb-space-4) var(--cb-space-5);
+  border: var(--cb-border-width) solid var(--cb-border-strong);
+  border-radius: var(--cb-radius-l);
+  background: var(--cb-surface);
+  color: var(--cb-fg);
+  text-decoration: none;
+}
+
+.pager-next:hover {
+  border-color: var(--cb-accent);
+  color: var(--cb-fg);
+}
+
+.pager-label {
+  color: var(--cb-fg-muted);
+  font-size: var(--cb-size-sm);
+}
+
+.pager-title {
+  grid-row: 2;
+  font-family: var(--cb-font-display);
+  font-size: var(--cb-size-lg);
+  font-weight: var(--cb-weight-display);
+  letter-spacing: var(--cb-tracking-display);
+}
+
+.pager-next .icon {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  color: var(--cb-link);
+}
+
+.pager-end {
+  margin: 0;
+  color: var(--cb-fg-muted);
+}
+
+.pager-previous {
+  justify-self: start;
+  font-size: var(--cb-size-sm);
+}
+
+/* The parts of a lesson, beside it. learn.js hides them once they have wrapped below. */
+
+.toc {
+  flex: 1 1 var(--cb-short-column);
+  position: sticky;
+  top: var(--cb-space-5);
+  display: grid;
+  gap: var(--cb-space-5);
+  font-size: var(--cb-size-sm);
+}
+
+.toc[data-wrapped] {
+  visibility: hidden;
+  max-height: 0;
+  overflow: hidden;
+}
+
+.toc-title {
+  margin: 0 0 calc(-1 * var(--cb-space-3));
+  color: var(--cb-fg-muted);
+  font-family: var(--cb-font-text);
+  font-size: var(--cb-size-sm);
+  font-weight: var(--cb-weight-strong);
+  letter-spacing: normal;
+}
+
+.toc-parts {
+  display: grid;
+  gap: var(--cb-space-1);
+}
+
+.toc-parts a {
+  display: block;
+  padding-block: var(--cb-space-1);
+  color: var(--cb-fg-muted);
+  text-decoration: none;
+}
+
+.toc-parts a:hover,
+.toc-parts [aria-current="true"] {
+  color: var(--cb-fg);
+}
+
+.toc-parts a::before {
+  margin-right: var(--cb-space-2);
+  background: transparent;
+}
+
+.toc-parts [aria-current="true"]::before {
+  background: var(--cb-accent);
+}
+
+.toc-next {
+  display: grid;
+  gap: var(--cb-space-1);
+  padding: var(--cb-space-3) var(--cb-space-4);
+  border: var(--cb-border-width) solid var(--cb-border);
+  border-radius: var(--cb-radius-m);
+  color: var(--cb-fg);
+  text-decoration: none;
+}
+
+.toc-next:hover {
+  border-color: var(--cb-accent);
+  color: var(--cb-fg);
+}
+
+.toc-next span {
+  color: var(--cb-fg-muted);
+  font-size: var(--cb-size-xs);
+}
+
+/* A cell: a program, the controls that run it, break it and fix it, and what it gave.
+ * It sits on the dark code surface in both themes, so its controls use the code colors. */
+
+.cell {
+  overflow: hidden;
+  border: var(--cb-border-width) solid var(--cb-border);
+  border-radius: var(--cb-radius-l);
+  background: var(--cb-code-bg);
+  color: var(--cb-code-fg);
+}
+
+.cell :focus-visible {
+  outline-color: var(--cb-code-help);
+  outline-offset: calc(-1 * var(--cb-focus-width));
+}
+
+.cell-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--cb-space-2) var(--cb-space-4);
+  padding: var(--cb-space-2) var(--cb-space-3) var(--cb-space-2) var(--cb-space-4);
+  border-bottom: var(--cb-border-width) solid var(--cb-code-divider);
+}
+
+.cell-files {
+  display: flex;
+  gap: var(--cb-space-4);
+  align-self: stretch;
+}
+
+.cell-file {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--cb-space-1) 0;
+  color: var(--cb-code-fg);
+  font-family: var(--cb-font-code);
+  font-size: var(--cb-size-xs);
+}
+
+.cell-files .cell-file {
+  border: none;
+  border-bottom: var(--cb-focus-width) solid transparent;
+  background: none;
+  color: var(--cb-code-comment);
+  cursor: pointer;
+}
+
+.cell-files .cell-file:hover,
+.cell-files [aria-selected="true"] {
+  color: var(--cb-code-fg);
+}
+
+.cell-files [aria-selected="true"] {
+  border-bottom-color: var(--cb-code-help);
+}
+
+.cell-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--cb-space-2);
+  margin-left: auto;
+}
+
+.cell-tool {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--cb-space-2);
+  padding: var(--cb-space-2);
+  border: none;
+  background: none;
+  color: var(--cb-code-punct);
+  font: inherit;
+  font-size: var(--cb-size-xs);
+  cursor: pointer;
+}
+
+.cell-tool:hover {
+  color: var(--cb-code-fg);
+}
+
+.cell-copy {
+  flex-direction: row-reverse;
+}
+
+.cell-copy[data-copied] {
+  color: var(--cb-code-help);
+}
+
+.cell-copy span:empty,
+.cell-copy[data-copied] .icon:first-child,
+.cell-copy:not([data-copied]) .icon + .icon {
+  display: none;
+}
+
+.cell .button {
+  padding-block: var(--cb-space-1);
+  border-color: var(--cb-code-comment);
+  background: none;
+  color: var(--cb-code-fg);
+}
+
+.cell .button:hover {
+  border-color: var(--cb-code-fg);
+}
+
+.cell .primary {
+  border-color: var(--cb-code-help);
+  background: var(--cb-code-help);
+  color: var(--cb-ink);
+}
+
+.cell .primary:hover {
+  border-color: var(--cb-code-fg);
+  background: var(--cb-code-help);
+  color: var(--cb-ink);
+}
+
+.cell .cb-code {
+  border: none;
+  border-radius: 0;
+  background: none;
+}
+
+.cell-source pre {
+  padding: var(--cb-space-4) 0;
+}
+
+.cell:not([data-full]) [data-context] {
+  display: none;
+}
+
+.cell-diagnostic,
+.cell-output {
+  border-top: var(--cb-border-width) solid var(--cb-code-divider);
+}
+
+/* The line a message points at, the lines a fix changed, and the line the text mentions. */
+.cell [data-version="broken"] [data-mark],
+.cell[data-state="fixed"] [data-version="fixed"] [data-mark],
+.cell [data-lit] {
+  background: var(--cb-code-divider);
+}
+
+.cell [data-version="broken"] [data-mark] {
+  background: var(--cb-code-error-bg);
+}
+
+.cell[data-state="fixed"] [data-version="fixed"] [data-mark] {
+  background: var(--cb-code-fix-bg);
+}
+
+.cell [data-version="broken"] [data-mark]::before {
+  color: var(--cb-code-error);
+}
+
+.cell[data-state="fixed"] [data-version="fixed"] [data-mark]::before {
+  color: var(--cb-code-help);
+}
+
+.cell [data-lit]::before {
+  color: var(--cb-code-fg);
+}
+
+/* The course home. */
+
+.learn-home {
+  max-width: calc(var(--cb-page) * 0.75);
+}
+
+.learn-home h1 {
+  margin-bottom: var(--cb-space-3);
+}
+
+.home-part {
+  margin-top: var(--cb-space-8);
+}
+
+.how {
+  display: grid;
+  gap: var(--cb-space-3);
+  padding-left: var(--cb-space-5);
+}
+
+.how strong {
+  color: var(--cb-fg);
+}
+
+.how li {
+  color: var(--cb-fg-muted);
+}
+
+.course-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--cb-space-3) var(--cb-space-5);
+  margin-bottom: var(--cb-space-5);
+}
+
+.course-heading h2 {
+  margin: 0;
+}
+
+.course {
+  display: grid;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.course-unit {
+  display: flex;
+  gap: var(--cb-space-5);
+  padding-block: var(--cb-space-5);
+  border-top: var(--cb-border-width) solid var(--cb-border);
+}
+
+.course-number {
+  flex: none;
+  width: var(--cb-space-6);
+  color: var(--cb-fg-subtle);
+  font-family: var(--cb-font-display);
+  font-size: var(--cb-size-lg);
+  font-weight: var(--cb-weight-display);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--cb-leading-heading);
+}
+
+.course-unit-text {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.course-unit h3 {
+  display: flex;
+  align-items: baseline;
+  gap: var(--cb-space-3);
+  margin-bottom: var(--cb-space-1);
+}
+
+.course-unit p {
+  color: var(--cb-fg-muted);
+}
+
+.course-unit .lessons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--cb-sidebar)), 1fr));
+  gap: 0 var(--cb-space-6);
+  max-width: none;
+  font-size: var(--cb-size-sm);
+}
+
+.course-unit .lesson-item a {
+  flex: none;
+  color: var(--cb-link);
+}
+
+.course-unit .lesson-soon .lesson-item-title {
+  flex: none;
+}
+
+.course-unit .lesson-item:not([data-read]) .lesson-item-read {
+  display: none;
+}
+
+.course-unit .lesson-item a:hover {
+  color: var(--cb-accent-hover);
+}
+
+.course-later-title {
+  margin: 0 0 var(--cb-space-1);
+  padding-top: var(--cb-space-5);
+  border-top: var(--cb-border-width) solid var(--cb-border);
+}
+
+.course-later-note {
+  color: var(--cb-fg-muted);
+}
+
+.course-later {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--cb-short-column)), 1fr));
+  gap: var(--cb-space-1) var(--cb-space-6);
+  max-width: none;
+  padding: 0;
+  list-style: none;
+  color: var(--cb-fg-subtle);
+  font-size: var(--cb-size-sm);
+}

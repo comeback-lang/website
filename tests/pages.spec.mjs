@@ -8,6 +8,8 @@ import { test, expect } from '@playwright/test';
 const pages = [
   ['index', '/'],
   ['style', '/style/'],
+  ['learn', '/learn/'],
+  ['lesson', '/learn/errors/or-return/'],
 ];
 const widths = [360, 768, 1280];
 const themes = ['light', 'dark'];

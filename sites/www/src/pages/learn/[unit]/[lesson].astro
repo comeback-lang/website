@@ -1,0 +1,102 @@
+---
+// A lesson: its title, where it sits in the course and, for readers who know Go, how it
+// compares with Go; then its text, from src/content/learn/<unit>/<lesson>.astro, and the
+// way on to the next lesson. Beside it, the parts of the lesson and the next lesson again.
+//
+// A lesson that is the same as Go shrinks, for readers who know Go, to the sentence that
+// says so in course.json (goSummary, where `backquotes` mark code), with a button that
+// opens the whole lesson.
+import Learn from '../../../layouts/Learn.astro';
+import GoAsk from '../../../components/learn/GoAsk.astro';
+import Mark from '../../../components/learn/Mark.astro';
+import Icon from '../../../components/Icon.astro';
+import { written, neighbors, href, parts } from '../../../data/course.js';
+
+export function getStaticPaths() {
+  return written.map(({ unit, lesson }) => ({ params: { unit: unit.slug, lesson: lesson.slug } }));
+}
+
+const texts = import.meta.glob('../../../content/learn/*/*.astro', { eager: true });
+const { unit: unitSlug, lesson: lessonSlug } = Astro.params;
+const { unit, lesson, number, position, count } = written.find((w) => w.unit.slug === unitSlug && w.lesson.slug === lessonSlug)!;
+const Text = (texts[`../../../content/learn/${unitSlug}/${lessonSlug}.astro`] as { default?: unknown } | undefined)?.default;
+if (!Text) {
+  throw new Error(`course.json marks ${unitSlug}/${lessonSlug} written, and src/content/learn/${unitSlug}/${lessonSlug}.astro is missing.`);
+}
+if (lesson.go === 'same' && !lesson.goSummary) {
+  throw new Error(`${unitSlug}/${lessonSlug} is the same as Go, and course.json gives it no goSummary.`);
+}
+const { previous, next } = neighbors(unitSlug, lessonSlug);
+const place = (w: (typeof written)[number]) => `Unit ${w.number}, lesson ${w.position}`;
+---
+
+<Learn title={`${lesson.title}: Learn comeback`} unit={unitSlug} lesson={lessonSlug}>
+  <article class="lesson" data-lesson-id={`${unitSlug}/${lessonSlug}`} data-same={lesson.go === 'same' || undefined}>
+    <header class="lesson-header">
+      <h1 tabindex="-1" data-go-focus>{lesson.title}</h1>
+      <p class="lesson-meta">
+        <span>Unit {number}, lesson {position} of {count}</span>
+        <Mark go={lesson.go} long />
+        <span>{lesson.minutes} minutes</span>
+      </p>
+    </header>
+    <GoAsk />
+    {
+      lesson.go === 'same' && (
+        <div class="same-summary go-only">
+          <p>{lesson.goSummary.split('`').map((part, i) => (i % 2 ? <code>{part}</code> : part))}</p>
+          <button class="button" type="button" data-expand-lesson hidden>
+            Read the whole lesson
+          </button>
+        </div>
+      )
+    }
+    <div class="lesson-text">
+      <Text />
+    </div>
+    <nav class="pager" id="next" aria-label="Next and previous lessons">
+      {
+        next ? (
+          <a class="pager-next" href={href(next.unit, next.lesson)}>
+            <span class="pager-label">Next: {place(next)}</span>
+            <span class="pager-title">{next.lesson.title}</span>
+            <Icon name="next" />
+          </a>
+        ) : (
+          <p class="pager-end">
+            That is the last lesson so far. The next ones come as the compiler learns what they teach; the <a href="/learn/">course home</a> lists them.
+          </p>
+        )
+      }
+      {
+        previous && (
+          <a class="pager-previous" href={href(previous.unit, previous.lesson)}>
+            Previous: {previous.lesson.title}
+          </a>
+        )
+      }
+    </nav>
+  </article>
+  <aside class="toc" slot="aside" aria-labelledby="toc-title" data-toc hidden>
+    <h2 class="toc-title" id="toc-title">In this lesson</h2>
+    <ol class="toc-parts">
+      {
+        Object.entries(parts).map(([id, title]) => (
+          <li class:list={[id === 'go' && 'go-only']}>
+            <a href={`#${id}`} data-part={id}>
+              {title}
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+    {
+      next && (
+        <a class="toc-next" href={href(next.unit, next.lesson)}>
+          <span>Next lesson</span>
+          {next.lesson.title}
+        </a>
+      )
+    }
+  </aside>
+</Learn>

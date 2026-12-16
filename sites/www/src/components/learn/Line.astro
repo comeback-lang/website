@@ -1,0 +1,15 @@
+---
+// A mention of a line of the program, as "line 24": a line of the cell in the same part of
+// the lesson, or else of the program. With scripts, pointing at it or focusing it lights the
+// line in the cell, and pressing it also brings the line into view when it is out of sight.
+// Without them it is the words it says.
+interface Props {
+  n: number;
+  to?: number;
+}
+
+const { n, to } = Astro.props;
+const label = to ? `lines ${n} to ${to}` : `line ${n}`;
+---
+
+<span class="line-ref" data-line={n} data-to={to}>{label}</span>
