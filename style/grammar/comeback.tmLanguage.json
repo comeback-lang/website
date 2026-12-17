@@ -79,6 +79,25 @@
           },
           "patterns": [
             {
+              "begin": "\\G(cb:build)(?=\\s)",
+              "end": "$",
+              "beginCaptures": {
+                "1": {
+                  "name": "keyword.other.directive.comeback"
+                }
+              },
+              "patterns": [
+                {
+                  "name": "keyword.other.directive.target.comeback",
+                  "match": "[A-Za-z0-9_.]+"
+                },
+                {
+                  "name": "keyword.other.directive.operator.comeback",
+                  "match": "&&|\\|\\||!"
+                }
+              ]
+            },
+            {
               "match": "\\G(cb:[a-z]+)\\b",
               "captures": {
                 "1": {
@@ -472,7 +491,7 @@
           "name": "support.function.builtin.ownership.comeback"
         },
         {
-          "match": "(?<!\\.)\\b(?:append|cap|clear|copy|delete|len|make|max|min|new|panic|print|println|replace|swap|take)\\b(?=\\s*\\()",
+          "match": "(?<!\\.)\\b(?:append|cap|clear|copy|delete|len|make|max|min|new|panic|print|println|recover|replace|swap|take)\\b(?=\\s*\\()",
           "name": "support.function.builtin.comeback"
         },
         {

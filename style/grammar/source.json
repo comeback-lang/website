@@ -1,7 +1,7 @@
 {
   "repository": "https://github.com/comeback-lang/comeback",
   "path": "editors/textmate/comeback.tmLanguage.json",
-  "commit": "33063b510ea8c78063fcdd05dbe6c1f6e3413c06",
-  "date": "2026-12-14",
-  "sha256": "2b99f587c581da9bbcf861e24fbff4bf82ffe662b60068a6729489c2be1dd087"
+  "commit": "72285cfa499312930aae4b3eebf68819cf6feb06",
+  "date": "2026-12-16",
+  "sha256": "d457b3a7e5093ff77aa63317bde9a0c9314038b2dda5841f0ea967f329a43bdc"
 }
