@@ -40,16 +40,22 @@ for (const lesson of lessons) {
 
     const program = page.locator('#program [data-cell]');
     const name = await program.getAttribute('data-name');
-    const { plant } = programs.find((p) => p.name === name) ?? {};
+    const { plant, native } = programs.find((p) => p.name === name) ?? {};
     expect(plant, `the program of ${lesson.path}`).toBeDefined();
     const source = await sample(name, '.cb');
     const expected = (await sample(name, '.out')).trimEnd();
     const diagnostic = (await sample(name, '.planted.txt')).trimEnd();
 
     await expect(program.locator('[data-output-text]')).toHaveText(expected);
-    await program.getByRole('button', { name: 'Run' }).click();
-    await expect(program.getByRole('button', { name: 'Run again' })).toBeVisible({ timeout: 10_000 });
-    await expect(program.locator('[data-output-note]')).toHaveText('ran in your browser');
+    if (native) {
+      await expect(program.getByRole('button', { name: 'Run' })).toHaveCount(0);
+      await expect(program.locator('[data-output-note]')).toHaveText('native run, recorded');
+      await expect(program).not.toHaveAttribute('data-module');
+    } else {
+      await program.getByRole('button', { name: 'Run' }).click();
+      await expect(program.getByRole('button', { name: 'Run again' })).toBeVisible({ timeout: 10_000 });
+      await expect(program.locator('[data-output-note]')).toHaveText('ran in your browser');
+    }
     expect((await program.locator('[data-output-text]').textContent()).trimEnd()).toBe(expected);
     await program.getByRole('button', { name: 'Copy the program' }).click();
     expect(await page.evaluate(() => window.copied)).toBe(source.trimEnd() + '\n');
@@ -82,8 +88,14 @@ for (const lesson of lessons) {
       expect(fixedLines[a - 1]).not.toBe(brokenLines[a - 1]);
       expect(fixedLines[b - 1]).not.toBe(brokenLines[brokenLines.length - after - 1]);
     }
-    await broken.getByRole('button', { name: 'Run' }).click();
-    await expect(broken.getByRole('button', { name: 'Run again' })).toBeVisible({ timeout: 10_000 });
+    if (native) {
+      await expect(broken.getByRole('button', { name: 'Run' })).toHaveCount(0);
+      await expect(broken.locator('[data-output-note]')).toHaveText('native run, recorded');
+    } else {
+      await broken.getByRole('button', { name: 'Run' }).click();
+      await expect(broken.getByRole('button', { name: 'Run again' })).toBeVisible({ timeout: 10_000 });
+    }
+    await expect(broken.locator('[data-output]')).toBeVisible();
     expect((await broken.locator('[data-output-text]').textContent()).trimEnd()).toBe(expected);
     await broken.getByRole('button', { name: 'Break it again' }).click();
     await expect(broken.locator('[data-diagnostic]')).toBeVisible();
@@ -232,7 +244,9 @@ test('the lessons fit at every width, with the whole file and the course open', 
   for (const lesson of lessons) {
     await page.goto(lesson.path);
     if (lesson.go === 'familiar') await page.locator('[data-fold]').click();
-    else await page.locator('#program').getByRole('button', { name: 'Full file' }).click();
+    const expand = page.locator('#program').getByRole('button', { name: 'Full file' });
+    if (await expand.count()) await expand.click();
+    await expect(page.locator('#program [data-version="fixed"] [data-line="1"]')).toBeVisible();
     await page.locator('#break').getByRole('button', { name: 'Full file' }).click();
     await page.locator('details').evaluateAll((all) => all.forEach((el) => { el.open = true; }));
     for (const width of [320, 360, 390, 768, 912, 1024, 1280, 1440]) {

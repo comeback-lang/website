@@ -14,6 +14,8 @@
 // versions of the tools and the SHA-256 of each module. These files are committed, so the
 // site builds without the compiler and without LLVM.
 //
+// Native recordings under src/content/native have a source and expected output
+// in this repository. They run under cb and get the same diagnostic and Go checks.
 // A program may have a Go twin, <name>.go beside programs.json, written by hand: the same
 // program as Go writes it, which the learning pages show to readers who know Go. make checks
 // that gofmt leaves it as it is and that go run prints the run case's expected output, so a
@@ -110,9 +112,10 @@ async function make(checkout, dir) {
   try {
     for (const p of programs) {
       const others = caseFiles.filter((f) => f.startsWith(`${p.name}.`) && f !== `${p.name}.cb` && f !== `${p.name}.out`);
-      if (others.length > 0) fail(`${p.name} expects more than its output (${others.join(', ')}); the page shows only programs that end well and write nothing on standard error`);
-      const source = await readFile(join(cases, `${p.name}.cb`), 'utf8');
-      const expected = await readFile(join(cases, `${p.name}.out`), 'utf8');
+      if (!p.native && others.length > 0) fail(`${p.name} expects more than its output (${others.join(', ')}); the page shows only programs that end well and write nothing on standard error`);
+      const inputs = p.native ? join(dir, '../content/native') : cases;
+      const source = await readFile(join(inputs, `${p.name}.cb`), 'utf8');
+      const expected = await readFile(join(inputs, `${p.name}.out`), 'utf8');
       const compare = (how, result) => {
         if (result.status !== 0) fail(`${p.name}, ${how}, ended with status ${result.status}:\n${result.stderr}`);
         if (result.stderr !== '') fail(`${p.name}, ${how}, wrote on standard error:\n${result.stderr}`);
@@ -127,13 +130,24 @@ async function make(checkout, dir) {
       await writeFile(join(copy, 'main.cb'), source);
       compare('run natively', run(cb, ['run', 'main.cb'], { cwd: copy }));
 
-      const full = join(copy, `${p.name}.wasm`);
-      const built = run(cb, ['build', '-O', '--target=wasm32-wasip1', '-o', full, 'main.cb'], { cwd: copy });
-      if (built.status !== 0) fail(`cb could not build ${p.name} for wasm32-wasip1:\n${built.stderr}`);
       const module = join(dir, `${p.name}.wasm`);
-      const stripped = run('llvm-strip', ['-o', module, full]);
-      if (stripped.status !== 0) fail(`llvm-strip failed on ${p.name}:\n${stripped.stderr}`);
-      compare('run under WASI', run(process.execPath, ['--no-warnings', '--no-turbo-fast-api-calls', runner, module], { cwd: work }));
+      if (!p.native || p.wasiPanic) {
+        const full = join(copy, `${p.name}.wasm`);
+        const built = run(cb, ['build', '-O', '--target=wasm32-wasip1', '-o', full, 'main.cb'], { cwd: copy });
+        if (built.status !== 0) fail(`cb could not build ${p.name} for wasm32-wasip1:\n${built.stderr}`);
+        const wasi = (file) => run(process.execPath, ['--no-warnings', '--no-turbo-fast-api-calls', runner, file], { cwd: work });
+        if (p.native) {
+          // A change in unwinding support means the recorded lesson needs another look.
+          const result = wasi(full);
+          if (result.status !== 2 || result.stdout !== '' || firstLine(result.stderr) !== p.wasiPanic) {
+            fail(`review the native lesson ${p.name}: WASI no longer gives the expected panic`);
+          }
+        } else {
+          const stripped = run('llvm-strip', ['-o', module, full]);
+          if (stripped.status !== 0) fail(`llvm-strip failed on ${p.name}:\n${stripped.stderr}`);
+          compare('run under WASI', wasi(module));
+        }
+      }
 
       const times = source.split(p.plant.find).length - 1;
       if (times !== 1) fail(`the planted mistake of ${p.name} replaces text that the program holds ${times} times, not once`);
@@ -157,8 +171,13 @@ async function make(checkout, dir) {
       await writeFile(join(dir, `${p.name}.cb`), source);
       await writeFile(join(dir, `${p.name}.out`), expected);
       await writeFile(join(dir, `${p.name}.planted.txt`), message.stderr);
-      const bytes = await readFile(module);
-      entries.push({ name: p.name, module: `${p.name}.wasm`, bytes: bytes.length, sha256: sha256(bytes) });
+      const files = { source: sha256(source), output: sha256(expected), diagnostic: sha256(message.stderr) };
+      if (p.native) {
+        entries.push({ name: p.name, native: true, ...files });
+      } else {
+        const bytes = await readFile(module);
+        entries.push({ name: p.name, module: `${p.name}.wasm`, bytes: bytes.length, sha256: sha256(bytes), ...files });
+      }
     }
   } finally {
     await rm(work, { recursive: true, force: true });
@@ -174,7 +193,7 @@ async function make(checkout, dir) {
   const manifest = { comeback: { commit, date }, tools, programs: entries };
   await writeFile(join(dir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
   console.log(
-    `samples: ${entries.length} programs from comeback ${commit.slice(0, 7)} (${date}); each runs natively and under WASI as expected, and each planted mistake gives its error${twins.length > 0 ? `; ${twins.length} Go twin${twins.length === 1 ? '' : 's'} formatted by gofmt print the same under go run` : ''}`,
+    `samples: ${entries.length} programs from comeback ${commit.slice(0, 7)} (${date}); each runs natively and browser examples also run under WASI, and each planted mistake gives its error${twins.length > 0 ? `; ${twins.length} Go twin${twins.length === 1 ? '' : 's'} formatted by gofmt print the same under go run` : ''}`,
   );
 }
 
@@ -194,10 +213,22 @@ async function check(dir) {
   const files = new Set(await readdir(dir));
   for (const p of programs) {
     for (const suffix of made) {
+      if (suffix === '.wasm' && p.native) continue;
       if (!files.has(`${p.name}${suffix}`)) problems.push(`${p.name}${suffix} is missing; run just samples`);
     }
     const entry = manifest.programs.find((e) => e.name === p.name);
-    if (entry && files.has(entry.module)) {
+    if (!entry || !!entry.native !== !!p.native) {
+      problems.push('refresh the target of ' + p.name);
+      continue;
+    }
+    for (const [field, suffix] of [['source', '.cb'], ['output', '.out'], ['diagnostic', '.planted.txt']]) {
+      const file = p.name + suffix;
+      if (files.has(file) && sha256(await readFile(join(dir, file))) !== entry[field]) problems.push('stale ' + file);
+      if (p.native && field !== 'diagnostic' && sha256(await readFile(join(dir, '../content/native', file))) !== entry[field]) problems.push('record ' + file + ' again');
+    }
+    if (p.native && files.has(p.name + '.wasm')) problems.push('unexpected browser module for ' + p.name);
+    if (!p.native && entry.module !== p.name + '.wasm') problems.push('wrong module for ' + p.name);
+    if (entry.module && files.has(entry.module)) {
       const bytes = await readFile(join(dir, entry.module));
       if (sha256(bytes) !== entry.sha256) problems.push(`${entry.module} is not the module manifest.json names; run just samples`);
     }

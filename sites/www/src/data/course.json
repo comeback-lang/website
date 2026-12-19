@@ -102,8 +102,42 @@
         { "slug": "extern-functions", "title": "Calling C by hand" }
       ]
     },
-    { "slug": "panics", "title": "Panics and recover" },
-    { "slug": "generics", "title": "Generics" },
+    {
+      "slug": "panics",
+      "title": "Panics and recovery",
+      "summary": "What runs when a function returns, and how to stop a panic.",
+      "lessons": [
+        {
+          "slug": "defer",
+          "title": "Which deferred call runs first?",
+          "written": true,
+          "minutes": 3,
+          "go": "familiar",
+          "goSummary": "As in Go, deferred calls run in reverse order. The print runs before the addition, so the result is zero."
+        },
+        {
+          "slug": "recover",
+          "title": "Recovering a request",
+          "written": true,
+          "minutes": 5,
+          "go": "different",
+          "goSummary": "A deferred function can stop a panic. In comeback, `recover()` returns an optional and the compiler rejects `defer recover()`."
+        }
+      ]
+    },
+    {
+      "slug": "generics",
+      "title": "Generics",
+      "outline": [
+        "Functions with type parameters",
+        "Type arguments and inference",
+        "Constraints and underlying types",
+        "Generic types and methods",
+        "Borrowing and moving a type parameter",
+        "Callbacks and captured state",
+        "Result types as arguments"
+      ]
+    },
     { "slug": "views-and-sharing", "title": "Views and sharing" },
     { "slug": "goroutines", "title": "Goroutines and channels" },
     { "slug": "c-libraries", "title": "C libraries" },

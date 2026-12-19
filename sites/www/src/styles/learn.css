@@ -1090,3 +1090,13 @@ html[data-go="yes"] .lesson-lead.go-only + .lesson-text > .lesson-lead {
   color: var(--cb-fg-subtle);
   font-size: var(--cb-size-sm);
 }
+
+.lesson-reference {
+  margin-top: var(--cb-space-6);
+  font-size: var(--cb-size-sm);
+}
+
+.course-later summary {
+  cursor: pointer;
+  color: var(--cb-link);
+}

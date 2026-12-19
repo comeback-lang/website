@@ -96,6 +96,44 @@ are colored by the same module, after the styles of `cb` in a terminal.
 The sites are served under a Content Security Policy that allows nothing inline and nothing
 from another origin, and the checks hold the build to it.
 
+## Updating the language documentation
+
+The main menu links to `/learn/` and `/spec/` on every page. Both sections still ask
+search engines to skip them while the documentation is in draft.
+
+After a language change lands, use a clean checkout of the compiler and its native and
+WASI toolchains. From this repository run
+
+```sh
+just docs ../comeback
+just check
+```
+
+The first command rebuilds the examples, records their diagnostics, checks the Go
+programs, copies the TextMate grammar, and extracts the EBNF and predeclared names
+from Git. The website builds from these snapshots without needing a compiler checkout.
+The build checks that the reference and examples name the same revision and that the
+built-in entries match the extracted names.
+
+Use this checklist when closing a compiler milestone.
+
+- [ ] Compare the language decisions with the compiler tests and update the design notes.
+- [ ] Refresh the snapshots. Review changes in grammar, built-ins, output and diagnostics.
+- [ ] Edit the rules in `sites/www/src/content/spec/reference.js`. Keep published fragment
+      identifiers stable. Each example points to lines of a verified program in `src/samples`.
+- [ ] Check the course outline in `src/data/course.json` and update the lessons under
+      `src/content/learn`. Link each lesson to its rule in the `lessons` map in the reference.
+- [ ] Update the project status and check the homepage examples and comparisons.
+- [ ] Run the checks, inspect changed screenshots in both themes, and review navigation
+      from a lesson to its rule and back.
+
+For a browser example, add a compiler run case, name it in `src/samples/programs.json`,
+and supply the edit that produces the expected diagnostic. When a feature requires a
+native target, set `native` to true and place the source and expected output in
+`src/content/native/`. The generator runs that program locally. The lesson labels the
+recording and offers no browser Run button. Both kinds support a Go counterpart in
+`src/samples/`. Rerun `just docs` after changing examples.
+
 ## Publishing
 
 cblang.dev is served by Caddy from `/var/www/comeback` on its server, with the site block of

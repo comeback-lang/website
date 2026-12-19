@@ -9,10 +9,21 @@
   font-size: var(--cb-size-sm);
 }
 
+.footer-row,
+.footer-row nav,
 .footer-names {
   display: flex;
   flex-wrap: wrap;
   gap: var(--cb-space-4);
+}
+
+.footer-row {
+  justify-content: space-between;
+  margin-bottom: var(--cb-space-4);
+}
+
+.footer-names {
+  margin: 0;
   color: var(--cb-fg);
   font-family: var(--cb-font-code);
 }

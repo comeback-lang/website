@@ -68,6 +68,8 @@
   --cb-cursor-width: 0.55em; /* the block cursor motif, as in the wordmark */
 
   /* Layout. */
+  --cb-viewport: 100dvh;
+  --cb-search-height: 55dvh;
   --cb-measure: 72ch;        /* the longest line of prose */
   --cb-page: 76rem;          /* the widest page */
   --cb-sidebar: 17rem;

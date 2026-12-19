@@ -25,7 +25,7 @@ import Line from '../../../components/learn/Line.astro';
     <Line n={26} />: by the time this line runs, <code>x</code> and <code>y</code> are plain <code>int</code>s, so the sum needs no check.
   </p>
   <p>
-    <Line n={30} />: <code>main</code> has no caller to pass the error to, so it handles it: <code>or {'{'} -1 {'}'}</code> gives a value to use in place of the error.
+    <Line n={30} />: this <code>main</code> declares no error result, so it handles the failure here. <code>or {'{'} -1 {'}'}</code> gives a value to use in place of the error. A program can also declare <code>func main() ! error</code> and pass a failure to the runtime.
   </p>
   <p>
     <Line n={31} to={34} />: an <code>or</code> block can do more first. Inside it, <code>err</code> is the error, here a <code>BadDigit</code>, so its fields are at hand. The last line of the block, <code>0</code>, is the value <code>sum</code> gets.

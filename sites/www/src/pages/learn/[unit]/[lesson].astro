@@ -7,6 +7,7 @@ import Learn from '../../../layouts/Learn.astro';
 import GoAsk from '../../../components/learn/GoAsk.astro';
 import Mark from '../../../components/learn/Mark.astro';
 import Icon from '../../../components/Icon.astro';
+import { lessons, chapters } from '../../../content/spec/reference.js';
 import { written, neighbors, href, parts } from '../../../data/course.js';
 
 export function getStaticPaths() {
@@ -23,6 +24,8 @@ if (!Text) {
 if (lesson.go === 'familiar' && !lesson.goSummary) {
   throw new Error(`${unitSlug}/${lessonSlug} needs a goSummary for readers familiar with the topic.`);
 }
+const reference = Object.keys(lessons).find((key) => lessons[key] === unitSlug + '/' + lessonSlug);
+const rule = reference && chapters.find((chapter) => chapter.slug === reference.split('/')[0])?.rules.find((r) => r.id === reference.split('#')[1]);
 const { previous, next } = neighbors(unitSlug, lessonSlug);
 const place = (w: (typeof written)[number]) => `Unit ${w.number}, lesson ${w.position}`;
 ---
@@ -45,6 +48,7 @@ const place = (w: (typeof written)[number]) => `Unit ${w.number}, lesson ${w.pos
     }
     <div class="lesson-text">
       <Text />
+      {reference && <p class="lesson-reference"><a href={'/spec/' + reference}>Language specification · {rule?.title}</a></p>}
     </div>
     <nav class="pager" id="next" aria-label="Next and previous lessons">
       {

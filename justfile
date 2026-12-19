@@ -88,3 +88,7 @@ grammar checkout="../comeback":
 # Remove what the builds write.
 clean:
     rm -rf sites/*/dist sites/*/.astro
+
+# Refresh the language reference and the lessons from the same compiler.
+docs checkout="../comeback": (samples checkout) (grammar checkout)
+    node tools/reference.mjs {{checkout}}

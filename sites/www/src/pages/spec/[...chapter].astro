@@ -1,0 +1,122 @@
+---
+import Page from '../../layouts/Page.astro';
+import Code from '@comeback-lang/style/components/Code.astro';
+import Icon from '../../components/Icon.astro';
+import compiler from '../../data/compiler.json';
+import manifest from '../../samples/manifest.json';
+import { chapters, lessons, path } from '../../content/spec/reference.js';
+import { groups, productions } from '../../content/spec/grammar.js';
+import { written } from '../../data/course.js';
+import '../../styles/spec.css';
+
+export function getStaticPaths() {
+  return [undefined, ...chapters.map((part) => part.slug)].map((chapter) => ({ params: { chapter } }));
+}
+if (compiler.commit !== manifest.comeback.commit) throw new Error('Reference and sample revisions differ. Run just docs.');
+const slug = Astro.params.chapter;
+const current = chapters.findIndex((part) => part.slug === slug);
+const chapter = chapters[current];
+const next = chapters[current + 1];
+const grammar = slug === 'grammar';
+const number = (i: number) => String(i + 1).padStart(2, '0');
+const title = chapter?.title ?? 'Language specification';
+const repo = 'https://github.com/comeback-lang/comeback';
+const sources = import.meta.glob('../../samples/*.cb', { query: '?raw', import: 'default', eager: true });
+function example([name, from, to]: [string, number, number]) {
+  const source = sources['../../samples/' + name + '.cb'] as string;
+  const lines = source.trimEnd().split('\n');
+  if (to > lines.length || from < 1 || to < from) throw new Error('Outdated example in ' + name);
+  return lines.slice(from - 1, to).join('\n');
+}
+const lessonTitles = new Map(written.map(({unit, lesson}) => [unit.slug + '/' + lesson.slug, lesson.title]));
+const topics = grammar ? groups : chapter?.rules ?? [];
+---
+
+<Page title={title + ' · comeback'} description={chapter?.description ?? 'Look up the grammar, types and rules of comeback.'} noindex>
+  <div class="inner reference">
+    <aside class="spec-side">
+      <div class="spec-search" hidden>
+        <label for="lookup">Search the specification</label>
+        <input id="lookup" type="search" placeholder="Try sink or TypeDecl" autocomplete="off" />
+        <div class="spec-matches" hidden>
+          <span role="status"></span>
+          <ul></ul>
+        </div>
+      </div>
+      <details class="spec-nav" open>
+        <summary>Contents <Icon name="down" /></summary>
+        <nav aria-label="Specification">
+          <a href="/spec/" aria-current={!chapter ? 'page' : undefined}>Introduction</a>
+          {chapters.map((part, i) => <a href={path(part.slug)} aria-current={i === current ? 'page' : undefined}><span>{number(i)}</span>{part.title}</a>)}
+        </nav>
+      </details>
+    </aside>
+    <article class="spec-text">
+      <div class="spec-meta">
+        <a href="/spec/">comeback</a> / {chapter ? 'Draft · Chapter ' + number(current) : 'Draft'}
+        <a href={repo + '/commit/' + compiler.commit}>cb {compiler.commit.slice(0,7)}</a>
+      </div>
+      <h1>{title}</h1>
+      {!chapter ? (
+        <>
+          <p class="lead">What does a function own after a call? Can an error go unhandled? Look up a rule or follow a program from its first token to its last deferred call.</p>
+          <p>This working draft covers the compiler revision linked above. Examples come from programs checked with that compiler. For a guided introduction, start with <a href="/learn/">Learn comeback</a>.</p>
+          <h2>Reading a signature</h2>
+          <Code lang="comeback" code={example(['showcase_move_cleanup',19,21])} />
+          <p>The name <code>f</code> identifies the parameter. Its type is <code>File</code>. The word <a href="/spec/ownership/#sink"><code>sink</code></a> says who takes ownership. Follow <a href="/spec/grammar/#ParameterDecl">ParameterDecl</a> for the syntax or <a href="/learn/ownership/sink/">run the example</a> to see who closes the file.</p>
+          <h2>Quick reference</h2>
+          <div class="spec-quick">
+            {['types','errors','ownership','panics','builtins','grammar'].map((name) => {
+              const part = chapters.find((c) => c.slug === name)!;
+              return <a href={path(name)}><strong>{part.title}<Icon name="next" /></strong>
+                {name === 'grammar' ? productions.length + ' linked definitions' : name === 'builtins' ? compiler.builtins.length + ' predeclared functions' : part.description}</a>;
+            })}
+          </div>
+        </>
+      ) : (
+        <>
+          <p class="lead">{chapter.description}</p>
+          <nav class="spec-topics" aria-label="In this chapter">
+            {topics.map((r) => <a href={'#' + r.id}>{slug === 'builtins' ? r.id : r.title}</a>)}
+          </nav>
+          {grammar ? (
+            <>
+              <p>Start at <a href="#SourceFile">SourceFile</a>. Quotes enclose literal tokens. Brackets mark an option, braces allow repetition, parentheses group terms and a vertical bar separates alternatives. An ellipsis spans a character range.</p>
+              {groups.map((group) => (
+                <section id={group.id}>
+                  <h2><a href={'#' + group.id}>{group.title}</a></h2>
+                  {group.rules.map((r) => (
+                    <div class="production" id={r.id}>
+                      <a href={'#' + r.id}>{r.id}</a>
+                      {r.description ? ' · ' + r.description : <>{' = '}{r.parts.map((part) => part.link ? <a href={'#' + part.text}>{part.text}</a> : part.text)}</>}
+                    </div>
+                  ))}
+                </section>
+              ))}
+              <p>From the <a href={repo + '/blob/' + compiler.commit + '/doc/spec/grammar.ebnf'}>compiler grammar</a>. Lexical productions adapted from the <a href="https://go.dev/ref/spec">Go specification</a> by The Go Authors under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. comeback adds <code>?</code>.</p>
+            </>
+          ) : chapter.rules.map((rule) => {
+            const lesson = lessons[slug + '/#' + rule.id];
+            return (
+              <section id={rule.id}>
+                <h2><a href={'#' + rule.id}>{rule.title}</a></h2>
+                <p>{rule.body.split('`').map((text, i) => i % 2 ? <code>{text}</code> : text)}</p>
+                {rule.example && <Code lang="comeback" code={example(rule.example)} />}
+                {(rule.production || lesson) && <div class="spec-related">
+                  {rule.production && <a href={path('grammar', rule.production)}>Grammar · {rule.production}</a>}
+                  {lesson && <a href={'/learn/' + lesson + '/'}>Learn · {lessonTitles.get(lesson)}</a>}
+                </div>}
+              </section>
+            );
+          })}
+        </>
+      )}
+      <nav class="spec-end" aria-label="Continue reading">
+        {chapter && <a href={current ? path(chapters[current-1].slug) : '/spec/'}>Previous · {chapters[current-1]?.title ?? 'Introduction'}</a>}
+        {next && <a href={path(next.slug)}>Next · {next.title} <Icon name="next" /></a>}
+      </nav>
+    </article>
+  </div>
+</Page>
+
+<script src="../../scripts/spec.js"></script>

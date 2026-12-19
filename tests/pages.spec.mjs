@@ -8,11 +8,56 @@ import { test, expect } from '@playwright/test';
 const pages = [
   ['index', '/'],
   ['style', '/style/'],
+  ['spec', '/spec/'],
   ['learn', '/learn/'],
   ['lesson', '/learn/errors/or-return/'],
 ];
 const widths = [360, 768, 1280];
 const themes = ['light', 'dark'];
+
+test('the main menu opens Learn and Spec and identifies the current section without scripts', async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  const menu = page.getByRole('navigation', { name: 'Main' });
+  const current = menu.locator('[aria-current]');
+  await page.goto('/');
+  await expect(current).toHaveCount(0);
+  for (const [label, path, child] of [
+    ['Learn', '/learn/', '/learn/basics/welcome-back/'],
+    ['Spec', '/spec/', '/spec/ownership/'],
+  ]) {
+    await menu.getByRole('link', { name: label, exact: true }).click();
+    await expect(page).toHaveURL(path);
+    await expect(current).toHaveText(label);
+    await expect(current).toHaveAttribute('aria-current', 'page');
+    await page.goto(child);
+    await expect(current).toHaveText(label);
+    await expect(current).toHaveAttribute('aria-current', 'location');
+  }
+  const project = page.getByRole('navigation', { name: 'Project' });
+  await project.getByRole('link', { name: 'Compare with Go' }).click();
+  await expect(page.locator('#differences')).toBeInViewport();
+  await project.getByRole('link', { name: 'About comeback' }).click();
+  await expect(page.locator('#foreword')).toBeInViewport();
+  await page.close();
+});
+
+test('the main links fit in a single row beside or below the logo', async ({ page }) => {
+  await page.goto('/learn/');
+  await page.evaluate(() => document.fonts.ready);
+  const links = page.getByRole('navigation', { name: 'Main' }).getByRole('link');
+  await expect(links).toHaveText(['Try it', 'Learn', 'Spec', 'Status', 'GitHub']);
+  for (const width of [320, 360, 390, 540, 620, 768, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const bounds = await links.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON()));
+    const theme = await page.locator('#theme-switch').boundingBox();
+    for (const link of bounds) {
+      expect(link.top).toBe(bounds[0].top);
+      expect(link.left).toBeGreaterThanOrEqual(0);
+      expect(link.right).toBeLessThanOrEqual(width);
+      expect(link.right <= theme.x || link.top >= theme.y + theme.height).toBe(true);
+    }
+  }
+});
 
 // open loads a page in a theme of the system and waits for its fonts, so that a picture of
 // it does not depend on how fast the fonts arrived.

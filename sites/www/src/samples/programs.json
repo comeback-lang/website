@@ -18,5 +18,17 @@
     "name": "welcome_back",
     "plant": { "find": "World!\")", "replace": "World!)" },
     "code": "E0002"
+  },
+  {
+    "name": "defer_held_closures",
+    "plant": { "find": "defer g()", "replace": "defer g" },
+    "code": "E0101"
+  },
+  {
+    "name": "recover_request",
+    "native": true,
+    "wasiPanic": "panic: connection lost",
+    "plant": { "find": "defer func() {\n\t\tif _ := recover() {\n\t\t\tstatus = 500\n\t\t}\n\t}()", "replace": "defer recover()" },
+    "code": "E1301"
   }
 ]

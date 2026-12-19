@@ -1,0 +1,29 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">A request starts with a success status of 200. Then something goes wrong. How can the caller get 500 and keep serving requests?</p>
+
+<Section id="program">
+  <p>Here we simulate a failure with <code>panic</code>. The output comes from a native run of <code>cb</code>. The browser target stops at a panic, before any deferred call can run.</p>
+  <Cell name="recover_request" />
+</Section>
+
+<Section id="how">
+  <p><Line n={3} /> names the result <code>status</code>. <Line n={4} to={8} /> schedules a function to run when the request ends. If you’re new to <code>defer</code>, first try <a href="/learn/panics/defer/">the two deferred calls</a>.</p>
+  <p>On <Line n={9} /> the status becomes 200. The panic on <Line n={10} /> interrupts the request. The runtime starts leaving functions, running their deferred calls and releasing the values they own. This is called <em>unwinding</em>.</p>
+  <p>Now <Line n={5} /> runs. <code>recover()</code> returns an optional, <code>any?</code>. Here it stops the panic and returns its value. The test <code>if _ :=</code> asks only whether a value is present. A normal return would give <code>none</code> and skip the assignment.</p>
+  <p><Line n={6} /> changes the result to 500. The request returns straight to the caller on <Line n={14} />. That’s why we see both lines of output. For an expected failure, use <a href="/learn/errors/or-return/">an error result</a>.</p>
+</Section>
+
+<Section id="break">
+  <p>Can we shorten the whole deferred function to <code>defer recover()</code>?</p>
+  <Cell name="recover_request" start="broken" />
+  <p>The deferred function must call <code>recover()</code> directly. Deferring <code>recover</code> itself leaves no such function. The compiler suggests a wrapper. Our fix also restores the assignment that tells the caller the request failed.</p>
+</Section>
+
+<Section id="go">
+  <p>Go tests the result of <code>recover()</code> against <code>nil</code>. In comeback the result is an optional. Both programs use a named result so that the deferred function can change what the caller receives.</p>
+</Section>

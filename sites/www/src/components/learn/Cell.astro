@@ -35,7 +35,7 @@ const output = outputs[`../../samples/${name}.out`];
 const message = messages[`../../samples/${name}.planted.txt`];
 const module = modules[`../../samples/${name}.wasm`];
 const twin = start === 'ready' ? twins[`../../samples/${name}.go`] : undefined;
-if (!program || typeof source !== 'string' || typeof output !== 'string' || typeof message !== 'string' || typeof module !== 'string') {
+if (!program || typeof source !== 'string' || typeof output !== 'string' || typeof message !== 'string' || (!program.native && typeof module !== 'string')) {
   throw new Error(`Missing files for ${name}. Run just samples.`);
 }
 
@@ -89,7 +89,7 @@ const range = (view: typeof cbView) => `${view.start}–${view.end}`;
 const recorded = output.replace(/\s+$/, '');
 ---
 
-<div class="cell" data-cell data-name={name} data-state={start} data-module={module} data-full={ready || undefined}>
+<div class="cell" data-cell data-name={name} data-state={start} data-module={program.native ? undefined : module} data-full={ready || undefined}>
   <div class="cell-bar">
     <span class="cell-file" data-file-label>main.cb</span>
     {
@@ -107,7 +107,7 @@ const recorded = output.replace(/\s+$/, '');
       </button>
       {!ready && <button class="button" type="button" data-break hidden>Break it again</button>}
       {!ready && <button class="button primary" type="button" data-fix>Fix it</button>}
-      <button class="button primary" type="button" title="Run the full program" data-run hidden={!ready}><Icon name="play" /><span>Run</span></button>
+      <button class="button primary" type="button" title="Run the full program" data-run hidden={!ready || program.native}><Icon name="play" /><span>Run</span></button>
     </div>
   </div>
   <div class="cell-source" data-version="fixed" data-range={focus && range(cbView)} hidden={!ready}>
@@ -137,7 +137,7 @@ const recorded = output.replace(/\s+$/, '');
   <figure class="cb-code cell-output" data-output data-recorded={recorded} hidden={!ready} aria-live="polite">
     <figcaption class="cb-code-label">
       <strong><Icon name="terminal" /> Output</strong>
-      <span>{focus && <span class="output-scope">full program · </span>}<span data-output-note>recorded</span></span>
+      <span>{focus && <span class="output-scope">full program · </span>}<span data-output-note>{program.native ? 'native run, recorded' : 'recorded'}</span></span>
     </figcaption>
     <pre><code data-output-text>{ready ? recorded : ''}</code></pre>
   </figure>

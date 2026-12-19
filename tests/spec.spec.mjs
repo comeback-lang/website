@@ -1,0 +1,69 @@
+import { readFile } from 'node:fs/promises';
+import { test, expect } from '@playwright/test';
+
+const snapshot = JSON.parse(await readFile(new URL('../sites/www/src/data/compiler.json', import.meta.url), 'utf8'));
+
+test('the reference and course remain noindex while in draft', async ({ page }) => {
+  await page.goto('/spec/');
+  const chapters = await page.locator('.spec-nav nav a').evaluateAll((links) => links.map((link) => link.pathname));
+  expect(chapters).toContain('/spec/ownership/');
+  for (const path of [...chapters, '/learn/']) {
+    await page.goto(path);
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', 'noindex');
+    if (path === '/learn/') continue;
+    await expect(page.locator('.spec-meta')).toContainText(snapshot.commit.slice(0, 7));
+    await expect(page.locator('.spec-nav [aria-current]')).toHaveAttribute('href', path);
+    const ids = await page.locator('[id]').evaluateAll((nodes) => nodes.map((n) => n.id));
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const width of [320, 768, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+      expect(overflow, path + ' at ' + width).toBe(false);
+    }
+  }
+});
+
+test('the grammar links unquoted names and preserves every production', async ({ page }) => {
+  await page.goto('/spec/grammar/');
+  const names = [...snapshot.grammar.matchAll(/^(\w+)\s*=/gm)].map((match) => match[1]);
+  const displayed = await page.locator('.production').evaluateAll((nodes) => nodes.map((n) => n.id));
+  expect(displayed).toEqual(['newline', 'unicode_char', 'unicode_letter', 'unicode_digit', ...names]);
+  await page.locator('#SourceFile a[href="#PackageClause"]').click();
+  await expect(page.locator('#PackageClause')).toBeInViewport();
+  await expect(page.locator('#keyword a')).toHaveCount(1);
+  await expect(page.locator('#operator')).toContainText('"?"');
+  await page.goto('/spec/builtins/');
+  expect(await page.locator('article section').evaluateAll((nodes) => nodes.map((n) => n.id))).toEqual(snapshot.builtins);
+});
+
+test('search finds rules and grammar, and a lesson links back to the same rule', async ({ page }) => {
+  await page.goto('/spec/');
+  const search = page.getByRole('searchbox');
+  await search.fill('nonsenseXYZ');
+  await expect(page.getByRole('status')).toContainText('No matches');
+  await search.press('Escape');
+  await expect(page.locator('.spec-nav')).toBeVisible();
+  await search.fill('parameterdecl');
+  await search.press('Enter');
+  await expect(page).toHaveURL(/grammar\/#ParameterDecl$/);
+  await expect(page.locator('#ParameterDecl')).toBeInViewport();
+  await search.fill('sink');
+  await page.locator('.spec-matches a[href="/spec/ownership/#sink"]').click();
+  await page.locator('#sink a[href="/learn/ownership/sink/"]').click();
+  await page.locator('.lesson-reference a').click();
+  await expect(page).toHaveURL(/ownership\/#sink$/);
+  await expect(page.locator('#sink')).toBeInViewport();
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('.spec-side')).toBeHidden();
+  await expect(page.locator('#sink')).toBeVisible();
+});
+
+test('the reference still works without scripts', async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await page.goto('/spec/');
+  await expect(page.locator('.spec-search')).toBeHidden();
+  await page.locator('.spec-nav a[href="/spec/types/"]').click();
+  await page.locator('#optional a[href="/spec/grammar/#Type"]').click();
+  await expect(page.locator('#Type')).toBeInViewport();
+  await page.close();
+});

@@ -24,7 +24,7 @@ import Line from '../../../components/learn/Line.astro';
   <p>
     <Line n={4} /> calls <code>println</code>, which is built into the language: it writes its arguments to standard output, with a space between them, and ends the line.
   </p>
-  <p>Statements end where their line ends, so there are no semicolons, and the body of a function is indented with a tab.</p>
+  <p>The compiler inserts a semicolon after the call on line 4. You can leave it out. The tab makes the function body easy to spot.</p>
 </Section>
 
 <Section id="break">

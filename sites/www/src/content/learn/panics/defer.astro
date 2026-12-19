@@ -1,0 +1,28 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">One function adds two. Another prints the total. We ask for the addition first. Why does the program print zero?</p>
+
+<Section id="program">
+  <Cell name="defer_held_closures" />
+</Section>
+
+<Section id="how" hint="The last call scheduled runs first">
+  <p><Line n={4} /> starts the counter at zero. <Line n={5} /> gives the name <code>f</code> to a function that adds two to it. So far, nobody has called that function.</p>
+  <p><Line n={6} /> schedules the call for when <code>main</code> returns. <Line n={7} to={8} /> schedules a second call, this time to print the counter.</p>
+  <p>At the closing brace the calls run in reverse order. First <code>g()</code> prints zero. Then <code>f()</code> adds two. By then the only print statement has already run.</p>
+  <p>This order is useful when you open a file, then open a writer on that file. Defer each close as you go. The writer will close before the file it needs.</p>
+</Section>
+
+<Section id="break">
+  <p>Remove the parentheses from <code>defer g()</code> on <Line n={8} />. Does naming the function schedule it?</p>
+  <Cell name="defer_held_closures" start="broken" />
+  <p>The compiler asks for a call. Choose <strong>Fix it</strong> to restore the parentheses. A deferred call still needs its argument list, even when the list is empty.</p>
+</Section>
+
+<Section id="go">
+  <p>Go uses the same order. In both programs the deferred functions read the counter when they run. The Go program uses <code>fmt.Println</code> for standard output.</p>
+</Section>

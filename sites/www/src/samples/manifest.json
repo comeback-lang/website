@@ -1,12 +1,12 @@
 {
   "comeback": {
-    "commit": "6fc599c401243f8e58bb75a526c84e9b82fdb8b0",
-    "date": "2026-12-15"
+    "commit": "701cfd8e38b29e08af2ebc88d9b3a8b0313f66e9",
+    "date": "2026-12-18"
   },
   "tools": {
     "cb": "cb version 0.1.0 linux/amd64",
-    "clang": "clang version 23.1.5",
-    "llvm-strip": "LLVM version 23.1.5",
+    "clang": "clang version 23.1.7",
+    "llvm-strip": "LLVM version 23.1.7",
     "node": "v26.15.0",
     "go": "go version go1.27.5-X:nodwarf5 linux/amd64"
   },
@@ -15,25 +15,53 @@
       "name": "showcase_or_return",
       "module": "showcase_or_return.wasm",
       "bytes": 1987,
-      "sha256": "90440a795410051196705bdb526434a861065f5dfd272e54c2e1450da37f3eb0"
+      "sha256": "90440a795410051196705bdb526434a861065f5dfd272e54c2e1450da37f3eb0",
+      "source": "4ea9fcbbb39de086d2bfb0947dc2c3a8ef03ae607571cefed99571211af4da48",
+      "output": "60fc19adf278ec54cc930b090e905a175f0f4ca90f6c09ee99d11b3196b1e0c1",
+      "diagnostic": "d0336972c5e1bbe389074b788f3b57bf24ac5509791ffe0064eb0b005123f034"
     },
     {
       "name": "showcase_union_switch",
       "module": "showcase_union_switch.wasm",
-      "bytes": 13984,
-      "sha256": "09efff2288b927eb0ca8af923a133cbf802e8c22d058b5c0f31975132fbe8117"
+      "bytes": 14400,
+      "sha256": "ff9159b2ae11e002494f223588b2327e757221464fc7eca8d0eeb77838e269e2",
+      "source": "5d0e2908cd312ad6dfa36ae959ba665f4d53955e4575cfc92db3c25ba34a5f61",
+      "output": "c2212c69706a096c81a712608f277db59cd6ba95625da40b9781b18674a95983",
+      "diagnostic": "a63a6d48316c582540904b06e3984f3291caec4e5e47c715bb0f469137fda940"
     },
     {
       "name": "showcase_move_cleanup",
       "module": "showcase_move_cleanup.wasm",
       "bytes": 5282,
-      "sha256": "3908207d58fc4b8a41ae97624d4113c5948ad7e06cbfaa2673363905ef66d3b3"
+      "sha256": "3908207d58fc4b8a41ae97624d4113c5948ad7e06cbfaa2673363905ef66d3b3",
+      "source": "82e0909b54cd2a21e23fe956b69358ab67d7dbe743577a76152d19cc2ee7e6b5",
+      "output": "f28bc8a17a31fe579aa46ba281650b1bbd830fe87bb81e1e9fca147c1cf668a0",
+      "diagnostic": "0bc28a4279e8db8ec261794eb11d74f8231ddc525e7741494f7804290f6e965b"
     },
     {
       "name": "welcome_back",
       "module": "welcome_back.wasm",
       "bytes": 878,
-      "sha256": "87157a70fd76088a7d2971da293960882b6de09c14c037969025b15eebf960fb"
+      "sha256": "87157a70fd76088a7d2971da293960882b6de09c14c037969025b15eebf960fb",
+      "source": "cb66ffa66ee154b5a61952f8f791c465b0ddb99306225572292ddf0b87ae173d",
+      "output": "79ed835459e830c3d09d54c57c0fcfd6c758e6cc43cc03f5a709720ea0462ecd",
+      "diagnostic": "c1f4b48ed7619a71c2f11d65f8dc2f18829785ec721093d973a6983e1da325a4"
+    },
+    {
+      "name": "defer_held_closures",
+      "module": "defer_held_closures.wasm",
+      "bytes": 1474,
+      "sha256": "77dac407acc19a8e4cfad2031fb951df98344142b4ae24fd68b95cb1aa2ff232",
+      "source": "32a80ed70febd0e2f419b27832f590cc045234ae2f8dddeee861003ce36a5139",
+      "output": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa",
+      "diagnostic": "d35b0698314c69a87d86b8c7dcbbc4538532393cd52dcd84f3bf36f1868be013"
+    },
+    {
+      "name": "recover_request",
+      "native": true,
+      "source": "41d1c7ca782a89b709f97dc41302a130a8592215f115cccd96b56b226699313d",
+      "output": "b7d0a39e98645b65ff4e90e47365168acee329ab34c8fabb1161df2c06f2c2a6",
+      "diagnostic": "a8c3e432bae89cc456cc51e26576e3b8974c80ce1a7c5762247639faaf791e43"
     }
   ]
 }

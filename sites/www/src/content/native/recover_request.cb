@@ -1,0 +1,16 @@
+package main
+
+func request() (status int) {
+	defer func() {
+		if _ := recover() {
+			status = 500
+		}
+	}()
+	status = 200
+	panic("connection lost")
+}
+
+func main() {
+	println(request())
+	println("ready for the next request")
+}

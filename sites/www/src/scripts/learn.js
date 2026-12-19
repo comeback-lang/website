@@ -229,6 +229,7 @@ for (const element of document.querySelectorAll('[data-cell]')) {
   const fix = element.querySelector('[data-fix]');
   const breakAgain = element.querySelector('[data-break]');
   const runButton = element.querySelector('[data-run]');
+  const native = !element.dataset.module;
   const runLabel = runButton.querySelector('span');
   const diagnostic = element.querySelector('[data-diagnostic]');
   const output = element.querySelector('[data-output]');
@@ -253,7 +254,7 @@ for (const element of document.querySelectorAll('[data-cell]')) {
     if (diagnostic) diagnostic.hidden = state !== 'broken';
     if (fix) fix.hidden = state !== 'broken';
     if (breakAgain) breakAgain.hidden = state !== 'fixed';
-    runButton.hidden = state === 'broken' || file === 'go';
+    runButton.hidden = native || state === 'broken' || file === 'go';
     for (const tab of files) {
       const selected = tab.dataset.show === file;
       tab.setAttribute('aria-selected', selected);
@@ -276,7 +277,7 @@ for (const element of document.querySelectorAll('[data-cell]')) {
     show(name) {
       if (name === file || !version(name === 'go' ? 'go' : 'fixed')) return;
       file = name;
-      if (element.dataset.state === 'ready') recorded(name === 'go' ? 'go run, recorded' : 'recorded');
+      if (element.dataset.state === 'ready') recorded(name === 'go' ? 'go run, recorded' : native ? 'native run, recorded' : 'recorded');
       render();
     },
   };
@@ -299,7 +300,12 @@ for (const element of document.querySelectorAll('[data-cell]')) {
   fix?.addEventListener('click', () => {
     element.dataset.state = 'fixed';
     render();
-    runButton.focus();
+    if (native) {
+      recorded('native run, recorded');
+      breakAgain.focus();
+    } else {
+      runButton.focus();
+    }
   });
 
   breakAgain?.addEventListener('click', () => {

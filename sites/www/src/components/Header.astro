@@ -5,10 +5,12 @@ import '../styles/header.css';
 
 const links = [
   ['/#try-it', 'Try it'],
-  ['/#differences', 'Compare'],
+  ['/learn/', 'Learn'],
+  ['/spec/', 'Spec'],
   ['/#status', 'Status'],
-  ['/#foreword', 'About'],
 ];
+const { pathname } = Astro.url;
+const current = (href: string) => pathname === href ? 'page' : pathname.startsWith(href) ? 'location' : undefined;
 ---
 
 <header class="site-header">
@@ -17,7 +19,7 @@ const links = [
       <a class="site-home" href="/" aria-label="comeback home"><Wordmark lockup /></a>
       <nav class="site-nav" aria-label="Main">
         <ul>
-          {links.map(([href, label]) => <li><a href={href}>{label}</a></li>)}
+          {links.map(([href, label]) => <li><a href={href} aria-current={current(href)}>{label}</a></li>)}
           <li><a class="repo-link" href="https://github.com/comeback-lang/comeback">GitHub <Icon name="arrow" /></a></li>
         </ul>
       </nav>

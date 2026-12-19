@@ -70,15 +70,17 @@ const first = written[0];
       </ol>
       <h3 class="course-later-title">Coming later</h3>
       <ul class="course-later">
-        {later.map((unit) => <li>{unit.title}</li>)}
+        {later.map((unit) => (
+          <li>{unit.outline ? <details><summary>{unit.title} · planned lessons</summary><ol>{unit.outline.map((title) => <li>{title}</li>)}</ol></details> : unit.title}</li>
+        ))}
       </ul>
     </details>
     <details class="home-details">
       <summary>How a lesson works <Icon name="down" /></summary>
       <ul class="how">
-        <li><strong>The program.</strong> Check the recorded output or run the full program in your browser using WebAssembly. Copy always takes the full file.</li>
+        <li><strong>The program.</strong> Browser examples run using WebAssembly. Lessons that need a native compiler show recorded native output. Copy always takes the full file.</li>
         <li><strong>How it works.</strong> Select a line number in the explanation to see the corresponding code in <code>main.cb</code>.</li>
-        <li><strong>Break it.</strong> Read the compiler’s message, reveal the fix, then run the corrected program.</li>
+        <li><strong>Break it.</strong> Read the compiler’s message, reveal the fix, then check the corrected output.</li>
         <li class="go-only"><strong>In Go.</strong> Compare the two languages. Open <code>main.go</code> to see the Go code and its recorded output.</li>
       </ul>
     </details>
