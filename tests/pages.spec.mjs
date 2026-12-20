@@ -8,6 +8,7 @@ import { test, expect } from '@playwright/test';
 const pages = [
   ['index', '/'],
   ['style', '/style/'],
+  ['comebackify', '/comebackify/'],
   ['spec', '/spec/'],
   ['learn', '/learn/'],
   ['lesson', '/learn/errors/or-return/'],
@@ -15,7 +16,7 @@ const pages = [
 const widths = [360, 768, 1280];
 const themes = ['light', 'dark'];
 
-test('the main menu opens Learn and Spec and identifies the current section without scripts', async ({ browser }) => {
+test('the main menu opens Learn, Spec and Comebackify and identifies the current section without scripts', async ({ browser }) => {
   const page = await browser.newPage({ javaScriptEnabled: false });
   const menu = page.getByRole('navigation', { name: 'Main' });
   const current = menu.locator('[aria-current]');
@@ -33,6 +34,10 @@ test('the main menu opens Learn and Spec and identifies the current section with
     await expect(current).toHaveText(label);
     await expect(current).toHaveAttribute('aria-current', 'location');
   }
+  await menu.getByRole('link', { name: 'Comebackify' }).click();
+  await expect(page).toHaveURL('/comebackify/');
+  await expect(current).toHaveText('Comebackify');
+  await expect(current).toHaveAttribute('aria-current', 'page');
   const project = page.getByRole('navigation', { name: 'Project' });
   await project.getByRole('link', { name: 'Compare with Go' }).click();
   await expect(page.locator('#differences')).toBeInViewport();
@@ -45,12 +50,14 @@ test('the main links fit in a single row beside or below the logo', async ({ pag
   await page.goto('/learn/');
   await page.evaluate(() => document.fonts.ready);
   const links = page.getByRole('navigation', { name: 'Main' }).getByRole('link');
-  await expect(links).toHaveText(['Try it', 'Learn', 'Spec', 'Status', 'GitHub']);
-  for (const width of [320, 360, 390, 540, 620, 768, 1280]) {
+  await expect(links).toHaveText(['Try it', 'Learn', 'Spec', 'Status', 'Comebackify', 'GitHub']);
+  for (const width of [320, 360, 368, 390, 400, 540, 620, 768, 1280]) {
     await page.setViewportSize({ width, height: 800 });
     const bounds = await links.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON()));
     const theme = await page.locator('#theme-switch').boundingBox();
-    for (const link of bounds) {
+    for (const [i, link] of bounds.entries()) {
+      const previous = bounds[i - 1];
+      if (previous) expect(link.left).toBeGreaterThan(previous.right);
       expect(link.top).toBe(bounds[0].top);
       expect(link.left).toBeGreaterThanOrEqual(0);
       expect(link.right).toBeLessThanOrEqual(width);

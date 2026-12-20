@@ -53,18 +53,22 @@
 /* If the links move below the logo, they can also use the space below the switch. */
 .site-nav {
   flex-shrink: 0;
+  width: var(--cb-menu-width);
   max-width: calc(100% + var(--cb-space-7));
 }
 
 .site-nav ul {
   flex-wrap: wrap;
-  gap: var(--cb-space-2) var(--cb-gutter);
+  justify-content: space-between;
+  gap: var(--cb-space-1);
+  font-size: var(--cb-size-menu);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .site-nav a {
+  white-space: nowrap;
   min-height: var(--cb-space-6);
 }
 
@@ -89,6 +93,8 @@
   color: var(--cb-fg);
   font-weight: var(--cb-weight-strong);
 }
+
+.repo-link .icon { display: var(--cb-menu-arrow); }
 
 .theme-switch {
   margin-top: var(--cb-space-1);

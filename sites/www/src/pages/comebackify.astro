@@ -1,0 +1,10 @@
+---
+import Page from '../layouts/Page.astro';
+import Editor from '../components/Comby.astro';
+
+const description = 'Meet Comby, the comeback salmon. Make them yours.';
+---
+<Page title="Comebackify yourself · comeback" description={description}>
+  <link slot="head" rel="canonical" href="https://cblang.dev/comebackify/" />
+  <Editor />
+</Page>

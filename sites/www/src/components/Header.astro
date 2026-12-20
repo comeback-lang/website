@@ -8,6 +8,7 @@ const links = [
   ['/learn/', 'Learn'],
   ['/spec/', 'Spec'],
   ['/#status', 'Status'],
+  ['/comebackify/', 'Comebackify'],
 ];
 const { pathname } = Astro.url;
 const current = (href: string) => pathname === href ? 'page' : pathname.startsWith(href) ? 'location' : undefined;

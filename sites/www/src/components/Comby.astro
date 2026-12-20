@@ -1,0 +1,111 @@
+---
+import { categories } from '../comby/catalog.js';
+import '../styles/comby.css';
+
+const tabs = { presets: 'Presets', ...categories };
+const icons = {
+  undo: 'M9 5 3 11l6 6M3 11h11a6 6 0 0 1 6 6v2',
+  redo: 'm15 5 6 6-6 6m6-6H10a6 6 0 0 0-6 6v2',
+  reset: 'M4 4v6h6M4 10a8 8 0 1 1 1 7',
+  shuffle: 'M3 6h2c6 0 8 12 14 12h2m-4-4 4 4-4 4M3 18h2c2 0 3-1 5-4m4-5c2-3 3-3 5-3h2m-4-4 4 4-4 4',
+  link: 'm9 15 6-6m-4-3 2-2a5 5 0 0 1 7 7l-3 3m-4 4-2 2a5 5 0 0 1-7-7l3-3',
+  download: 'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
+  sizes: 'M3 3h18v18H3zM3 10h11v11M3 16h5v5',
+  circle: 'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0',
+  square: 'M4 4h16v16H4z',
+  presets: 'M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z',
+  body: 'M3 12Q9 2 17 10l5-4v12l-5-4Q9 22 3 12Zm6-1v1',
+  mark: 'M13 3 3 13M21 4 4 21M21 12l-9 9',
+  eye:'M2 12Q12-4 22 12 12 28 2 12Zm13 0a3 3 0 1 0-6 0 3 3 0 1 0 6 0',
+  frames:'M10 14a4 4 0 1 1-8 0 4 4 0 1 1 8 0m12 0a4 4 0 1 1-8 0 4 4 0 1 1 8 0m-12-1q2-2 4 0M2 14l2-8m18 8-2-8',
+  head:'M5 14 8 5q4 2 8 0l3 9M5 14q7-2 14 0c6 2 2 5-7 5S-1 16 5 14Z',
+  face:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0M8 10v.5m8-.5v.5M8 14q4 5 8 0',
+  tail:'M4 10Q8 3 20 3q-1 7-6 9 5 3 6 9Q8 21 4 14Z',
+  extra:'M12 2q1 9 10 10-9 1-10 10Q11 13 2 12q9-1 10-10Z',
+  bg:'M3 4h18v16H3zM3 17l6-6 4 4 3-3 5 5M16 8h.5',
+  lock:'M5 10h14v11H5zm3 0V7a4 4 0 0 1 8 0v3m-4 5v2',
+  unlock:'M5 10h14v11H5zm3 0V7a4 4 0 0 1 8 0m-4 8v2',
+  close:'M5 5l14 14M19 5 5 19',
+  check:'M4 12l5 5L20 6',
+};
+---
+<div class="inner comby">
+  <svg width="0" height="0" aria-hidden="true">
+    {Object.entries(icons).map(([name, path]) => (
+      <symbol id={'i-'+name} viewBox="0 0 24 24"><path d={path} /></symbol>
+    ))}
+  </svg>
+  <div class="comby-intro">
+    <h1>Comebackify yourself.</h1>
+    <p>Meet Comby, the comeback salmon. Make them yours.</p>
+  </div>
+  <noscript>Turn on JavaScript to make your avatar. The editor runs entirely in your browser.</noscript>
+  <div class="studio" hidden>
+    <div class="preview-column">
+      <div class="edit-actions">
+        <button class="button shuffle" id="shuffle" title="Surprise me"><svg><use href="#i-shuffle"/></svg>Shuffle</button>
+        <button class="button" id="undo" title="Undo" aria-label="Undo"><svg><use href="#i-undo"/></svg></button>
+        <button class="button" id="redo" title="Redo" aria-label="Redo"><svg><use href="#i-redo"/></svg></button>
+        <button class="button" id="reset" title="Back to the source"><svg><use href="#i-reset"/></svg>Reset</button>
+      </div>
+      <div class="portrait">
+        <div id="avatar"></div>
+        <div class="crop-controls">
+          <span class="segments" role="group" aria-label="Preview shape">
+            {['Square','Circle'].map((shape) => <button title={shape+' preview'} aria-label={shape+' preview'} data-shape={shape.toLowerCase()}><svg><use href={'#i-'+shape.toLowerCase()}/></svg></button>)}
+          </span>
+          <button class="size-button" title="Preview at actual sizes" aria-label="Preview at actual sizes" id="sizes"><svg><use href="#i-sizes"/></svg><span>Sizes</span></button>
+        </div>
+      </div>
+      <div class="save-actions">
+        <button class="button primary" id="download" title="Take Comby home"><svg><use href="#i-download"/></svg>Download</button>
+        <button class="button" id="copy" title="Share this Comby"><svg><use href="#i-link"/></svg>Copy link</button>
+      </div>
+      <div role="status" class="comby-status"></div>
+    </div>
+    <div class="comby-tabs" role="group" aria-label="Customize">
+      {Object.entries(tabs).map(([key,label]) => (
+        <div class="category">
+          <button data-tab={key}><svg><use href={'#i-'+key}/></svg>{label}</button>
+          {key !== 'presets' && <button data-lock={key} title={'Keep '+label.toLowerCase()+' when shuffling'} aria-label={'Lock '+label.toLowerCase()+' for shuffle'}><svg><use href="#i-unlock"/></svg></button>}
+        </div>
+      ))}
+    </div>
+    <div class="comby-options">
+      <div class="mobile-category">
+        <select id="category" aria-label="Customize">
+          {Object.entries(tabs).map(([key,label]) => <option value={key}>{label}</option>)}
+        </select>
+        <button id="mobile-lock" class="button"><svg><use href="#i-unlock"/></svg><span>Lock</span></button>
+      </div>
+      <div class="choices-heading">
+        <h2 id="choices-title">Presets</h2>
+        <label id="custom-color" hidden>Custom color <input type="color" /></label>
+      </div>
+      <div id="choices" role="group" aria-labelledby="choices-title"></div>
+      <p class="comby-tip"></p>
+    </div>
+  </div>
+  <dialog id="comby-dialog" aria-labelledby="dialog-title">
+    <div class="dialog-head"><h2 id="dialog-title"></h2><button class="button" id="close" aria-label="Close"><svg><use href="#i-close"/></svg></button></div>
+    <div id="actual-sizes"></div>
+    <form id="formats">
+      <label>File format
+        <select id="format">
+          <option value="512">PNG · 512 × 512</option>
+          <option value="1024">PNG · 1024 × 1024</option>
+          <option value="svg">SVG · Vector</option>
+        </select>
+      </label>
+      <label><input type="checkbox" id="transparent" /> Transparent background</label>
+      <button class="button primary"><svg><use href="#i-download"/></svg>Download</button>
+      <p role="alert" hidden>Couldn’t create that file. Try SVG instead.</p>
+    </form>
+    <label id="manual-link" hidden>Copy this link<input type="text" readonly /></label>
+  </dialog>
+  <details class="lore">
+    <summary>Meet Comby.</summary>
+    <p>Full name Comeback McSalmon. Comby to friends.<br/>Like all good salmon, they always come back to the source.</p>
+  </details>
+</div>
+<script src="../comby/editor.js"></script>
