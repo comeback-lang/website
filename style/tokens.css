@@ -71,6 +71,11 @@
   --cb-viewport: 100dvh;
   --cb-search-height: 55dvh;
   --cb-measure: 72ch;        /* the longest line of prose */
+  /* The same line in the size of the text and in that of a lead, for a page whose links jump
+     to a place in it. `ch` follows the font that is shown while the page loads: when the
+     site's own font arrives, lines break elsewhere, and the place moves. */
+  --cb-measure-text: 45rem;
+  --cb-measure-lead: 44em;
   --cb-page: 76rem;          /* the widest page */
   --cb-sidebar: 17rem;
   --cb-column: 20rem;        /* the narrowest column of a grid before the grid wraps */

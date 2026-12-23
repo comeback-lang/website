@@ -68,6 +68,29 @@ test('the reference still works without scripts', async ({ browser }) => {
   await page.close();
 });
 
+test('a rule that is linked to stays in the window when the fonts arrive late', async ({ browser }) => {
+  // Without scripts, so that nothing but the browser keeps the rule in its place.
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  const waiting = [];
+  let late = true;
+  await page.route('**/*.woff2', (route) => (late ? waiting.push(route) : route.continue()));
+  for (const [path, id] of [['/spec/grammar/', 'Type'], ['/spec/builtins/', 'append']]) {
+    late = true;
+    await page.goto(path + '#' + id, { waitUntil: 'commit' });
+    const rule = page.locator('#' + id);
+    await expect(rule).toBeInViewport();
+    await expect.poll(() => waiting.length).toBeGreaterThan(0);
+    const width = () => rule.evaluate((n) => [n, ...n.querySelectorAll('p')].map((e) => e.getBoundingClientRect().width));
+    const before = await width();
+    late = false;
+    for (const route of waiting.splice(0)) await route.continue();
+    await expect.poll(() => page.evaluate(() => document.fonts.status)).toBe('loaded');
+    expect(await width(), path).toEqual(before);
+    await expect(rule).toBeInViewport();
+  }
+  await page.close();
+});
+
 test('the generics rules and runnable lessons link to each other', async ({ page }) => {
   await page.goto('/spec/');
   const search = page.getByRole('searchbox');

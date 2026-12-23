@@ -29,6 +29,15 @@
   max-width: var(--cb-measure);
 }
 
+.spec-text > section,
+.spec-text > section p {
+  max-width: var(--cb-measure-text);
+}
+
+.spec-text > .lead {
+  max-width: var(--cb-measure-lead);
+}
+
 .spec-search,
 .spec-nav {
   padding: var(--cb-space-1);
