@@ -1,13 +1,13 @@
 {
   "comeback": {
-    "commit": "701cfd8e38b29e08af2ebc88d9b3a8b0313f66e9",
-    "date": "2026-12-18"
+    "commit": "8eee7abac95ad47fc4df3a5db513e68804a559eb",
+    "date": "2026-12-22"
   },
   "tools": {
     "cb": "cb version 0.1.0 linux/amd64",
     "clang": "clang version 23.1.7",
     "llvm-strip": "LLVM version 23.1.7",
-    "node": "v26.15.0",
+    "node": "v26.15.1",
     "go": "go version go1.27.5-X:nodwarf5 linux/amd64"
   },
   "programs": [
