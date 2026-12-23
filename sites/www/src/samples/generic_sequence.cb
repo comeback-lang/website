@@ -1,0 +1,23 @@
+package main
+
+import "iter"
+
+func all[T any](xs []T) iter.Seq[T] from xs {
+	return func(yield func(T) bool) {
+		for i := range xs {
+			if !yield(xs[i]) {
+				return
+			}
+		}
+	}
+}
+
+func main() {
+	names := []string{"Ada", "Grace"}
+	seq := all(names)
+	for name := range seq {
+		println(name)
+	}
+	names[0] = "Lin"
+	println(names[0])
+}

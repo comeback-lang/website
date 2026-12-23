@@ -1,0 +1,26 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">Can one wrapper call a function that always succeeds and another that might fail?</p>
+
+<Section id="program">
+  <Cell name="generic_forward" />
+</Section>
+
+<Section id="how">
+  <p>On <Line n={5} to={10} />, <code>first</code> returns the first integer in a slice or an <code>Empty</code> error. On <Line n={12} to={14} />, <code>call</code> passes along whatever its callback returns.</p>
+  <p>On <Line n={17} />, <code>R</code> is simply <code>int</code>. On <Line n={18} />, <code>R</code> stands for the entire result <code>int ! Empty</code>. The empty slice makes <code>first</code> fail, so the caller supplies the fallback <code>-1</code>.</p>
+</Section>
+
+<Section id="break">
+  <p>Replace <code>returnable</code> with <code>any</code> on <Line n={12} />. Which of the two calls still fits?</p>
+  <Cell name="generic_forward" start="broken" />
+  <p>The first call fits. The second needs a result type, which <code>any</code> excludes. Restoring <code>returnable</code> keeps the error visible to the caller.</p>
+</Section>
+
+<Section id="go">
+  <p>The Go example uses one wrapper for a single return value and another for a pair. That second wrapper forwards both the integer and a success flag.</p>
+</Section>

@@ -1,0 +1,12 @@
+error[E0703]: `x` is used after it was moved
+  at main.cb:4:12
+  |
+4 |     return x, x
+  |            ~ `x` is moved here
+  |               ^ `x` holds no value here
+  |
+note: `T` stands for any type its constraint admits, and its constraint does not say `copyable`, so a `T` is moved: each value has one owner, and a value that is moved is no longer where it was
+help: use `x` before it is moved, or read the value afterwards from where it went
+help: or let the constraint say what the function needs: with `T copyable` a `T` is copied, and with `T cloneable` a second value is made by `clone(x)`
+
+cb: found 1 error; run `cb explain E0703` to read more about it

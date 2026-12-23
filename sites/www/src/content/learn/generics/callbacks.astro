@@ -1,0 +1,27 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">The counter starts at 40. What will the second call remember about the first?</p>
+
+<Section id="program">
+  <Cell name="generic_counter" />
+</Section>
+
+<Section id="how">
+  <p>The function on <Line n={4} to={7} /> captures <code>start</code>. Each call increments it and returns the new number. The word <code>mutating</code> on <Line n={3} /> tells the caller that the returned function can change what it captured.</p>
+  <p>On <Line n={10} />, <code>next</code> produces a value of type <code>T</code> and <code>show</code> takes one. A callback parameter written this way accepts either kind of function.</p>
+  <p>On <Line n={16} to={17} /> we make one counter and pass it to <code>repeat</code>. The first call to <code>next</code> leaves the counter at 41. The second takes it to 42.</p>
+</Section>
+
+<Section id="break">
+  <p>Remove <code>mutating</code> from the return type on <Line n={3} />. Can the closure still increment <code>start</code>?</p>
+  <Cell name="generic_counter" start="broken" />
+  <p>A return type of <code>func() int</code> promises that calling the function leaves its captures unchanged. The increment breaks that promise. Restore <code>mutating</code> to describe what the closure does.</p>
+</Section>
+
+<Section id="go">
+  <p>In Go, <code>func() int</code> covers both a counter and a function that always returns 42. The caller has to look elsewhere to tell whether a call changes captured state.</p>
+</Section>

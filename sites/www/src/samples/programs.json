@@ -30,5 +30,59 @@
     "wasiPanic": "panic: connection lost",
     "plant": { "find": "defer func() {\n\t\tif _ := recover() {\n\t\t\tstatus = 500\n\t\t}\n\t}()", "replace": "defer recover()" },
     "code": "E1301"
+  },
+  {
+    "name": "generic_same",
+    "source": "local",
+    "plant": { "find": "same(7, 7)", "replace": "same[int](7, \"7\")" },
+    "code": "E0402"
+  },
+  {
+    "name": "generic_inference",
+    "source": "local",
+    "plant": { "find": "n := convert[int](2.75)", "replace": "var n int = convert(2.75)" },
+    "code": "E1409"
+  },
+  {
+    "name": "generic_ordered",
+    "source": "local",
+    "plant": { "find": "~int | ~string", "replace": "int | ~string" },
+    "code": "E1403"
+  },
+  {
+    "name": "generic_box",
+    "source": "local",
+    "plant": { "find": "Box[U]{value:", "replace": "Box[T]{value:" },
+    "code": "E0402"
+  },
+  {
+    "name": "generic_twice",
+    "source": "local",
+    "plant": { "find": "T copyable", "replace": "T any" },
+    "code": "E0703"
+  },
+  {
+    "name": "generic_counter",
+    "source": "local",
+    "plant": { "find": "mutating func() int", "replace": "func() int" },
+    "code": "E0402"
+  },
+  {
+    "name": "generic_forward",
+    "source": "local",
+    "plant": { "find": "R returnable", "replace": "R any" },
+    "code": "E1403"
+  },
+  {
+    "name": "generic_queue",
+    "source": "local",
+    "plant": { "find": "for job := q.Next()", "replace": "for job := range q.Next()" },
+    "code": "E0502"
+  },
+  {
+    "name": "generic_sequence",
+    "source": "local",
+    "plant": { "find": "seq := all(names)", "replace": "seq := all(names)\n\tnames[0] = \"Lin\"" },
+    "code": "E0810"
   }
 ]

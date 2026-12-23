@@ -1,0 +1,27 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">We have a box containing the word “salmon”. How do we turn it into a box containing the number 6?</p>
+
+<Section id="program">
+  <Cell name="generic_box" />
+</Section>
+
+<Section id="how">
+  <p>On <Line n={3} to={5} />, <code>Box[T]</code> holds one value of type <code>T</code>. The constraint <code>any</code> lets us put either a string or an integer in a box.</p>
+  <p>The receiver on <Line n={7} /> brings <code>T</code> into scope. The method adds a second type parameter, <code>U</code>. Its callback takes a <code>T</code> and produces a <code>U</code>, which <Line n={8} /> puts in a new box.</p>
+  <p>On <Line n={12} to={14} />, <code>word</code> supplies <code>string</code> and the callback returns an <code>int</code>. The six bytes in <code>"salmon"</code> give us a <code>Box[int]</code> holding 6. The original box still holds the word.</p>
+</Section>
+
+<Section id="break">
+  <p>On <Line n={8} />, try putting the callback’s result in a <code>Box[T]</code>. Which type does its field expect?</p>
+  <Cell name="generic_box" start="broken" />
+  <p>The field expects <code>T</code> and the callback returns <code>U</code>. For this call that would put an integer in a string field. Constructing a <code>Box[U]</code> works for every pair of types.</p>
+</Section>
+
+<Section id="go">
+  <p>The Go version moves <code>Map</code> out of the method list. A standalone function can declare both <code>T</code> and <code>U</code> and take the box as its first argument.</p>
+</Section>

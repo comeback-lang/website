@@ -372,3 +372,14 @@ test('the course outline stays within the page when Go badges and read checks ar
     expect(overflows, `overflow at ${width}px`).toEqual([]);
   }
 });
+
+test('a constraint error shows the declaration to fix even when the diagnostic points at the call', async ({ page }) => {
+  await answer(page, 'yes');
+  await page.goto('/learn/generics/constraints/');
+  const mistake = page.locator('#break');
+  const term = mistake.locator('.cb-line[data-line="6"]:visible');
+  await expect(term).toHaveText('int | ~string');
+  await expect(mistake.locator('[data-diagnostic]')).toContainText('at main.cb:17');
+  await mistake.getByRole('button', { name: 'Fix it' }).click();
+  await expect(term).toHaveText('~int | ~string');
+});

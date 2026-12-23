@@ -128,14 +128,80 @@
     {
       "slug": "generics",
       "title": "Generics",
-      "outline": [
-        "Functions with type parameters",
-        "Type arguments and inference",
-        "Constraints and underlying types",
-        "Generic types and methods",
-        "Borrowing and moving a type parameter",
-        "Callbacks and captured state",
-        "Result types as arguments"
+      "summary": "Write one function for several types, choose the operations it needs and build an iterator that borrows a slice.",
+      "lessons": [
+        {
+          "slug": "type-parameters",
+          "title": "One function, two types",
+          "written": true,
+          "minutes": 3,
+          "go": "familiar",
+          "goSummary": "As in Go, `[T comparable]` gives `same` a type parameter and lets it use `==`. Each call chooses one type for both arguments."
+        },
+        {
+          "slug": "inference",
+          "title": "Which types can you leave out?",
+          "written": true,
+          "minutes": 3,
+          "go": "familiar",
+          "goSummary": "You can supply the first few type arguments, as in Go. Here the input determines `From`. You still have to choose `To`."
+        },
+        {
+          "slug": "constraints",
+          "title": "What does the tilde mean?",
+          "written": true,
+          "minutes": 3,
+          "go": "familiar",
+          "goSummary": "As in Go, `int` admits exactly that type, while `~int` also admits a defined type such as `Minutes` whose underlying type is `int`."
+        },
+        {
+          "slug": "methods",
+          "title": "A method with its own type",
+          "written": true,
+          "minutes": 4,
+          "go": "different",
+          "goSummary": "In comeback a method can introduce its own type parameter. In `Box[T].Map`, the receiver supplies `T` and the callback supplies `U`."
+        },
+        {
+          "slug": "copyable",
+          "title": "Can you return a value twice?",
+          "written": true,
+          "minutes": 3,
+          "go": "new",
+          "goSummary": "Go lets you assign a value of type `T any` twice. In comeback, `T copyable` guarantees that the first use leaves a value for the second."
+        },
+        {
+          "slug": "callbacks",
+          "title": "A callback that remembers",
+          "written": true,
+          "minutes": 4,
+          "go": "different",
+          "goSummary": "The returned closure changes a captured variable, so its type includes `mutating`. An ordinary callback parameter such as `next` can accept it."
+        },
+        {
+          "slug": "returnable",
+          "title": "Passing a result through",
+          "written": true,
+          "minutes": 4,
+          "go": "new",
+          "goSummary": "The constraint `returnable` lets one wrapper pass through both an ordinary value and a result such as `int ! Empty`. The caller still handles the error."
+        },
+        {
+          "slug": "optional-loops",
+          "title": "Run until the queue is empty",
+          "written": true,
+          "minutes": 4,
+          "go": "different",
+          "goSummary": "The loop `for job := q.Next()` calls `Next` on each iteration. It binds the value when present and stops on `none`."
+        },
+        {
+          "slug": "iterators",
+          "title": "An iterator that borrows a slice",
+          "written": true,
+          "minutes": 5,
+          "go": "different",
+          "goSummary": "The loop looks like Go’s range over `iter.Seq[T]`. The extra `from xs` tells the compiler which slice the iterator needs, so it can check writes to that slice."
+        }
       ]
     },
     { "slug": "views-and-sharing", "title": "Views and sharing" },

@@ -1,0 +1,26 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">There are three jobs in the queue. How many times does the loop call <code>Next</code>?</p>
+
+<Section id="program">
+  <Cell name="generic_queue" />
+</Section>
+
+<Section id="how">
+  <p>On <Line n={8} /> the receiver is <code>inout</code> so the method can advance the position. The result <code>T?</code> can hold an item or be absent. The <code>copyable</code> constraint lets <Line n={13} /> copy an item out of the slice.</p>
+  <p>On <Line n={18} /> the loop calls <code>Next</code> four times. The first three calls each supply a string to print. The fourth reaches <Line n={10} /> and returns <code>none</code>, ending the loop.</p>
+</Section>
+
+<Section id="break">
+  <p>Put <code>range</code> before <code>q.Next()</code> on <Line n={18} />. What would the loop have to iterate over?</p>
+  <Cell name="generic_queue" start="broken" />
+  <p>One call returns an optional string. The loop needs to ask the queue for a fresh value each time. Leave out <code>range</code> to repeat the call until it returns <code>none</code>.</p>
+</Section>
+
+<Section id="go">
+  <p>The Go method returns a value and a boolean. The loop checks the flag and breaks explicitly. On an empty queue the Go method also has to supply a zero value for <code>T</code>.</p>
+</Section>

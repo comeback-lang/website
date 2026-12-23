@@ -67,3 +67,22 @@ test('the reference still works without scripts', async ({ browser }) => {
   await expect(page.locator('#Type')).toBeInViewport();
   await page.close();
 });
+
+test('the generics rules and runnable lessons link to each other', async ({ page }) => {
+  await page.goto('/spec/');
+  const search = page.getByRole('searchbox');
+  await search.fill('copyable');
+  await search.press('Enter');
+  await expect(page).toHaveURL('/spec/generics/#copyable');
+  const links = await page.locator('.spec-related a[href^="/learn/generics/"]').evaluateAll((nodes) =>
+    nodes.map((a) => ({ lesson: a.pathname, rule: a.closest('section').id })));
+  await page.goto('/learn/');
+  const available = await page.locator('.available a[href^="/learn/generics/"]').evaluateAll((nodes) => nodes.map((a) => a.pathname));
+  expect(available).toContain('/learn/generics/type-parameters/');
+  expect(links.map(({ lesson }) => lesson)).toEqual(available);
+  for (const { lesson, rule } of links) {
+    await page.goto(lesson);
+    await expect(page.locator('#program [data-module]')).toHaveCount(1);
+    await expect(page.locator('.lesson-reference a')).toHaveAttribute('href', '/spec/generics/#' + rule);
+  }
+});

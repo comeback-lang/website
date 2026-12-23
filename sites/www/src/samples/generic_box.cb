@@ -1,0 +1,15 @@
+package main
+
+type Box[T any] struct {
+	value T
+}
+
+func (b Box[T]) Map[U any](f func(T) U) Box[U] {
+	return Box[U]{value: f(b.value)}
+}
+
+func main() {
+	word := Box[string]{value: "salmon"}
+	size := word.Map(func(s string) int { return len(s) })
+	println(word.value, size.value)
+}

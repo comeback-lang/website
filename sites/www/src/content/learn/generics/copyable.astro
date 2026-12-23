@@ -1,0 +1,26 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">The only input here is 21. Why does the compiler need a promise that it can copy it?</p>
+
+<Section id="program">
+  <Cell name="generic_twice" />
+</Section>
+
+<Section id="how">
+  <p>On <Line n={3} />, <code>sink</code> gives the function its own value. With a move-only argument, the default would be a borrow. Taking ownership gives us one value. Where does the second <code>x</code> on <Line n={4} /> come from?</p>
+  <p>The constraint <code>copyable</code> guarantees that returning the first <code>x</code> leaves the second available. On <Line n={8} to={9} /> each result is 21, so the sum is 42.</p>
+</Section>
+
+<Section id="break">
+  <p>Change <code>copyable</code> to <code>any</code> on <Line n={3} />. We still pass 21. Does the body compile?</p>
+  <Cell name="generic_twice" start="broken" />
+  <p>The compiler checks the body for every type the constraint allows. With <code>any</code>, the first <code>x</code> could move the value. The second use fails even if every call in this file passes an integer.</p>
+</Section>
+
+<Section id="go">
+  <p>Go permits <code>return x, x</code> with <code>T any</code>. For a Go slice that copies the slice header twice. Both results still refer to the same backing array.</p>
+</Section>

@@ -1,0 +1,20 @@
+package main
+
+type Empty struct{}
+
+func first(xs []int) int ! Empty {
+	if len(xs) == 0 {
+		return Empty{}
+	}
+	return xs[0]
+}
+
+func call[R returnable](f func() R) R {
+	return f()
+}
+
+func main() {
+	println(call(func() int { return 42 }))
+	n := call(func() int ! Empty { return first([]int{}) }) or { -1 }
+	println(n)
+}

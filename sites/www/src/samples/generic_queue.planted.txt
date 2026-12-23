@@ -1,0 +1,17 @@
+error[E0502]: a loop cannot range over `q.Next()`, which may be absent
+  at main.cb:18:19
+   |
+ 8 | func (q inout Queue[T]) Next() T? {
+   |                         ~~~~ `Next` is declared to return `string?`
+  ...
+18 |     for job := range q.Next() {
+   |                      ^^^^^^^^ this is a `string?`: a `string`, or nothing
+   |
+note: an optional is unwrapped before it is used: the program says what happens when there is no value
+help: `q.Next() or { ... }` gives a value to use in its place, and `if v := q.Next() { ... }` runs only when the value is there
+help: to leave the function when there is no value, write `or return`
+   |
+18 |     for job := range q.Next() or return {
+   |                               +++++++++
+
+cb: found 1 error; run `cb explain E0502` to read more about it

@@ -1,0 +1,13 @@
+error[E1409]: cb cannot work out the type argument `To` of `convert` from this call
+  at main.cb:8:14
+  |
+3 | func convert[To ~int | ~float64, From ~int | ~float64](x From) To {
+  |              ~~ `To` is declared here
+ ...
+8 |     var n int = convert(2.75)
+  |                 ^^^^^^^ `To` is in the type of no parameter
+  |
+note: the type arguments of a call are worked out from its arguments, and no parameter of `convert` has `To` in its type; what the value of the call is used for is not looked at
+help: write the type arguments in brackets: `convert[To](...)`, with a type for `To`; the type arguments after it are worked out from the arguments
+
+cb: found 1 error; run `cb explain E1409` to read more about it

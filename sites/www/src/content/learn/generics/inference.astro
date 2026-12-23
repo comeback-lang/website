@@ -1,0 +1,27 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">To convert 2.75 to an integer, you need a source type and a destination type. Why does the call supply just one?</p>
+
+<Section id="program">
+  <Cell name="generic_inference" />
+</Section>
+
+<Section id="how" hint="Why the destination type comes first">
+  <p>On <Line n={3} />, <code>To</code> comes first so you can write <code>convert[int]</code>. Both types must have <code>int</code> or <code>float64</code> as their underlying type.</p>
+  <p>On <Line n={8} />, the literal <code>2.75</code> gives the compiler <code>float64</code> for <code>From</code>. Converting to <code>int</code> drops the fraction, so <code>n</code> holds 2.</p>
+  <p>On <Line n={10} /> the call spells out both types. Converting 2 back to <code>float64</code> cannot recover the fraction. The comparison with 2.75 prints <code>false</code>.</p>
+</Section>
+
+<Section id="break">
+  <p>On <Line n={8} /> we’ve declared <code>n</code> as an <code>int</code>. Is that enough to call <code>convert(2.75)</code>?</p>
+  <Cell name="generic_inference" start="broken" />
+  <p>The compiler looks at the arguments of the call. The destination variable gives it no information about <code>To</code>. Write <code>convert[int](2.75)</code> to supply the missing type.</p>
+</Section>
+
+<Section id="go">
+  <p>Go also infers trailing type arguments. If you put <code>From</code> first here, you’d have to write both arguments to specify <code>To</code>.</p>
+</Section>

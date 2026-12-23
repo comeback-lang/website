@@ -1,0 +1,13 @@
+error[E1403]: `Minutes` does not satisfy `Ordered`
+  at main.cb:17:16
+   |
+ 9 | func later[T Ordered](a, b T) T {
+   |            ~ `T` is declared here, with the constraint `Ordered`
+  ...
+17 |     println(later(Minutes(15), 20))
+   |                   ^^^^^^^^^^^ `Minutes` is none of `int`, `~string`
+   |
+note: the constraint lists `int` itself: a term written `~int` admits every type declared as an `int`, `Minutes` among them
+note: `T` is `Minutes` in this call: cb worked it out from this argument
+
+cb: found 1 error; run `cb explain E1403` to read more about it

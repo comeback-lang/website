@@ -1,0 +1,26 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">Which is later, 15 minutes or 20? What about “09:30” and “09:05”? One comparison works for both pairs.</p>
+
+<Section id="program">
+  <Cell name="generic_ordered" />
+</Section>
+
+<Section id="how" hint="Exact and underlying types">
+  <p>On <Line n={3} /> we give minutes their own type. The constraint on <Line n={5} to={7} /> accepts any type whose underlying type is <code>int</code> or <code>string</code>. Both support <code>&lt;</code>, so <Line n={10} /> can compare the arguments.</p>
+  <p>On <Line n={17} /> the first argument sets <code>T</code> to <code>Minutes</code>. The constant <code>20</code> fits that type. On <Line n={18} /> the times are strings. With two digits each for hours and minutes, the strings sort in time order.</p>
+</Section>
+
+<Section id="break">
+  <p>Remove the tilde from <code>~int</code> on <Line n={6} />. Which call stops compiling?</p>
+  <Cell name="generic_ordered" start="broken" />
+  <p><code>Minutes</code> has its own identity. The exact term <code>int</code> excludes it. Restoring <code>~int</code> lets the call keep its <code>Minutes</code> result.</p>
+</Section>
+
+<Section id="go">
+  <p>The same constraint works in Go. Both versions keep the return type of <code>later</code> tied to the type of its arguments.</p>
+</Section>

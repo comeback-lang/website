@@ -1,0 +1,14 @@
+error[E1403]: `int ! Empty` does not satisfy `any`
+  at main.cb:18:12
+   |
+12 | func call[R any](f func() R) R {
+   |           ~ `R` is declared here, with the constraint `any`
+  ...
+18 |     n := call(func() int ! Empty { return first([]int{}) }) or { -1 }
+   |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ a result may hold an error that nothing has handled
+   |
+note: a type parameter stands for the type of a value that is there; a result is handled first, with `or` or with `if v := ...`, and what it held has a type that can be given here
+note: the one constraint that admits result types is `returnable`: a function with such a type parameter moves the value on, and never looks at it
+note: `R` is `int ! Empty` in this call: cb worked it out from this argument
+
+cb: found 1 error; run `cb explain E1403` to read more about it

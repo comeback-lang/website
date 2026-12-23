@@ -1,0 +1,14 @@
+error[E0402]: `f(b.value)` is of type `U`, but field `value` of `Box[T]` is `T`
+  at main.cb:8:23
+  |
+3 | type Box[T any] struct {
+  |          ~ `T` is declared here, with the constraint `any`
+ ...
+7 | func (b Box[T]) Map[U any](f func(T) U) Box[U] {
+  |                     ~ `U` is declared here, with the constraint `any`
+8 |     return Box[T]{value: f(b.value)}
+  |                          ^^^^^^^^^^ expected `T`, found `U`
+  |
+note: two type parameters are two types, also when their constraints are the same: each stands for a type of its own in a use of the function
+
+cb: found 1 error; run `cb explain E0402` to read more about it

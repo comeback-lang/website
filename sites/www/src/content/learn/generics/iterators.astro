@@ -1,0 +1,27 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">Creating an iterator reads no names yet. Can you change the first name before the loop starts?</p>
+
+<Section id="program">
+  <Cell name="generic_sequence" />
+</Section>
+
+<Section id="how">
+  <p>On <Line n={5} />, <code>from xs</code> says the returned function borrows the slice. On <Line n={17} /> the compiler can trace that borrow back to <code>names</code>.</p>
+  <p>The loop on <Line n={18} /> runs the function. Each call to <code>yield</code> on <Line n={8} /> passes one name to the loop body. If the body breaks out, <code>yield</code> returns <code>false</code> and the iterator must stop.</p>
+  <p>The loop is the last use of <code>seq</code>. By <Line n={21} /> the borrow has ended, so we can change Ada to Lin.</p>
+</Section>
+
+<Section id="break">
+  <p>Try writing to <code>names[0]</code> on <Line n={18} />, after creating the iterator and before using it.</p>
+  <Cell name="generic_sequence" start="broken" />
+  <p>The iterator still needs to read the slice. Move the write past the last use of <code>seq</code> and the loop sees Ada and Grace before the program prints Lin.</p>
+</Section>
+
+<Section id="go">
+  <p>The Go version also stops when <code>yield</code> returns false. Go allows the earlier write, in which case the loop would see Lin instead of Ada.</p>
+</Section>

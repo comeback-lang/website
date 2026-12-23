@@ -1,0 +1,10 @@
+package main
+
+func same[T comparable](a, b T) bool {
+	return a == b
+}
+
+func main() {
+	println(same(7, 7))
+	println(same("go", "back"))
+}

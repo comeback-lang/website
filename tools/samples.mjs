@@ -3,7 +3,7 @@
 //	node tools/samples.mjs make <comeback checkout> <samples dir>
 //	node tools/samples.mjs check <samples dir>
 //
-// <samples dir>/programs.json names run cases of the compiler, each with a mistake to plant
+// <samples dir>/programs.json names compiler run cases or local examples, each with a mistake to plant
 // and the code of the error that mistake must give. make refuses a checkout with changes, so
 // that the commit the page names is the code that built the programs, and builds cb there.
 // Then, for each program, it builds a module for wasm32-wasip1 with -O and strips its debug
@@ -14,6 +14,8 @@
 // versions of the tools and the SHA-256 of each module. These files are committed, so the
 // site builds without the compiler and without LLVM.
 //
+// A short example written for a lesson can keep its .cb and .out beside its Go twin.
+// It goes through the same native, WASI and diagnostic checks as a compiler run case.
 // Native recordings under src/content/native have a source and expected output
 // in this repository. They run under cb and get the same diagnostic and Go checks.
 // A program may have a Go twin, <name>.go beside programs.json, written by hand: the same
@@ -68,6 +70,7 @@ async function programsOf(dir) {
   const programs = JSON.parse(await readFile(join(dir, 'programs.json'), 'utf8'));
   for (const p of programs) {
     if (!/^[a-z0-9_]+$/.test(p.name ?? '')) fail(`programs.json names a program ${JSON.stringify(p.name)}; a name is the name of a run case`);
+    if (p.source !== undefined && (p.source !== 'local' || p.native)) fail('invalid source for ' + p.name);
     if (typeof p.plant?.find !== 'string' || typeof p.plant?.replace !== 'string') fail(`the program ${p.name} has no planted mistake, as { "find": ..., "replace": ... }`);
     if (!/^E\d{4}$/.test(p.code ?? '')) fail(`the program ${p.name} names no error code for its planted mistake`);
   }
@@ -112,8 +115,8 @@ async function make(checkout, dir) {
   try {
     for (const p of programs) {
       const others = caseFiles.filter((f) => f.startsWith(`${p.name}.`) && f !== `${p.name}.cb` && f !== `${p.name}.out`);
-      if (!p.native && others.length > 0) fail(`${p.name} expects more than its output (${others.join(', ')}); the page shows only programs that end well and write nothing on standard error`);
-      const inputs = p.native ? join(dir, '../content/native') : cases;
+      if (!p.native && !p.source && others.length > 0) fail(`${p.name} expects more than its output (${others.join(', ')}); the page shows only programs that end well and write nothing on standard error`);
+      const inputs = p.native ? join(dir, '../content/native') : p.source === 'local' ? dir : cases;
       const source = await readFile(join(inputs, `${p.name}.cb`), 'utf8');
       const expected = await readFile(join(inputs, `${p.name}.out`), 'utf8');
       const compare = (how, result) => {
@@ -168,8 +171,10 @@ async function make(checkout, dir) {
         compare('as its Go twin under go run', run('go', ['run', 'main.go'], { cwd: goCopy }));
       }
 
-      await writeFile(join(dir, `${p.name}.cb`), source);
-      await writeFile(join(dir, `${p.name}.out`), expected);
+      if (inputs !== dir) {
+        await writeFile(join(dir, `${p.name}.cb`), source);
+        await writeFile(join(dir, `${p.name}.out`), expected);
+      }
       await writeFile(join(dir, `${p.name}.planted.txt`), message.stderr);
       const files = { source: sha256(source), output: sha256(expected), diagnostic: sha256(message.stderr) };
       if (p.native) {
@@ -183,11 +188,11 @@ async function make(checkout, dir) {
     await rm(work, { recursive: true, force: true });
   }
 
-  // The files of a program no longer named go, so the folder holds what the manifest says.
+  // Only remove generated artifacts. A .cb or .out file may be a hand-written lesson.
   const names = new Set(programs.map((p) => p.name));
   for (const file of await readdir(dir)) {
     const suffix = made.find((s) => file.endsWith(s));
-    if (suffix && !names.has(file.slice(0, -suffix.length))) await rm(join(dir, file));
+    if (['.wasm', '.planted.txt'].includes(suffix) && !names.has(file.slice(0, -suffix.length))) await rm(join(dir, file));
   }
 
   const manifest = { comeback: { commit, date }, tools, programs: entries };

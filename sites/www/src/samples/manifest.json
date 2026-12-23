@@ -62,6 +62,87 @@
       "source": "41d1c7ca782a89b709f97dc41302a130a8592215f115cccd96b56b226699313d",
       "output": "b7d0a39e98645b65ff4e90e47365168acee329ab34c8fabb1161df2c06f2c2a6",
       "diagnostic": "a8c3e432bae89cc456cc51e26576e3b8974c80ce1a7c5762247639faaf791e43"
+    },
+    {
+      "name": "generic_same",
+      "module": "generic_same.wasm",
+      "bytes": 890,
+      "sha256": "c11e36bbf5617619d17eb525c3c173dea586936acc123b56690b46d8311977f8",
+      "source": "693962afe4569dd0d5d7f7507f657cf0a95da70b584943f5b418b80a4f58ca4b",
+      "output": "acb2b288b9f028830645d94e3a4417e5ffc574a024576d6f69b53d989e9d93ea",
+      "diagnostic": "8d49116c6b068866046a2848f18383395a62506fd908b6faec67d377ea164a37"
+    },
+    {
+      "name": "generic_inference",
+      "module": "generic_inference.wasm",
+      "bytes": 880,
+      "sha256": "990a94021b03215a909f7ee403ba3dec5aa59f901db69914e0c9b38add39afce",
+      "source": "1d870fcc16716a3da63f2f70c7869aeb2b5fcd5b3a4ea6c461da029a85d51ce2",
+      "output": "9e5f34cdac37eccda61206f27e08e2033995d741d4b32eb4b2b58469077aadfa",
+      "diagnostic": "ef85ab7ce8bde75c0e6da54b53163e833c691ddfead5d1ed9f46bf758543d144"
+    },
+    {
+      "name": "generic_ordered",
+      "module": "generic_ordered.wasm",
+      "bytes": 880,
+      "sha256": "5979e5f7c1d744bd8945d8005819a3944f86fdbe1bdd53389a3b0eb77a12ae69",
+      "source": "df85125eabd6795aa78bb76f1186dad20fcea93678bf419cb29f83d508e7434c",
+      "output": "0bec47fdf06afe206edccc5acd8429454ba6bf543368479b1a4e4b1b04797732",
+      "diagnostic": "bf6275492356aef2f61fe51ac28abd44dce20395ec82a0a552c12182de7a0e37"
+    },
+    {
+      "name": "generic_box",
+      "module": "generic_box.wasm",
+      "bytes": 1080,
+      "sha256": "3f7271d1b849809eaeb2b9f325cd283f1facff6769217e447e83501187485033",
+      "source": "25b3b0d8cd0fe7b44542fb1ff74d1c95d2f1fa95da5882ba616bcb7a8d81cd34",
+      "output": "10315a56853b8d71a9bb50ba10ac347547d1cded2dbc9f6cad0b0a8fd0e276a3",
+      "diagnostic": "3163cb81d8c826674c4f8fc484c3e790b0ad9f3e1e7cce1ae489b6c8348666dc"
+    },
+    {
+      "name": "generic_twice",
+      "module": "generic_twice.wasm",
+      "bytes": 751,
+      "sha256": "cf1baf9364b64a4e95aafb6fcb652cfd453e5591b3e2969a1716c8f9b0d9e989",
+      "source": "8c7a1ea38b8e9944531ef04a535b3893623ce285c818e620b953a4f4ef7e4067",
+      "output": "084c799cd551dd1d8d5c5f9a5d593b2e931f5e36122ee5c793c1d08a19839cc0",
+      "diagnostic": "e6004bde674eec769de62f85f0ae439c99bbd4331a43fb6ec9f2e1b053a0eb47"
+    },
+    {
+      "name": "generic_counter",
+      "module": "generic_counter.wasm",
+      "bytes": 1214,
+      "sha256": "a012c620ee1037a945fc939e87f59d1f3c268cb1db78bd74289ef7f00dec4d65",
+      "source": "a8e0a32f863c1ba034099318f454c564a39ce92f26c7da777ee5405a478330a8",
+      "output": "c6b52aaa4985699ddb9dd49186e1666c887c85cabf0818d3d664334e1a823b3c",
+      "diagnostic": "ee1a1b89ab49472780e28299475cb3ce12e077a8bc2e6aa64b9a12efbc45ff45"
+    },
+    {
+      "name": "generic_forward",
+      "module": "generic_forward.wasm",
+      "bytes": 1263,
+      "sha256": "ce5173f76a6cc6fd23d8a1175e3a29856a8d3d026f569746c87e07bf5db5fe84",
+      "source": "e34d3ae8c1130d49a180c0ed7d02202f082691bda86d56a55f3a9c625dc235a2",
+      "output": "3df2b7e9bb9ebe00b25508e6a363872e3030931eb06eca66505276b91d605542",
+      "diagnostic": "edc8aa091be95db81371192b56917bcfddfb07efad38d890f31afd69456d9c9a"
+    },
+    {
+      "name": "generic_queue",
+      "module": "generic_queue.wasm",
+      "bytes": 10743,
+      "sha256": "ce24f872d60ed7fafd1835422a91d4e51a47e6938c4693a384cc5d6b28226e5a",
+      "source": "fc602db2e89bef0f3d1eb5485bd884ad616efefb5f41ae16568d9f1197ed9d6a",
+      "output": "d905701a978700edd7511de47bebf0be4fd5003c654a7ede20f95d673c755672",
+      "diagnostic": "6ccd81288716f1aef992c234cae08411cd5f1ebe56f1966c0d41afbc92c0ff3b"
+    },
+    {
+      "name": "generic_sequence",
+      "module": "generic_sequence.wasm",
+      "bytes": 11370,
+      "sha256": "b81e5c064963bef342201dd067d52516b16b61922ca67586f1ea2b3dc41c2a59",
+      "source": "1b61069fc30816ca4cb39cf714e45fdc953495839db5a990949edc247a43d9d3",
+      "output": "0627c25ea3bb1846d90c84423feda86391faad8a336e29b08af9c75bdf332aa3",
+      "diagnostic": "add4737b24406aebbf3d33f401b0a22ec1bc3bc44bdf134c80ac2e1cb5fd584a"
     }
   ]
 }

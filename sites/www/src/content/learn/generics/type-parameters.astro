@@ -1,0 +1,26 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">How can the same line of code compare two numbers in one call and two words in the next?</p>
+
+<Section id="program">
+  <Cell name="generic_same" />
+</Section>
+
+<Section id="how" hint="How each call chooses T">
+  <p>On <Line n={3} />, <code>T</code> is a type parameter. The constraint <code>comparable</code> says which types you can use for <code>T</code> and gives the function permission to compare values with <code>==</code>.</p>
+  <p>Read <code>a, b T</code> as “both arguments have type <code>T</code>”. On <Line n={8} /> the compiler chooses <code>int</code>, so the two sevens compare equal. On <Line n={9} /> it chooses <code>string</code>, and the words differ.</p>
+</Section>
+
+<Section id="break">
+  <p>What if we choose <code>int</code> explicitly on <Line n={8} /> and put quotes around the second seven?</p>
+  <Cell name="generic_same" start="broken" />
+  <p><code>same[int]</code> expects two integers. The quotes make <code>"7"</code> a string. Remove them and the compiler can infer <code>int</code> again.</p>
+</Section>
+
+<Section id="go">
+  <p>The Go version declares and calls <code>same</code> exactly the same way. Try reading <code>same(7, 7)</code> as shorthand for <code>same[int](7, 7)</code>.</p>
+</Section>

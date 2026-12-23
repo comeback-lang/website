@@ -1,0 +1,10 @@
+package main
+
+func twice[T copyable](x sink T) (T, T) {
+	return x, x
+}
+
+func main() {
+	a, b := twice(21)
+	println(a + b)
+}

@@ -60,11 +60,11 @@ while (tail < Math.min(fixedLines.length, brokenLines.length) - head && fixedLin
 const fixed = Array.from({ length: fixedLines.length - tail - head }, (_, i) => head + 1 + i);
 const anchor = fixed.length > 0 ? fixed : [Math.min(head + 1, fixedLines.length)];
 
-// The lines of the function around the given lines, from its func to its closing brace,
+// The lines of the declaration around the given lines, from its start to its closing brace,
 // with the marked lines; the other lines are context, shown with Full file.
 function around(text: string, near: number[], mark: number[]) {
   const lines = text.replace(/\s+$/, '').split('\n');
-  const starts = near.map((n) => lines.findLastIndex((line, i) => i < n && line.startsWith('func ')));
+  const starts = near.map((n) => lines.findLastIndex((line, i) => i < n && /^(func |type .*\{$)/.test(line)));
   const ends = near.map((n) => lines.findIndex((line, i) => i >= n - 1 && line === '}'));
   if (starts.includes(-1) || ends.includes(-1)) return { start: 1, end: lines.length, mark };
   return { start: Math.min(...starts) + 1, end: Math.max(...ends) + 1, mark };
@@ -84,6 +84,12 @@ function excerpt(text: string, mark: number[]) {
 }
 const ready = start === 'ready';
 const cbView = ready ? excerpt(source, focus?.mark ?? []) : around(source, anchor, fixed);
+// A constraint can fail at a call in another function. Show the changed declaration
+// in both versions of the excerpt. The diagnostic below also shows the failing call.
+const failure = Number(location[1]);
+const edit = Math.min(head + 1, brokenLines.length);
+const brokenView = around(broken, [edit], [failure]);
+if (failure < brokenView.start || failure > brokenView.end) brokenView.mark = [edit];
 const goView = typeof twin === 'string' ? excerpt(twin, []) : undefined;
 const range = (view: typeof cbView) => `${view.start}–${view.end}`;
 const recorded = output.replace(/\s+$/, '');
@@ -116,7 +122,7 @@ const recorded = output.replace(/\s+$/, '');
   {
     !ready && (
       <div class="cell-source" data-version="broken">
-        <Code lang="comeback" code={broken} excerpt={around(broken, [Number(location[1])], [Number(location[1])])} />
+        <Code lang="comeback" code={broken} excerpt={brokenView} />
       </div>
     )
   }

@@ -127,9 +127,11 @@ Use this checklist when closing a compiler milestone.
 - [ ] Run the checks, inspect changed screenshots in both themes, and review navigation
       from a lesson to its rule and back.
 
-For a browser example, add a compiler run case, name it in `src/samples/programs.json`,
-and supply the edit that produces the expected diagnostic. When a feature requires a
-native target, set `native` to true and place the source and expected output in
+For a browser example, name a compiler run case in `src/samples/programs.json`
+and supply the edit that produces the expected diagnostic. For a shorter example
+written for a lesson, set `"source": "local"` and keep its `.cb` and `.out` files
+in `src/samples/`. Both sources get the same native and WASI checks.
+When a feature requires a native target, set `native` to true and place its files in
 `src/content/native/`. The generator runs that program locally. The lesson labels the
 recording and offers no browser Run button. Both kinds support a Go counterpart in
 `src/samples/`. Rerun `just docs` after changing examples.

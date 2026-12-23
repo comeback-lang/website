@@ -1,0 +1,10 @@
+error[E0402]: `"7"` is a string, but parameter `b` of `same[int]` is `int`
+  at main.cb:8:23
+  |
+3 | func same[T comparable](a, b T) bool {
+  |                            ~ parameter `b` of `same[int]` is declared here
+ ...
+8 |     println(same[int](7, "7"))
+  |                          ^^^ expected `int`, found a string
+
+cb: found 1 error; run `cb explain E0402` to read more about it

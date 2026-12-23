@@ -1,0 +1,19 @@
+package main
+
+type Minutes int
+
+type Ordered interface {
+	~int | ~string
+}
+
+func later[T Ordered](a, b T) T {
+	if a < b {
+		return b
+	}
+	return a
+}
+
+func main() {
+	println(later(Minutes(15), 20))
+	println(later("09:30", "09:05"))
+}

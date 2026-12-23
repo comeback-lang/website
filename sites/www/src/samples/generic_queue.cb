@@ -1,0 +1,21 @@
+package main
+
+type Queue[T copyable] struct {
+	items []T
+	pos   int
+}
+
+func (q inout Queue[T]) Next() T? {
+	if q.pos == len(q.items) {
+		return none
+	}
+	q.pos++
+	return q.items[q.pos-1]
+}
+
+func main() {
+	q := Queue[string]{items: []string{"build", "test", "ship"}}
+	for job := q.Next() {
+		println(job)
+	}
+}
