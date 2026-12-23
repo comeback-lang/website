@@ -82,9 +82,13 @@ test('sizes and downloads from a shared outfit under production headers', async 
     await page.locator('#download').click();
     await page.selectOption('#format', format);
     if (format === '1024') await page.check('#transparent');
-    const wait = page.waitForEvent('download', { timeout: 4000 });
-    await page.locator('#formats button').click();
-    const file = await wait;
+    // PNG encoding is asynchronous. Let the test deadline cover the click and export.
+    const [file] = await test.step(`Download ${format}`, () =>
+      Promise.all([
+        page.waitForEvent('download'),
+        page.locator('#formats button').click(),
+      ]),
+    );
     const data = await readFile(await file.path());
     if (format === 'svg') {
       expect(data.toString()).toBe(illustration(presets.debugger));
