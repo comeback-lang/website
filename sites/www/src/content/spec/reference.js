@@ -14,10 +14,12 @@ const functions = {
   min: ['min(x, ...)', 'Returns the smallest of one or more ordered arguments of compatible types.'],
   new: ['new(value)', 'Allocates storage initialized with the supplied value of type `T`. The result is an owning pointer `*T`.'],
   panic: ['panic(value)', 'Transfers the value into a panic. On native targets the runtime unwinds the stack until a deferred function recovers or the program ends.'],
+  pop: ['pop(&s)', 'Moves the last element out of a slice and returns it as an optional. An empty slice yields `none`. The slice must own its elements. A window cannot shrink.'],
   print: ['print(values...)', 'Writes its arguments to standard output without inserting spaces or a trailing newline.'],
   println: ['println(values...)', 'Writes its arguments to standard output separated by spaces and ends the line. With no arguments it writes just a newline.'],
   recover: ['recover()', 'Returns `any?`. A direct call in a deferred function can stop an active panic and return its value. A call outside that context returns `none`.'],
   replace: ['replace(&place, value)', 'Stores a new value in a writable place and returns the previous value. The place stays initialized.'],
+  shared: ['shared(value)', 'Takes ownership of the value and returns a `shared T` with one owner. Copying the result adds an owner. No owner can change the value.'],
   swap: ['swap(&a, &b)', 'Exchanges the contents of two writable places of the same type. Neither value needs to be copied.'],
   take: ['take(&opt)', 'Returns the previous optional value and leaves `none` in its place. Taking from an empty optional yields `none`.'],
 };
@@ -55,7 +57,7 @@ export const chapters = [
   ]),
   chapter('declarations', 'Declarations', 'Names, bindings, function signatures and method receivers.', [
     rule('bindings', 'Constants and variables', 'A `const` declaration binds a constant. A `var` declaration provides a type, an initializer or both. Inside a function, `:=` can introduce local variables and infer their types. At least one name on the left must be new in the current block.', 'Declaration'),
-    rule('names', 'Type declarations', 'A definition such as `type Count int` introduces a distinct type. An alias such as `type Count = int` gives the same type another name.', 'TypeSpec'),
+    rule('names', 'Type declarations', 'A definition such as `type Count int` introduces a distinct type. An alias such as `type Count = int` gives the same type another name. An alias can declare type parameters.', 'TypeSpec'),
     rule('functions', 'Functions and methods', 'A function or method can declare type parameters after its name. Its signature lists parameters, then any results, an optional error type and, where permitted, a `from` clause. A method declares a receiver before its name. A parameter mode follows the parameter name. Within a parameter list either every parameter has a name or all are unnamed.', 'Signature', ['showcase_move_cleanup', 10, 12]),
   ]),
   chapter('generics', 'Generics', 'Type arguments, constraints, ownership and iterators that borrow their input.', [
@@ -69,8 +71,18 @@ export const chapters = [
     rule('optional-loops', 'Loops over optionals', 'In `for v := expr`, the loop evaluates the optional expression before each iteration. A present value binds to `v`. The first `none` ends the loop. If the expression can fail, handle the error explicitly, as in `for v := next() or return`.', 'ForStmt', ['generic_queue', 16, 21]),
     rule('range', 'Range over functions', 'A loop over a function calls it once with a single callback, conventionally named `yield`. The function returns nothing. The callback accepts zero, one or two values and returns a boolean. Each call runs the loop body. A `break` makes `yield` return `false`. Calling it again after it returns `false` panics. The package `iter` provides `iter.Seq[V]` for one value and `iter.Seq2[K, V]` for two.', 'RangeClause', ['generic_sequence', 5, 13]),
     rule('yield', 'Yielding values', 'The parameters of `yield` determine how the loop receives each item. The default mode copies a copyable value and lends a move-only value for reading during the iteration. With `inout` the loop can change the item in place. With `sink` the loop takes ownership and can keep it.', 'ParameterDecl'),
-    rule('iterators', 'The from clause', 'A function returning a function value can name its receiver or one parameter in an explicit `from` clause. In `all(xs []T) iter.Seq[T] from xs`, the slice stays borrowed from the call through the last use of the sequence. The default borrow allows reading. An `inout` borrow is exclusive. An adapter naming a `sink` function parameter passes its existing borrow on to the result.', 'Signature', ['generic_sequence', 15, 23]),
-    rule('limits', 'Current restrictions', 'Declare generic types at package scope. The compiler also rejects local type declarations inside generic functions. This revision lacks `iter.Pull` and `defer` inside a range-over-function loop. A `from` clause requires a function or method declaration with a single unnamed function-valued result and no error type. Call such a function directly. It cannot itself be used as a function value.', 'FunctionDecl'),
+    rule('iterators', 'The from clause', 'A function returning a function value can name its receiver or its parameters in an explicit `from` clause. In `all(xs []T) iter.Seq[T] from xs`, the slice stays borrowed from the call through the last use of the sequence. The default borrow allows reading. An `inout` borrow is exclusive. An adapter naming a `sink` function parameter passes its existing borrow on to the result.', 'Signature', ['generic_sequence', 15, 23]),
+    rule('limits', 'Current restrictions', 'Declare generic types at package scope. The compiler also rejects local type declarations inside generic functions. This revision lacks `iter.Pull` and `defer` inside a range-over-function loop.', 'FunctionDecl'),
+  ]),
+  chapter('views', 'Views and sharing', 'Results and structs that borrow, values with several owners, and links without pointers.', [
+    rule('lending', 'Lending a place', 'With a `from` clause a function returns a place inside its receiver or a parameter instead of a copy. The caller can read the result, assign to it or borrow it with `&`. A read-only source gives a read-only place. The source stays borrowed until the last use of the result. A function whose result is `T?` or `T ! E` can also report that it has no place to lend.', 'Signature', ['view_place', 7, 15]),
+    rule('sources', 'Sources', 'The clause can name a field, as in `from s.items`, or several sources, as in `from (a, b)`. While the result is in use, the caller cannot change any of them. A function that returns a view can omit the clause when only one parameter could be the source.', 'Source', ['view_sources', 3, 8]),
+    rule('view-structs', 'View structs', 'A `view struct` can hold borrows. A field borrows the move-only value it is given, unless `sink` marks the field as its owner. A view that owns nothing is copied like a number. A view with a `sink` field moves. Local variables, parameters, results and other views can hold a view, directly or in a slice, an array or an optional. An ordinary struct, a map or a package variable cannot.', 'ViewType', ['view_field', 3, 14]),
+    rule('shared', 'Shared values', 'A `shared T` is a value with any number of owners. Copying it adds an owner. The value is freed when the last owner goes away. Use fields and methods as on a `T`, or pass it to a function that only reads a `T`. No owner can change the value. For a new version, change a copy made with `clone(*s)` and share that.', 'SharedType', ['shared_config', 9, 15]),
+    rule('arenas', 'Arenas and handles', 'An `arena.Arena[T]` owns values that come and go. `Insert` returns an `arena.Handle[T]`, which owns nothing and can be copied, compared or used as a map key. `Get` lends the value for reading, `At` lends it for writing and `Remove` moves it out. All three return an optional. It is `none` once the value is gone, even if a newer value occupies the same room.', undefined, ['arena_handle', 6, 12]),
+    rule('logs', 'Logs and Refs', 'An `arena.Log[T]` only grows. `Push` returns an `arena.Ref[T]` of four bytes. `Get` and `At` panic if the `Ref` is out of range, while `Lookup` returns `none`. A `Ref` has no zero value. An optional `Ref` represents a link that may be missing and also takes four bytes. A `Ref` does not record its log, so in another log of the same type it can find the wrong value.', undefined, ['arena_tree', 19, 22]),
+    rule('cursors', 'Cursors', 'An `arena.Cursor[G, T]` is a place in a struct `G` that holds logs. Create one with `arena.CursorOf(g, r)`. A field of type `arena.Ref[U]` reads as a cursor and one of type `arena.Ref[U]?` as an optional cursor. All other fields and methods are those of the value. Two cursors are equal when they name the same place. A cursor cannot write. `arena.RefOf(c)` returns its `Ref`.', undefined, ['arena_tree', 14, 17]),
+    rule('limits', 'Current restrictions', 'This revision cannot declare methods on a cursor over a generic struct. A `from` clause cannot name a field of a view or stand on a named result. A view cannot be a named result. A function that can fail cannot return a view among several results. Return a view or a lent place outside the body of a loop over a function.'),
   ]),
   chapter('expressions', 'Expressions', 'How expressions group, when operands run and which value is produced.', [
     rule('order', 'Evaluation order', 'Operands are evaluated from left to right. In `a() + b()*c()` the calls run in the order `a`, `b`, `c`. Multiplication groups first. With `&&` and `||` the right operand runs only when needed.', 'Expression'),
@@ -84,7 +96,7 @@ export const chapters = [
   ]),
   chapter('ownership', 'Ownership and memory', 'Who may read, change or keep a value, and when cleanup runs.', [
     rule('move', 'Copy and move', 'Assignment copies a copyable value. Assigning a slice or map transfers ownership. After `b := a` moves a slice, reading `a` is an error until it receives another value. Use `clone(a)` when both owners need independent data.'),
-    rule('borrow', 'Borrowing', 'By default a function borrows a move-only argument for reading. It may inspect the argument and lend it on for the call. To return a function that borrows the argument, the declaration must name it in a `from` clause.', 'ParameterDecl'),
+    rule('borrow', 'Borrowing', 'By default a function borrows a move-only argument for reading. It may inspect the argument and lend it on for the call. A result can borrow the argument when the signature names it in a `from` clause.', 'ParameterDecl'),
     rule('inout', 'Mutable borrows', 'An `inout` parameter borrows a place for writing. The caller passes `&x`. An `inout []T` parameter can change elements within its window. An `inout var []T` parameter borrows the owning variable and can replace or grow the slice.', 'Mode'),
     rule('sink', 'Taking ownership with sink', 'A `sink` parameter takes ownership of a move-only argument. In the example, `archive(log)` transfers the file. Reading `log.name` afterwards is a compile error, even though `log` is still in scope.', 'Mode', ['showcase_move_cleanup', 19, 28]),
     rule('cleanup', 'Cleanup', 'When an owner finishes with a value that defines a `cleanup` method, the compiler arranges one call to that method. Moving the value passes this obligation to its new owner. Native panic unwinding also runs cleanup.', 'MethodDecl', ['showcase_move_cleanup', 10, 12]),
@@ -145,4 +157,10 @@ export const lessons = {
   'generics/#returnable': 'generics/returnable',
   'generics/#optional-loops': 'generics/optional-loops',
   'generics/#iterators': 'generics/iterators',
+  'views/#lending': 'views-and-sharing/lending',
+  'views/#sources': 'views-and-sharing/sources',
+  'views/#view-structs': 'views-and-sharing/view-structs',
+  'views/#shared': 'views-and-sharing/shared-values',
+  'views/#arenas': 'views-and-sharing/handles',
+  'views/#cursors': 'views-and-sharing/cursors',
 };

@@ -1,0 +1,27 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">We remove a job and insert another. What does the first handle find?</p>
+
+<Section id="program">
+  <Cell name="arena_handle" />
+</Section>
+
+<Section id="how">
+  <p>An arena owns its values. <code>Insert</code> on <Line n={7} /> stores a job and returns a handle, a small value you can copy, compare or keep in a map.</p>
+  <p>The new job on <Line n={9} /> may well use the room that the first one left. The old handle still finds nothing on <Line n={12} />, because a handle belongs to one value and not to its slot.</p>
+  <p><code>Get</code> returns an optional, so each lookup says what happens when the job is gone.</p>
+</Section>
+
+<Section id="break">
+  <p>Use the result on <Line n={12} /> without <code>or</code>, as if the job had to be there.</p>
+  <Cell name="arena_handle" start="broken" />
+  <p>The type of <code>jobs.Get(build)</code> is <code>string?</code>. Provide a value, test for one or leave the function.</p>
+</Section>
+
+<Section id="go">
+  <p>With an index into a slice, the old number finds whatever is in the slot now. To notice the change, the Go version stores a number with each job and compares it at every lookup. An arena does this for us.</p>
+</Section>

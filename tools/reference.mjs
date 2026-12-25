@@ -10,9 +10,10 @@ const grammar = git('show', commit + ':doc/spec/grammar.ebnf');
 const checker = git('show', commit + ':internal/check/check.go');
 const table = checker.match(/var builtinNames = \[\]string\{([\s\S]*?)\n\}/);
 if (!table) throw new Error('Cannot locate the compiler’s built-in name table.');
-// Package-qualified operations (unsafe and c) have their own namespace.
+// Package-qualified operations (unsafe and c) have their own namespace. A name with a capital,
+// as typeName, is known to a package that comes with the compiler, and to no program.
 const builtins = [...table[1].matchAll(/\bBuiltin\w+:\s*"([^"]+)"/g)]
-  .map((match) => match[1]).filter((name) => !name.includes('.')).sort();
+  .map((match) => match[1]).filter((name) => !name.includes('.') && name === name.toLowerCase()).sort();
 if (!builtins.length || !grammar.includes('SourceFile')) throw new Error('Missing reference data.');
 const snapshot = { commit, builtins, grammar };
 await writeFile('sites/www/src/data/compiler.json', JSON.stringify(snapshot, null, 2) + '\n');

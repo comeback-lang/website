@@ -1,0 +1,28 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">A node needs its parent, and the parent does not belong to it. Who owns the nodes?</p>
+
+<Section id="program">
+  <Cell name="arena_tree" />
+</Section>
+
+<Section id="how">
+  <p>The tree does. On <Line n={11} />, a <code>Log</code> stores nodes one after another. <code>Push</code> returns a <code>Ref</code>, a number of four bytes that finds the node again. On <Line n={7} /> a node keeps the <code>Ref</code> of its parent, or none.</p>
+  <p>A number alone finds nothing. On <Line n={23} />, <code>CursorOf</code> joins the tree and a <code>Ref</code> into a cursor. Reading <code>at.parent</code> on <Line n={15} /> looks the number up and gives the cursor of the parent.</p>
+  <p>The walk ends at <code>usr</code>, which has no parent. A cursor borrows the tree, so the tree cannot change during the walk.</p>
+</Section>
+
+<Section id="break">
+  <p>Pass <code>at.parent</code> straight to <code>path</code> and forget about the root.</p>
+  <Cell name="arena_tree" start="broken" />
+  <p>The parent may be absent, and <code>path</code> needs a node. Say what the path of a node without a parent is, and the walk has an end.</p>
+</Section>
+
+<Section id="go">
+  <p>In Go you can leave out the test for <code>nil</code>. The program compiles and panics above the root.</p>
+  <p>The Go nodes point to each other and the garbage collector works out when they can go. Here all nodes live as long as the tree and are freed with it. If nodes come and go one at a time, use an <code>Arena</code> and its handles.</p>
+</Section>

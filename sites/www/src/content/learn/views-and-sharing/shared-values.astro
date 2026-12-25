@@ -1,0 +1,27 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">Two parts of a program read the same configuration. One of them installs a new version. What does the other see?</p>
+
+<Section id="program">
+  <Cell name="shared_config" />
+</Section>
+
+<Section id="how">
+  <p>On <Line n={9} />, <code>shared</code> takes the configuration over and returns its first owner. The copy on <Line n={10} /> is a second owner of the same value. No list of ports is copied.</p>
+  <p>Owners can read the value and never change it. For a new version we clone the old one on <Line n={12} />, change the clone and share that on <Line n={15} />. Now <code>old</code> owns the green configuration and <code>kept</code> still owns the blue one.</p>
+  <p>Each value is freed when its last owner goes away.</p>
+</Section>
+
+<Section id="break">
+  <p>Assign to <code>old.name</code> directly, right after <Line n={10} />.</p>
+  <Cell name="shared_config" start="broken" />
+  <p>The write would reach <code>kept</code> as well. The compiler refuses it and suggests the two ways out: finish the value before you share it, or change a copy.</p>
+</Section>
+
+<Section id="go">
+  <p>With two Go pointers the write compiles, and <code>kept</code> prints red. The Go version above also has to copy the slice of ports by hand. Leave that line out and the two configurations share one list.</p>
+</Section>

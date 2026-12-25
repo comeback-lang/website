@@ -204,7 +204,61 @@
         }
       ]
     },
-    { "slug": "views-and-sharing", "title": "Views and sharing" },
+    {
+      "slug": "views-and-sharing",
+      "title": "Views and sharing",
+      "summary": "Return part of a value without a copy, give one value several owners and link values without pointers.",
+      "lessons": [
+        {
+          "slug": "lending",
+          "title": "A method that lends a place",
+          "written": true,
+          "minutes": 4,
+          "go": "different",
+          "goSummary": "In Go, `At` would return `*int`. Here it returns an `int` with `from b`, and the caller can still write to the balance inside the bank."
+        },
+        {
+          "slug": "view-structs",
+          "title": "A struct made of borrows",
+          "written": true,
+          "minutes": 4,
+          "go": "new",
+          "goSummary": "A Go struct can hold slices of a buffer that someone else changes. A `view struct` holds the same slices, and the compiler checks every change to the buffer."
+        },
+        {
+          "slug": "sources",
+          "title": "Which argument comes back?",
+          "written": true,
+          "minutes": 3,
+          "go": "new",
+          "goSummary": "The result could be part of `a` or part of `b`. Go leaves that to a comment. In comeback the clause `from (a, b)` puts it in the signature."
+        },
+        {
+          "slug": "shared-values",
+          "title": "One value, two owners",
+          "written": true,
+          "minutes": 4,
+          "go": "different",
+          "goSummary": "Copying a Go pointer gives two names for one value that either can change. In comeback `shared(v)` gives it two owners, and neither can change it."
+        },
+        {
+          "slug": "handles",
+          "title": "A handle to something that is gone",
+          "written": true,
+          "minutes": 4,
+          "go": "new",
+          "goSummary": "In Go you might keep an index into a slice. An `arena.Handle` also knows which value it was made for, so it never finds a newer one."
+        },
+        {
+          "slug": "cursors",
+          "title": "Walk up a tree",
+          "written": true,
+          "minutes": 5,
+          "go": "different",
+          "goSummary": "A Go node points to its parent. Here it holds an `arena.Ref`, and a cursor lets you read `at.parent` as if it were a pointer."
+        }
+      ]
+    },
     { "slug": "goroutines", "title": "Goroutines and channels" },
     { "slug": "c-libraries", "title": "C libraries" },
     { "slug": "network-and-timers", "title": "Network and timers" },

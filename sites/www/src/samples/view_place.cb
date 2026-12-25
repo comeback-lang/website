@@ -1,0 +1,17 @@
+package main
+
+type Bank struct {
+	balances []int
+}
+
+func (b inout Bank) At(i int) int from b {
+	return b.balances[i]
+}
+
+func main() {
+	b := Bank{balances: []int{10, 20}}
+	b.At(0) += 5
+	last := &b.At(1)
+	last++
+	println(b.balances[0], b.balances[1])
+}

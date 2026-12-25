@@ -66,7 +66,7 @@ const topics = grammar ? groups : chapter?.rules ?? [];
           <p>The name <code>f</code> identifies the parameter. Its type is <code>File</code>. The word <a href="/spec/ownership/#sink"><code>sink</code></a> says who takes ownership. Follow <a href="/spec/grammar/#ParameterDecl">ParameterDecl</a> for the syntax or <a href="/learn/ownership/sink/">run the example</a> to see who closes the file.</p>
           <h2>Quick reference</h2>
           <div class="spec-quick">
-            {['types','generics','errors','ownership','statements','panics','builtins','grammar'].map((name) => {
+            {['types','generics','errors','ownership','views','statements','panics','builtins','grammar'].map((name) => {
               const part = chapters.find((c) => c.slug === name)!;
               return <a href={path(name)}><strong>{part.title}<Icon name="next" /></strong>
                 {name === 'grammar' ? productions.length + ' linked definitions' : name === 'builtins' ? compiler.builtins.length + ' predeclared functions' : part.description}</a>;

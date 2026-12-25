@@ -1,0 +1,13 @@
+package main
+
+import "arena"
+
+func main() {
+	jobs := arena.Arena[string]{}
+	build := jobs.Insert("build")
+	jobs.Remove(build)
+	test := jobs.Insert("test")
+
+	println(jobs.Get(test) or { "gone" })
+	println(jobs.Get(build) or { "gone" })
+}

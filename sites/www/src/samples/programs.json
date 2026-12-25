@@ -84,5 +84,41 @@
     "source": "local",
     "plant": { "find": "seq := all(names)", "replace": "seq := all(names)\n\tnames[0] = \"Lin\"" },
     "code": "E0810"
+  },
+  {
+    "name": "view_place",
+    "source": "local",
+    "plant": { "find": "\tlast++\n", "replace": "\tb.balances = append(b.balances, 30)\n\tlast++\n" },
+    "code": "E0812"
+  },
+  {
+    "name": "view_field",
+    "source": "local",
+    "plant": { "find": "\tprintln(string(f.name)", "replace": "\tline[0] = 'U'\n\tprintln(string(f.name)" },
+    "code": "E0810"
+  },
+  {
+    "name": "view_sources",
+    "source": "local",
+    "plant": { "find": " from (a, b)", "replace": "" },
+    "code": "E0701"
+  },
+  {
+    "name": "shared_config",
+    "source": "local",
+    "plant": { "find": "\tkept := old\n", "replace": "\tkept := old\n\told.name = \"red\"\n" },
+    "code": "E1509"
+  },
+  {
+    "name": "arena_handle",
+    "source": "local",
+    "plant": { "find": "println(jobs.Get(build) or { \"gone\" })", "replace": "println(jobs.Get(build) + \"!\")" },
+    "code": "E0502"
+  },
+  {
+    "name": "arena_tree",
+    "source": "local",
+    "plant": { "find": "\tup := at.parent or { return at.name }\n\treturn path(up)", "replace": "\treturn path(at.parent)" },
+    "code": "E0502"
   }
 ]

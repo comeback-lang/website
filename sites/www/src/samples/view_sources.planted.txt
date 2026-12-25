@@ -1,0 +1,35 @@
+error[E0701]: `a` cannot be returned: that would move it out of the parameter `a`, which the caller lent
+  at main.cb:5:10
+  |
+3 | func longer(a, b []byte) []byte {
+  |             ~ `a` is declared in the default mode, which borrows it from the caller
+4 |     if len(a) >= len(b) {
+5 |         return a
+  |                ^ a `[]byte` is moved, not copied
+  |
+note: a slice is a move type: each value has one owner, and only a whole local variable or a `sink` parameter can give its value away
+help: to store a copy of its own, write `clone(a)`
+help: to take the caller's value over, declare the parameter `sink`
+help: to lend the caller elements that stay in `a` or `b`, say so in the signature
+  |
+3 | func longer(a, b []byte) []byte from (a, b) {
+  |                                 +++++++++++
+
+error[E0701]: `b` cannot be returned: that would move it out of the parameter `b`, which the caller lent
+  at main.cb:7:9
+  |
+3 | func longer(a, b []byte) []byte {
+  |                ~ `b` is declared in the default mode, which borrows it from the caller
+ ...
+7 |     return b
+  |            ^ a `[]byte` is moved, not copied
+  |
+note: a slice is a move type: each value has one owner, and only a whole local variable or a `sink` parameter can give its value away
+help: to store a copy of its own, write `clone(b)`
+help: to take the caller's value over, declare the parameter `sink`
+help: to lend the caller elements that stay in `a` or `b`, say so in the signature
+  |
+3 | func longer(a, b []byte) []byte from (a, b) {
+  |                                 +++++++++++
+
+cb: found 2 errors; run `cb explain E0701` to read more about the first

@@ -1,0 +1,26 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">We split <code>user=ada</code> into a name and a value. How many bytes do we copy?</p>
+
+<Section id="program">
+  <Cell name="view_field" />
+</Section>
+
+<Section id="how">
+  <p>None to split it. The two slices on <Line n={10} /> are windows onto the line. A struct that holds windows says so on <Line n={3} />, with <code>view struct</code>.</p>
+  <p>A <code>Field</code> owns nothing, so it must not outlive the line. On <Line n={18} /> the compiler notes that <code>f</code> borrows from <code>line</code>. The borrow lasts until the last use of <code>f</code> on <Line n={19} />.</p>
+</Section>
+
+<Section id="break">
+  <p>Overwrite the first byte of the line after splitting it and before printing. What should <code>f.name</code> hold?</p>
+  <Cell name="view_field" start="broken" />
+  <p>The name is still the start of that line, so the write would change it behind our back. Print the field first. Then the borrow is over and the write compiles. To keep a field for longer, copy its parts with <code>clone</code>.</p>
+</Section>
+
+<Section id="go">
+  <p>The Go program looks the same without the word <code>view</code>. Go permits the write, and the field then reads <code>User</code>.</p>
+</Section>

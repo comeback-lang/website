@@ -1,0 +1,18 @@
+error[E0502]: `+` needs a value on each side, and `jobs.Get(build)` may be absent
+  at main.cb:12:10
+    |
+ 12 |     println(jobs.Get(build) + "!")
+    |             ^^^^^^^^^^^^^^^ this is a `string?`: a `string`, or nothing
+  at cb:arena/arena.cb:127:19
+    |
+127 | func (a Arena[T]) Get(h Handle[T]) T? from a {
+    |                   ~~~ `Get` is declared to return `string?`
+    |
+note: an optional is unwrapped before it is used: the program says what happens when there is no value
+help: `jobs.Get(build) or { ... }` gives a value to use in its place, and `if v := jobs.Get(build) { ... }` runs only when the value is there
+help: to leave the function when there is no value, write `or return`
+    |
+ 12 |     println((jobs.Get(build) or return) + "!")
+    |             +                ++++++++++
+
+cb: found 1 error; run `cb explain E0502` to read more about it

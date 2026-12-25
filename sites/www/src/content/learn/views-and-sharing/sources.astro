@@ -1,0 +1,26 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">The function returns one of its two arguments. Which one should the compiler protect?</p>
+
+<Section id="program">
+  <Cell name="view_sources" />
+</Section>
+
+<Section id="how">
+  <p>Until the program runs, nobody can tell whether <Line n={5} /> or <Line n={7} /> returns. The clause <code>from (a, b)</code> on <Line n={3} /> names both, so the caller leaves both alone while it uses the result.</p>
+  <p>We last use <code>name</code> on <Line n={13} />. On <Line n={14} /> both slices are free again and Rome becomes Dome.</p>
+</Section>
+
+<Section id="break">
+  <p>Remove the clause from <Line n={3} />. The body stays the same. Does it still compile?</p>
+  <Cell name="view_sources" start="broken" />
+  <p>Without the clause, returning <code>a</code> would mean giving it away, and the caller only lent it. The message offers the three things we could mean: return a copy, take the argument over with <code>sink</code>, or lend it with <code>from</code>.</p>
+</Section>
+
+<Section id="go">
+  <p>A Go signature says nothing about this. The result shares its bytes with one of the arguments, and the reader finds out in the body or in the documentation.</p>
+</Section>

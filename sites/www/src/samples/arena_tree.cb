@@ -1,0 +1,24 @@
+package main
+
+import "arena"
+
+type Node struct {
+	name   string
+	parent arena.Ref[Node]?
+}
+
+type Tree struct {
+	nodes arena.Log[Node]
+}
+
+func path(at arena.Cursor[Tree, Node]) string {
+	up := at.parent or { return at.name }
+	return path(up) + "/" + at.name
+}
+
+func main() {
+	t := Tree{}
+	usr := t.nodes.Push(Node{name: "usr"})
+	lib := t.nodes.Push(Node{name: "lib", parent: usr})
+	println(path(arena.CursorOf(t, lib)))
+}

@@ -1,0 +1,26 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">The bank owns its balances. How can <code>At</code> hand one out without giving it away?</p>
+
+<Section id="program">
+  <Cell name="view_place" />
+</Section>
+
+<Section id="how">
+  <p>On <Line n={7} />, the result is an <code>int</code> with the clause <code>from b</code>. The method returns no copy. It lends the caller a place inside the bank.</p>
+  <p>So the call on <Line n={13} /> can stand on the left of <code>+=</code>, and 10 becomes 15. On <Line n={14} /> the <code>&amp;</code> keeps the place under a name. The increment on <Line n={15} /> changes the bank too.</p>
+</Section>
+
+<Section id="break">
+  <p>Append a third balance between <Line n={14} /> and <Line n={15} />, while we still hold <code>last</code>. Where would <code>last++</code> write?</p>
+  <Cell name="view_place" start="broken" />
+  <p>Appending may move the balances to a larger buffer. The compiler knows from the signature that <code>last</code> lives inside <code>b</code>, so it refuses the append until we are done with <code>last</code>.</p>
+</Section>
+
+<Section id="go">
+  <p>Go accepts the append. If the slice moves, the pointer still refers to the old buffer. The increment lands there and the bank keeps 20.</p>
+</Section>

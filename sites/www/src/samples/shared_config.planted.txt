@@ -1,0 +1,12 @@
+error[E1509]: `old.name` is assigned, but what `old` shares is never written
+  at main.cb:11:2
+   |
+11 |     old.name = "red"
+   |     ^^^^^^^^ this would change what every owner of the value reads
+   |     ~~~ this is a `shared Config`
+   |
+note: a `shared Config` may have any number of owners, and each of them may read the value at any time, so nothing ever changes it
+help: to give the value what it is to hold, change it before it is shared: keep it in a variable of its own, `value := Config{name: "blue", ports: []int{80}}`, and share that when it is complete
+help: to change a copy of your own, make it first: `mine := clone(*old)`; change that, and store it as the new value, `old = shared(mine)`: the other owners keep the value that they have
+
+cb: found 1 error; run `cb explain E1509` to read more about it
