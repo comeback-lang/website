@@ -253,7 +253,8 @@
           }
         },
         {
-          "match": "\\b(break|continue)\\s+([\\p{L}_][\\p{L}\\p{Nd}_]*)\\b",
+          "comment": "The label of a break or a continue. The or of x or break or { ... } is none.",
+          "match": "\\b(break|continue)\\s+(?!or\\s+(?:\\{|(?:return|break|continue)\\b|[\\p{L}_][\\p{L}\\p{Nd}_]*\\s*\\{))([\\p{L}_][\\p{L}\\p{Nd}_]*)\\b",
           "captures": {
             "1": {
               "name": "keyword.control.comeback"
@@ -293,8 +294,8 @@
     "or": {
       "patterns": [
         {
-          "comment": "or after an operand, before return, a block, or a name and a block. After a keyword that starts an operand, as in if or {, or is a name.",
-          "match": "(?:(?<=[\\p{L}\\p{Nd}_])(?<!\\breturn|\\brange|\\bcase|\\bswitch|\\bdefer|\\bgo|\\bif|\\bfor|\\belse|\\bvar|\\bconst|\\btype|\\bfunc|\\bpackage|\\bimport|\\bor)\\s+|(?<=[)\\]}\\\"'`])\\s*)(or)\\b(?=\\s*(?:/\\*.*?\\*/\\s*)*(?:\\{|return\\b|[\\p{L}_][\\p{L}\\p{Nd}_]*\\s*(?:/\\*.*?\\*/\\s*)*\\{))",
+          "comment": "or after an operand, before return, break, continue, a block, or a name and a block. After a keyword that starts an operand, as in if or {, or is a name.",
+          "match": "(?:(?<=[\\p{L}\\p{Nd}_])(?<!\\breturn|\\brange|\\bcase|\\bswitch|\\bdefer|\\bgo|\\bif|\\bfor|\\belse|\\bvar|\\bconst|\\btype|\\bfunc|\\bpackage|\\bimport|\\bor)\\s+|(?<=[)\\]}\\\"'`])\\s*)(or)\\b(?=\\s*(?:/\\*.*?\\*/\\s*)*(?:\\{|(?:return|break|continue)\\b|[\\p{L}_][\\p{L}\\p{Nd}_]*\\s*(?:/\\*.*?\\*/\\s*)*\\{))",
           "captures": {
             "1": {
               "name": "keyword.control.absence.comeback"
@@ -491,7 +492,7 @@
           "name": "support.function.builtin.ownership.comeback"
         },
         {
-          "match": "(?<!\\.)\\b(?:append|cap|clear|copy|delete|len|make|max|min|new|panic|pop|print|println|recover|replace|swap|take)\\b(?=\\s*\\()",
+          "match": "(?<!\\.)\\b(?:append|cap|clear|copy|delete|len|make|max|min|new|panic|pop|print|println|recover|replace|same|swap|take)\\b(?=\\s*\\()",
           "name": "support.function.builtin.comeback"
         },
         {
@@ -568,8 +569,17 @@
           }
         },
         {
-          "comment": "The type of a function that may change what it captured: next mutating func() int, each func(f mutating func(int)). The word is a keyword only before func on the same line; everywhere else it is a name. After a dot it is a field, but not after the three dots of a variadic parameter: steps ...mutating func() int.",
-          "match": "(?:(?<![\\p{L}\\p{Nd}_.])|(?<=\\.\\.\\.))(mutating)(?=\\s+(?:/\\*.*?\\*/\\s*)*func\\b)",
+          "comment": "A field of a struct, or a variable, with the name mutating or once and a function type: once func() int, var once func() = f. The word starts the line or stands behind var, but not behind inout var, which a parameter has. An entry of a list that is written over several lines starts its line too, and is a type: it ends with a comma.",
+          "match": "(?:^\\s*|(?<=\\bvar )(?<!\\binout var ))(mutating|once)(?=\\s+(?:/\\*.*?\\*/\\s*)*func\\b(?!.*,\\s*(?://.*)?$))",
+          "captures": {
+            "1": {
+              "name": "variable.other.comeback"
+            }
+          }
+        },
+        {
+          "comment": "The type of a function that may change what it captured, and of one that is called at most once: next mutating func() int, each func(f mutating func(int)), run func(f once func()). Each word is a keyword only before func on the same line; everywhere else it is a name. After a dot it is a field, but not after the three dots of a variadic parameter: steps ...mutating func() int.",
+          "match": "(?:(?<![\\p{L}\\p{Nd}_.])|(?<=\\.\\.\\.))(mutating|once)(?=\\s+(?:/\\*.*?\\*/\\s*)*func\\b)",
           "captures": {
             "1": {
               "name": "storage.modifier.ownership.comeback"
@@ -604,8 +614,8 @@
           }
         },
         {
-          "comment": "A parameter or a result named shared, in the parentheses of a function with a body or beside another that has a name: func set(shared bool, n int) { ... }, (v any, err error, shared bool). Where the name would stand there twice, and in results without another name, as in (int, shared Config), the word starts a type.",
-          "match": "(?<=[\\p{L}\\p{Nd}_\\]]\\(|\\)\\s\\()(?<!\\[\\]\\()(?!(?:(?:[^(),\\[\\]{}]|\\([^()]*\\)|\\[[^\\[\\]]*\\])+,\\s*)*shared\\s+(?:[^(),\\[\\]{}]|\\([^()]*\\)|\\[[^\\[\\]]*\\])+,\\s*(?:(?:[^(),\\[\\]{}]|\\([^()]*\\)|\\[[^\\[\\]]*\\])+,\\s*)*shared\\s)(?=(?:(?:[^(),\\[\\]{}]|\\([^()]*\\)|\\[[^\\[\\]]*\\])+,\\s*)*(?!shared\\b)[\\p{L}_][\\p{L}\\p{Nd}_]*\\s+(?:[^(),\\[\\]{}]|\\([^()]*\\)|\\[[^\\[\\]]*\\])+[,)]|(?<!\\)\\s\\()(?:(?:[^(),\\[\\]{}]|\\([^()]*\\)|\\[[^\\[\\]]*\\])+,\\s*)*[\\p{L}_][\\p{L}\\p{Nd}_]*\\s+(?:[^(),\\[\\]{}]|\\([^()]*\\)|\\[[^\\[\\]]*\\])+,?\\s*\\)(?:(?:[^(),\\[\\]{}]|\\([^()]*\\)|\\[[^\\[\\]]*\\])|,)*\\{)((?:(?:[^(),\\[\\]{}]|\\([^()]*\\)|\\[[^\\[\\]]*\\])+,\\s*)*)(shared)(?=\\s)",
+          "comment": "A parameter or a result named shared, in the parentheses of a function with a body or beside another that has a name: func set(shared bool, n int) { ... }, (v any, err error, shared bool). Where the name would stand there twice, and in results without another name, as in (int, shared Config), the word starts a type. So it does in the parentheses of an element, as in map[string](shared func(int) int), which a comma, another parenthesis or the brace of a literal follows.",
+          "match": "(?<=[\\p{L}\\p{Nd}_\\]]\\(|\\)\\s\\()(?<!\\[\\]\\()(?!(?<=\\]\\()(?:[^()]|\\([^()]*\\))*\\)(?:\\s*[,)]|\\{))(?!(?:(?:[^(),\\[\\]{}]|\\([^()]*\\)|\\[[^\\[\\]]*\\])+,\\s*)*shared\\s+(?:[^(),\\[\\]{}]|\\([^()]*\\)|\\[[^\\[\\]]*\\])+,\\s*(?:(?:[^(),\\[\\]{}]|\\([^()]*\\)|\\[[^\\[\\]]*\\])+,\\s*)*shared\\s)(?=(?:(?:[^(),\\[\\]{}]|\\([^()]*\\)|\\[[^\\[\\]]*\\])+,\\s*)*(?!shared\\b)[\\p{L}_][\\p{L}\\p{Nd}_]*\\s+(?:[^(),\\[\\]{}]|\\([^()]*\\)|\\[[^\\[\\]]*\\])+[,)]|(?<!\\)\\s\\()(?:(?:[^(),\\[\\]{}]|\\([^()]*\\)|\\[[^\\[\\]]*\\])+,\\s*)*[\\p{L}_][\\p{L}\\p{Nd}_]*\\s+(?:[^(),\\[\\]{}]|\\([^()]*\\)|\\[[^\\[\\]]*\\])+,?\\s*\\)(?:(?:[^(),\\[\\]{}]|\\([^()]*\\)|\\[[^\\[\\]]*\\])|,)*\\{)((?:(?:[^(),\\[\\]{}]|\\([^()]*\\)|\\[[^\\[\\]]*\\])+,\\s*)*)(shared)(?=\\s)",
           "captures": {
             "1": {
               "patterns": [
