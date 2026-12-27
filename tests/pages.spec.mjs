@@ -77,11 +77,22 @@ async function open(page, path, theme, width) {
   await page.evaluate(() => document.fonts.ready);
 }
 
+// The revision of the compiler that the approved pictures show. A page names the one that its
+// examples were made with, and another one there is no change of how the page looks.
+const pictured = 'bba6459';
+
+async function showPictured(page) {
+  await page.locator('a[href*="/comeback/commit/"]').evaluateAll((links, pictured) => {
+    for (const link of links) link.textContent = link.textContent.replace(/\b[0-9a-f]{7}\b/, pictured);
+  }, pictured);
+}
+
 for (const [name, path] of pages) {
   for (const width of widths) {
     for (const theme of themes) {
       test(`${name} looks as approved at ${width} pixels, ${theme}`, async ({ page }) => {
         await open(page, path, theme, width);
+        await showPictured(page);
         await expect(page).toHaveScreenshot(`${name}-${width}-${theme}.png`, { fullPage: true });
       });
     }
