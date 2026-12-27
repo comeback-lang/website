@@ -1,0 +1,18 @@
+---
+import Icon from './Icon.astro';
+
+interface Props {
+  link: { href: string; label: string; note?: string; icon?: 'avatar' | 'picture' | 'bag' };
+  described?: boolean;
+}
+const { link: { href, label, note, icon }, described } = Astro.props;
+const { pathname } = Astro.url;
+const current = pathname === href ? 'page' : pathname.startsWith(href) ? 'location' : undefined;
+---
+<a href={href} aria-current={current} aria-label={described ? label : undefined}>
+  {described && icon && <span class="menu-symbol"><Icon name={icon} /></span>}
+  <span>
+    <span class="nav-label">{label}{href.startsWith('https://') && <Icon name="arrow" />}</span>
+    {described && <span class="menu-note">{note}</span>}
+  </span>
+</a>

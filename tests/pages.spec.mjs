@@ -9,6 +9,7 @@ const pages = [
   ['index', '/'],
   ['style', '/style/'],
   ['comebackify', '/comebackify/'],
+  ['wallpapers', '/wallpapers/'],
   ['spec', '/spec/'],
   ['learn', '/learn/'],
   ['lesson', '/learn/errors/or-return/'],
@@ -19,7 +20,7 @@ const themes = ['light', 'dark'];
 test('the main menu opens Learn, Spec and Comebackify and identifies the current section without scripts', async ({ browser }) => {
   const page = await browser.newPage({ javaScriptEnabled: false });
   const menu = page.getByRole('navigation', { name: 'Main' });
-  const current = menu.locator('[aria-current]');
+  const current = menu.locator('[aria-current]:visible');
   await page.goto('/');
   await expect(current).toHaveCount(0);
   for (const [label, path, child] of [
@@ -28,15 +29,18 @@ test('the main menu opens Learn, Spec and Comebackify and identifies the current
   ]) {
     await menu.getByRole('link', { name: label, exact: true }).click();
     await expect(page).toHaveURL(path);
-    await expect(current).toHaveText(label);
+    await expect(current).toHaveAccessibleName(label);
     await expect(current).toHaveAttribute('aria-current', 'page');
     await page.goto(child);
-    await expect(current).toHaveText(label);
+    await expect(current).toHaveAccessibleName(label);
     await expect(current).toHaveAttribute('aria-current', 'location');
   }
+  const community = menu.locator('.community-menu summary');
+  await community.click();
   await menu.getByRole('link', { name: 'Comebackify' }).click();
   await expect(page).toHaveURL('/comebackify/');
-  await expect(current).toHaveText('Comebackify');
+  await community.click();
+  await expect(current).toHaveAccessibleName('Comebackify');
   await expect(current).toHaveAttribute('aria-current', 'page');
   const project = page.getByRole('navigation', { name: 'Project' });
   await project.getByRole('link', { name: 'Compare with Go' }).click();
@@ -46,22 +50,20 @@ test('the main menu opens Learn, Spec and Comebackify and identifies the current
   await page.close();
 });
 
-test('the main links fit in a single row beside or below the logo', async ({ page }) => {
+test('the header fits on one line at either side of the menu breakpoint', async ({ page }) => {
   await page.goto('/learn/');
   await page.evaluate(() => document.fonts.ready);
-  const links = page.getByRole('navigation', { name: 'Main' }).getByRole('link');
-  await expect(links).toHaveText(['Try it', 'Learn', 'Spec', 'Status', 'Comebackify', 'GitHub']);
-  for (const width of [320, 360, 368, 390, 400, 540, 620, 768, 1280]) {
+  const items = page.locator('.site-header :is(a, summary, button):visible');
+  for (const width of [320, 360, 368, 390, 400, 540, 620, 768, 863, 864, 900, 1280]) {
     await page.setViewportSize({ width, height: 800 });
-    const bounds = await links.evaluateAll((items) => items.map((item) => item.getBoundingClientRect().toJSON()));
-    const theme = await page.locator('#theme-switch').boundingBox();
-    for (const [i, link] of bounds.entries()) {
-      const previous = bounds[i - 1];
-      if (previous) expect(link.left).toBeGreaterThan(previous.right);
-      expect(link.top).toBe(bounds[0].top);
-      expect(link.left).toBeGreaterThanOrEqual(0);
-      expect(link.right).toBeLessThanOrEqual(width);
-      expect(link.right <= theme.x || link.top >= theme.y + theme.height).toBe(true);
+    const labels = width < 864 ? ['Menu'] : ['Language', 'Learn', 'Spec', 'Community', 'Playground'];
+    await expect(items).toHaveText(['', ...labels, '']);
+    const bounds = await items.evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().toJSON()));
+    for (const [i, item] of bounds.entries()) {
+      if (i) expect(item.left).toBeGreaterThan(bounds[i - 1].right);
+      expect(Math.abs(item.y + item.height / 2 - bounds[0].y - bounds[0].height / 2)).toBeLessThan(1);
+      expect(item.left).toBeGreaterThanOrEqual(0);
+      expect(item.right).toBeLessThanOrEqual(width);
     }
   }
 });
@@ -193,7 +195,7 @@ test('every swatch of the style guide has its color', async ({ page }) => {
 
 test('the page, code and compiler messages fit even with the full text expanded', async ({ page }) => {
   await open(page, '/', 'dark', 1280);
-  await page.locator('details').evaluateAll((all) => all.forEach((el) => { el.open = true; }));
+  await page.locator('main details').evaluateAll((all) => all.forEach((el) => { el.open = true; }));
 
   async function checkWidths() {
     for (const width of [320, 360, 390, 768, 912, 1024, 1280]) {

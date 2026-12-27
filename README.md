@@ -21,8 +21,14 @@ The sites of the comeback programming language, starting with its project page a
 * `tools/`: the checks that `just check` runs besides the token lint, and the small server the
   tests in the browser load the pages from.
 
-The repository is a set of npm workspaces, so the sites to come (a playground, a package
-site) join under `sites/` and share `style/`.
+The desktop menu, compact menu and footer share the links in
+`sites/www/src/data/navigation.ts`. The Playground at [cblang.run](https://cblang.run) and
+[the store](https://cblang.store) are separate sites.
+
+The wallpaper gallery is in `sites/www/src/pages/wallpapers.astro`. Keep only PNGs in
+`sites/www/public/wallpapers/`. Each design and theme pair has a 960×540 preview in
+`previews/` and three downloads in its theme folder (1920×1080, 2560×1440 and 3840×2160).
+The preview links to the same 4K file as the download button.
 
 ## Building
 

@@ -88,9 +88,11 @@
   --cb-diagnostic-indent: clamp(0.5ch, 100% - 34ch, 5ch);
   --cb-code-column: 27rem;   /* room for a short function and its gutter */
   --cb-nav-gap: clamp(var(--cb-space-2), 2.5vw, var(--cb-space-5));
-  --cb-menu-width: 26.25rem;
-  --cb-size-menu: var(--cb-size-sm);
-  --cb-menu-arrow: block;
+  --cb-menu-wide: flex;
+  --cb-menu-compact: none;
+  --cb-header-logo: calc(2 * var(--cb-size-lg));
+  --cb-footer-columns: 4;
+  --cb-menu-height: calc(var(--cb-viewport) - var(--cb-space-8) - var(--cb-space-6));
   --cb-gutter: clamp(var(--cb-space-4), 4vw, var(--cb-space-5));
   --cb-section: clamp(var(--cb-space-6), 5vw, var(--cb-space-8));
   /* The three lines of the project title scale with its column. */
@@ -120,13 +122,14 @@
   --cb-code-fix-bg: color-mix(in srgb, var(--cb-code-help) 9%, transparent);
 }
 
-/* Fit the six links below the wordmark on narrow phones. */
-@media (width < 25rem) {
-  :root { --cb-size-menu: var(--cb-size-xs); }
-}
-
-@media (width < 23rem) {
-  :root { --cb-menu-arrow: none; }
+/* Switch to one disclosure before the desktop navigation crowds the wordmark. */
+@media (width < 54rem) {
+  :root {
+    --cb-menu-wide: none;
+    --cb-menu-compact: block;
+    --cb-header-logo: var(--cb-space-6);
+    --cb-footer-columns: 2;
+  }
 }
 
 /* Keep a tab aligned with a wrapped continuation on small screens. */

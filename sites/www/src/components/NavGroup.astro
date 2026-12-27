@@ -1,0 +1,15 @@
+---
+import NavLink from './NavLink.astro';
+import type { groups } from '../data/navigation';
+
+interface Props {
+  group: (typeof groups)[number];
+}
+const { group } = Astro.props;
+---
+<div class="nav-group">
+  <p>{group.title}</p>
+  <ul>
+    {group.links.map(link => <li><NavLink link={link} /></li>)}
+  </ul>
+</div>

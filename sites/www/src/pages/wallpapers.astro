@@ -1,0 +1,54 @@
+---
+import Page from '../layouts/Page.astro';
+import Icon from '../components/Icon.astro';
+import '../styles/wallpapers.css';
+
+const designs = ['Current', 'Ripple', 'Still'];
+const themes = [
+  ['dracula', 'Dracula'],
+  ['catppuccin-mocha', 'Catppuccin Mocha'],
+];
+const sizes = [
+  ['1080p', '1920x1080'],
+  ['1440p', '2560x1440'],
+  ['4K', '3840x2160'],
+];
+const wallpapers = designs.flatMap(design => themes.map(([id, theme]) => {
+  const key = id + '-' + design.toLowerCase();
+  return {
+    design, theme,
+    preview: `/wallpapers/previews/${key}.png`,
+    file: (resolution: string) => `/wallpapers/${id}/comby-${key}-${resolution}.png`,
+  };
+}));
+---
+<Page title="Comby wallpapers · comeback" description="Download Comby wallpapers in Dracula and Catppuccin Mocha for 1080p, 1440p and 4K desktops.">
+  <link slot="head" rel="canonical" href="https://cblang.dev/wallpapers/" />
+  <div class="inner wallpapers">
+    <h1>Comby wallpapers</h1>
+    <p class="lead">Open a preview at full size or choose a resolution to download the PNG.</p>
+    <div class="wallpaper-grid">
+      {wallpapers.map(({design, theme, preview, file}) => (
+        <article>
+          <a class="wallpaper-preview" href={file('3840x2160')} aria-label={`View ${design} in ${theme} at full size`}>
+            <img src={preview} alt="" width="960" height="540" />
+            <span><Icon name="expand" /></span>
+          </a>
+          <div class="wallpaper-caption">
+            <h2>{design} <span>{theme}</span></h2>
+            <div class="wallpaper-sizes">
+              {sizes.map(([label, size]) => (
+                <a class="button" download href={file(size)}
+                   aria-label={`Download ${design} in ${theme}, ${label} PNG`}
+                   title={size.replace('x', ' × ') + ' PNG'}>
+                  <Icon name="download" />{label}
+                </a>
+              ))}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+    <p class="wallpaper-more">For a profile picture, <a href="/comebackify/">make your own Comby</a>.</p>
+  </div>
+</Page>

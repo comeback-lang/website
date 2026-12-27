@@ -1,19 +1,22 @@
 ---
 // The foot of every page of cblang.dev.
 
+import NavGroup from './NavGroup.astro';
+import NavLink from './NavLink.astro';
+import { groups, quickLinks } from '../data/navigation';
 import '../styles/footer.css';
 ---
 
 <footer class="site-footer">
   <div class="inner">
-    <div class="footer-row">
-      <p class="footer-names"><span>comeback · cb · .cb</span> <span>cblang.dev</span></p>
-      <nav aria-label="Project">
-        <a href="/#differences">Compare with Go</a>
-        <a href="/#foreword">About comeback</a>
-        <a href="/comebackify/">Comebackify</a>
-      </nav>
-    </div>
+    <nav class="footer-row" aria-label="Project">
+      <div class="nav-group">
+        <p>Code</p>
+        <ul>{quickLinks.map(link => <li><NavLink link={link} /></li>)}</ul>
+      </div>
+      {groups.map(group => <NavGroup group={group} />)}
+    </nav>
+    <p class="footer-names"><span>comeback · cb · .cb</span> <span>cblang.dev</span></p>
     <p>comeback is a project by Federico Simonetti, BSD 3-Clause licensed. It is independent, and not affiliated with or endorsed by any project or company this page names, the Go project, Google and the LLVM Foundation among them. The names of other projects and products belong to their owners and are used here only to refer to them.</p>
   </div>
 </footer>

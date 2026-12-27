@@ -1,4 +1,6 @@
 ---
+import { playground } from '../data/navigation';
+import Icon from '../components/Icon.astro';
 import Sample from '../components/Sample.astro';
 import manifest from '../samples/manifest.json';
 import '../styles/samples.css';
@@ -41,6 +43,9 @@ const { commit } = manifest.comeback;
       <span>Compiler messages recorded with <a href={`https://github.com/comeback-lang/comeback/commit/${commit}`}>cb {commit.slice(0, 7)}</a>.</span>
       <span>Fixed programs run in your browser as WebAssembly.</span>
     </p>
+    <div class="actions">
+      <a class="button" href={playground.href}>Open the Playground <Icon name="arrow" /></a>
+    </div>
   </div>
 </section>
 
