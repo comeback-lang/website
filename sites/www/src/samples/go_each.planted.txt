@@ -1,0 +1,14 @@
+error[E0402]: `sync.Each` calls its function on several goroutines at once, and this one changes what it captured
+  at main.cb:17:19
+   |
+17 |     sync.Each(&rows, func(i int, r inout Row) {
+   |                      ^^^^^^^^^^^^^^^^^^^^^^^^^^ several goroutines call this at once
+18 |         weight++
+   |         ~~~~~~ the literal changes `weight` here, a variable of the function around it
+   |
+note: two goroutines that change one variable at once may lose what one of them wrote, so the function that `sync.Each` calls changes nothing but the element that it is lent
+note: `T` is `Row` in this call: cb worked it out from `&rows`, the first argument that says what `T` is
+help: count in a value that changes in one step: `n := atomic.Int64{}`, then `n.Add(1)` in the function and `n.Load()` after the loop
+help: or let each call write a result into its own element, and put the results together afterwards
+
+cb: found 1 error; run `cb explain E0402` to read more about it

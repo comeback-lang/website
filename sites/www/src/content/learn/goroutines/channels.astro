@@ -1,0 +1,28 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">One goroutine counts the words of the pages that another one sends. Who owns a page after it was sent?</p>
+
+<Section id="program">
+  <p>The output comes from a native run of <code>cb</code>. The browser target has one stack, so it runs no goroutines.</p>
+  <Cell name="go_channel" />
+</Section>
+
+<Section id="how">
+  <p><Line n={17} /> starts <code>count</code> in a goroutine of its own, and <code>main</code> goes on at once. The two talk over two channels, made on <Line n={16} />. One carries pages. The other carries numbers and has room for two.</p>
+  <p><Line n={21} /> sends <code>home</code>. The page moves to whoever receives it, with its slice of words. Nothing is copied, and <code>home</code> is empty from here on. That’s why <Line n={20} /> prints the name first.</p>
+  <p>The loop on <Line n={9} /> takes one page after another. It ends when the channel is closed on <Line n={23} /> and no page is left in it. The loop on <Line n={25} /> works the same way.</p>
+</Section>
+
+<Section id="break">
+  <p>What if <code>main</code> adds a word to the page after sending it?</p>
+  <Cell name="go_channel" start="broken" />
+  <p>The other goroutine may be counting those words right now. The compiler says who has the page and refuses the change. To keep a page of your own, send a copy: <code>pages &lt;- clone(home)</code>.</p>
+</Section>
+
+<Section id="go">
+  <p>Go accepts the late change. Both goroutines then use the same slice at the same time, and what gets counted depends on which one is faster.</p>
+</Section>

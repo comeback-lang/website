@@ -46,8 +46,8 @@
   },
   {
     "number": "10",
-    "name": "Runtime",
-    "done": false
+    "name": "Goroutines and channels",
+    "done": true
   },
   {
     "number": "11",

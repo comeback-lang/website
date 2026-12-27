@@ -1,0 +1,26 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">A hundred goroutines each count one visit. How do we get to exactly one hundred?</p>
+
+<Section id="program">
+  <Cell name="go_atomic" />
+</Section>
+
+<Section id="how">
+  <p>The count on <Line n={9} /> is an <code>atomic.Int64</code>, a number that changes in one step. With <code>shared</code> it can have many owners, and each goroutine gets to be one of them.</p>
+  <p><Line n={12} /> starts a goroutine that the group <code>wg</code> keeps track of. <code>wg.Wait()</code> on <Line n={16} /> returns when all of them have finished, so <Line n={17} /> reads the final count.</p>
+</Section>
+
+<Section id="break">
+  <p>Would an ordinary <code>int</code> do?</p>
+  <Cell name="go_atomic" start="broken" />
+  <p>A goroutine never shares an ordinary variable with anyone. It gets a copy, so a hundred copies would each go from 0 to 1. The compiler reports this instead of printing 0, and offers the type we started with.</p>
+</Section>
+
+<Section id="go">
+  <p>In Go the version with <code>hits++</code> compiles. All goroutines change one variable, and now and then two of them read the same number and one visit is lost. Go’s race detector can catch it while the program runs.</p>
+</Section>

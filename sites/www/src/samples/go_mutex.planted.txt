@@ -1,0 +1,27 @@
+error[E0206]: `account.Lock` takes 1 argument, but none was given
+  at main.cb:15:17
+   |
+15 |             account.Lock()
+   |                          ^ an argument for `f` is missing
+  at cb:sync/sync.cb:45:23
+   |
+45 | func (m Mutex[T]) Lock(f once func(v inout T)) {
+   |                       ~~~~~~~~~~~~~~~~~~~~~~~~ `account.Lock` declares 1 parameter
+   |
+note: a lock holds what it guards, and lends it to a function that is called while the lock is held: so nothing reaches the value without the lock, and the lock is given back when the function returns, also where that panics
+help: write what needs the lock as that function: `account.Lock(func(v inout Account) { ... })`
+
+error[E0219]: `sync.Mutex[Account]` has no field or method `Unlock`
+  at main.cb:17:12
+   |
+17 |             account.Unlock()
+   |                     ^^^^^^ a lock is given back by itself
+  at cb:sync/sync.cb:22:6
+   |
+22 | type Mutex[T unshared] struct {
+   |      ~~~~~ `sync.Mutex[Account]` is declared here
+   |
+note: a lock holds what it guards, and lends it to a function that is called while the lock is held: so nothing reaches the value without the lock, and the lock is given back when the function returns, also where that panics
+help: write what needs the lock as a function, and leave this call out: `account.Lock(func(v inout Account) { ... })`
+
+cb: found 2 errors; run `cb explain E0206` to read more about the first

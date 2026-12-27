@@ -1,0 +1,27 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">Ten goroutines add an entry to one account. What makes sure they take turns?</p>
+
+<Section id="program">
+  <Cell name="go_mutex" />
+</Section>
+
+<Section id="how">
+  <p><Line n={11} /> puts the account inside the lock. From here on there is one way to reach it: call <code>Lock</code> and pass a function.</p>
+  <p>On <Line n={15} /> that function borrows the account as <code>a</code>. While it runs, every other goroutine waits. When it returns, the lock is released, even if it panics.</p>
+  <p><code>LockGet</code> on <Line n={22} /> does the same and hands back what the function returns. We get the total out, and the entries stay inside.</p>
+</Section>
+
+<Section id="break">
+  <p>If you come from Go, your fingers will write this.</p>
+  <Cell name="go_mutex" start="broken" />
+  <p>There is no <code>Unlock</code>. The first message shows what <code>Lock</code> takes, and the second explains why the lock releases itself.</p>
+</Section>
+
+<Section id="go">
+  <p>In Go the mutex and the entries are neighbours in a struct. Forget the lock in one place and the program still compiles. Return early without <code>defer</code> and nobody else gets in again.</p>
+</Section>

@@ -1,0 +1,26 @@
+package main
+
+import "sync"
+
+type Row struct {
+	cells []int
+	sum   int
+}
+
+func main() {
+	rows := []Row{}
+	for i := range 4 {
+		rows = append(rows, Row{cells: []int{i, i * 10}})
+	}
+	weight := 3
+
+	sync.Each(&rows, func(i int, r inout Row) {
+		for _, c := range r.cells {
+			r.sum += c * weight
+		}
+	})
+
+	for i := range rows {
+		println(rows[i].sum)
+	}
+}

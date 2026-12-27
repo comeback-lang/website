@@ -1,0 +1,28 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">A worker hands out jobs until somebody tells it to stop. What happens to the job it was offering at that moment?</p>
+
+<Section id="program">
+  <Cell name="go_select" />
+</Section>
+
+<Section id="how">
+  <p>The <code>select</code> on <Line n={7} /> waits for two things at once: someone who takes the job, or the signal to stop.</p>
+  <p><Line n={8} /> offers <code>next</code>. The job leaves the variable only if someone takes it. Then <Line n={9} /> fetches another one. If the stop signal comes first, <code>next</code> still holds its job, so <Line n={11} /> counts it among those left.</p>
+  <p><code>next</code> is an optional. After the last job <code>pop</code> gives <code>none</code> and the loop ends.</p>
+  <p><Line n={22} /> closes <code>stop</code>. A closed channel is always ready, so the worker sees it no matter when it looks.</p>
+</Section>
+
+<Section id="break">
+  <p>Why not take the job out of the slice right in the case?</p>
+  <Cell name="go_select" start="broken" />
+  <p>A <code>select</code> prepares all of its cases before it chooses one. The job would already be off the list when the stop signal wins, and nobody would have it. The compiler shows the variable that keeps it safe.</p>
+</Section>
+
+<Section id="go">
+  <p>The Go worker reads the last element in the case and shortens the slice afterwards. That works, as long as nobody forgets that the element is still in the slice until then.</p>
+</Section>

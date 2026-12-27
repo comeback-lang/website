@@ -1,0 +1,27 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">Each row needs its own sum. The rows are independent, so why not work on all of them at once?</p>
+
+<Section id="program">
+  <Cell name="go_each" />
+</Section>
+
+<Section id="how">
+  <p><Line n={17} /> calls the function once for each row and spreads the calls over several goroutines. <code>sync.Each</code> returns when all of them are done.</p>
+  <p>Each call borrows one row as <code>r</code> and may change it. No two calls get the same row. All of them read <code>weight</code> right where it is, without a copy. That is safe because <code>main</code> waits on <Line n={17} /> until the last call returns.</p>
+  <p>The rows never move, so <Line n={24} /> prints the sums in order.</p>
+</Section>
+
+<Section id="break">
+  <p>Let every call raise the weight by one.</p>
+  <Cell name="go_each" start="broken" />
+  <p>Now the calls would change one variable from several goroutines. The compiler points at the change and suggests a count that changes in one step, or a result stored in each row.</p>
+</Section>
+
+<Section id="go">
+  <p>The Go version starts a goroutine for each row and counts them with a <code>WaitGroup</code>. Nothing keeps a goroutine from writing to <code>weight</code> or to somebody else’s row.</p>
+</Section>

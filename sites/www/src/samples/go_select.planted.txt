@@ -1,0 +1,10 @@
+error[E1603]: what `pop` takes out of `jobs` would be lost where another case is taken
+  at main.cb:8:15
+  |
+8 |         case out <- pop(&jobs) or { return 0 }:
+  |                     ^^^^^^^^^^ worked out before the choice, whichever case it falls on
+  |
+note: a variable that a case sends is given away only where that case is taken: with every other case it holds its value
+help: take it out before the `select`, and send the variable, which may be absent: `next := pop(&jobs)`, then `case ... <- next:`. Where `next` is `none` the case is left out
+
+cb: found 1 error; run `cb explain E1603` to read more about it

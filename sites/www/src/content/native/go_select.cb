@@ -1,0 +1,24 @@
+package main
+
+// hand gives the jobs away one by one, until there are none or somebody says stop.
+func hand(jobs sink []string, out chan<- string, stop <-chan bool) int {
+	next := pop(&jobs)
+	for next != none {
+		select {
+		case out <- next:
+			next = pop(&jobs)
+		case <-stop:
+			return len(jobs) + 1
+		}
+	}
+	return 0
+}
+
+func main() {
+	out, stop := make(chan string), make(chan bool)
+	left := go hand([]string{"paint", "saw", "measure"}, out, stop)
+	println(<-out or { "" })
+	println(<-out or { "" })
+	close(stop)
+	println(<-left or { 0 }, "left")
+}

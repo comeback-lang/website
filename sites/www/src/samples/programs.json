@@ -121,5 +121,41 @@
     "source": "local",
     "plant": { "find": "\tup := at.parent or { return at.name }\n\treturn path(up)", "replace": "\treturn path(at.parent)" },
     "code": "E0502"
+  },
+  {
+    "name": "go_channel",
+    "native": true,
+    "plant": { "find": "\tclose(pages)\n", "replace": "\thome.words = append(home.words, \"World\")\n\tclose(pages)\n" },
+    "code": "E0703"
+  },
+  {
+    "name": "go_atomic",
+    "native": true,
+    "plant": { "find": "import (\n\t\"sync\"\n\t\"sync/atomic\"\n)\n\nfunc main() {\n\thits := shared(atomic.Int64{})\n\twg := shared(sync.WaitGroup{})\n\tfor range 100 {\n\t\twg.Go(func() {\n\t\t\thits.Add(1)\n\t\t})\n\t}\n\twg.Wait()\n\tprintln(hits.Load())", "replace": "import \"sync\"\n\nfunc main() {\n\thits := 0\n\twg := shared(sync.WaitGroup{})\n\tfor range 100 {\n\t\twg.Go(func() {\n\t\t\thits++\n\t\t})\n\t}\n\twg.Wait()\n\tprintln(hits)" },
+    "code": "E0818"
+  },
+  {
+    "name": "go_select",
+    "native": true,
+    "plant": { "find": "case out <- next:\n\t\t\tnext = pop(&jobs)", "replace": "case out <- pop(&jobs) or { return 0 }:" },
+    "code": "E1603"
+  },
+  {
+    "name": "go_result",
+    "native": true,
+    "plant": { "find": "\tprintln(\"two pages are loading\")\n", "replace": "\tgo load(\"/news\")\n\tprintln(\"two pages are loading\")\n" },
+    "code": "E0504"
+  },
+  {
+    "name": "go_mutex",
+    "native": true,
+    "plant": { "find": "\t\t\taccount.Lock(func(a inout Account) {\n\t\t\t\ta.entries = append(a.entries, i)\n\t\t\t})\n", "replace": "\t\t\taccount.Lock()\n\t\t\tprintln(\"adding\", i)\n\t\t\taccount.Unlock()\n" },
+    "code": "E0206"
+  },
+  {
+    "name": "go_each",
+    "native": true,
+    "plant": { "find": "\t\tfor _, c := range r.cells {\n", "replace": "\t\tweight++\n\t\tfor _, c := range r.cells {\n" },
+    "code": "E0402"
   }
 ]

@@ -259,7 +259,61 @@
         }
       ]
     },
-    { "slug": "goroutines", "title": "Goroutines and channels" },
+    {
+      "slug": "goroutines",
+      "title": "Goroutines and channels",
+      "summary": "Give values to other goroutines, wait for several channels and let a lock hold what it protects.",
+      "lessons": [
+        {
+          "slug": "channels",
+          "title": "Give a page away",
+          "written": true,
+          "minutes": 4,
+          "go": "different",
+          "goSummary": "The program reads as it does in Go. In Go `main` can go on changing the page after the send. Here the page belongs to the goroutine that receives it."
+        },
+        {
+          "slug": "counting",
+          "title": "A hundred goroutines, one count",
+          "written": true,
+          "minutes": 4,
+          "go": "different",
+          "goSummary": "In Go `hits++` in a goroutine compiles, and the count is sometimes wrong. In comeback two goroutines never share an ordinary variable."
+        },
+        {
+          "slug": "select",
+          "title": "Until somebody says stop",
+          "written": true,
+          "minutes": 5,
+          "go": "different",
+          "goSummary": "A Go case sends an element and the next line shortens the slice. Here a job leaves its variable only when its case is taken."
+        },
+        {
+          "slug": "results",
+          "title": "Two pages at once",
+          "written": true,
+          "minutes": 4,
+          "go": "new",
+          "goSummary": "The expression `go load(path)` is a channel with the result, error included. In Go you write the channel, the struct for the two results and the send."
+        },
+        {
+          "slug": "locks",
+          "title": "The lock holds the account",
+          "written": true,
+          "minutes": 4,
+          "go": "different",
+          "goSummary": "A Go mutex sits beside the data and a comment names what it protects. A `sync.Mutex[Account]` holds the account and lends it to a function."
+        },
+        {
+          "slug": "each",
+          "title": "One call for each row",
+          "written": true,
+          "minutes": 4,
+          "go": "new",
+          "goSummary": "`sync.Each` takes the place of a `WaitGroup` and a loop of goroutines. Each call borrows one row, so nothing is shared by accident."
+        }
+      ]
+    },
     { "slug": "c-libraries", "title": "C libraries" },
     { "slug": "network-and-timers", "title": "Network and timers" },
     { "slug": "standard-library", "title": "The standard library" },

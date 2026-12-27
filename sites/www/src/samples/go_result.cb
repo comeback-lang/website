@@ -1,0 +1,21 @@
+package main
+
+type Missing struct {
+	path string
+}
+
+func (m Missing) Error() string { return "nothing at " + m.path }
+
+func load(path string) (string ! error) {
+	if path == "/old" {
+		return Missing{path: path}
+	}
+	return "the page " + path
+}
+
+func main() {
+	home, old := go load("/home"), go load("/old")
+	println("two pages are loading")
+	println((<-home or return) or err { err.Error() })
+	println((<-old or return) or err { err.Error() })
+}

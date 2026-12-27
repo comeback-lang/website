@@ -1,0 +1,27 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">We need two pages, and each takes a while to load. Can we load both at once and still handle the errors?</p>
+
+<Section id="program">
+  <Cell name="go_result" />
+</Section>
+
+<Section id="how">
+  <p>On <Line n={17} /> <code>go</code> stands where a value is expected. Each <code>go load(...)</code> starts a goroutine and gives us a channel on which its result will arrive. <Line n={18} /> runs without waiting for either.</p>
+  <p><Line n={19} /> waits for the first page. Two things are unwrapped here. <code>&lt;-home</code> is an optional, as every receive is. Inside is the result of <code>load</code>, either a page or an error, and the second <code>or</code> handles the error.</p>
+  <p>The second page fails, and <Line n={20} /> prints why. If we never asked for it, the goroutine would still finish. Its channel has room for the one result.</p>
+</Section>
+
+<Section id="break">
+  <p>Now start a third load and never look at the result.</p>
+  <Cell name="go_result" start="broken" />
+  <p>Without anyone to receive it, the error would vanish. The compiler refuses to lose it in silence and shows how to say that you mean it.</p>
+</Section>
+
+<Section id="go">
+  <p>Go has no value for a <code>go</code> statement. The Go version declares a struct for the page and its error, makes a channel with room for one, and starts a function that sends the struct. And it accepts <code>go load("/news")</code> without a word about the error.</p>
+</Section>

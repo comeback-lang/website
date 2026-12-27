@@ -1,0 +1,15 @@
+error[E0504]: the error of `load("/news")` is ignored: a goroutine has nobody to return it to
+  at main.cb:18:5
+   |
+18 |     go load("/news")
+   |     ~~ the function goes on, and does not see what the call returns
+   |        ^^^^^^^^^^^^^ this call can fail with an `error`, and nothing looks at it
+   |
+note: an error is handled, passed on to the caller, or discarded in writing; it is never dropped without a trace
+help: to handle the error, start a function literal that does: `go func() { load("/news") or { ... } }()`
+help: to discard the error on purpose, start a function literal that says so
+   |
+18 |     go func() { _ = load("/news") }()
+   |        ++++++++++++               +++
+
+cb: found 1 error; run `cb explain E0504` to read more about it

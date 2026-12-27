@@ -1,0 +1,30 @@
+package main
+
+import "sync"
+
+type Account struct {
+	owner   string
+	entries []int
+}
+
+func main() {
+	account := shared(sync.NewMutex(Account{owner: "Ada", entries: []int{}}))
+	wg := shared(sync.WaitGroup{})
+	for i := range 10 {
+		wg.Go(func() {
+			account.Lock(func(a inout Account) {
+				a.entries = append(a.entries, i)
+			})
+		})
+	}
+	wg.Wait()
+
+	total := account.LockGet(func(a inout Account) int {
+		t := 0
+		for _, e := range a.entries {
+			t += e
+		}
+		return t
+	})
+	println(total)
+}

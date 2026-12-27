@@ -1,0 +1,18 @@
+package main
+
+import (
+	"sync"
+	"sync/atomic"
+)
+
+func main() {
+	hits := shared(atomic.Int64{})
+	wg := shared(sync.WaitGroup{})
+	for range 100 {
+		wg.Go(func() {
+			hits.Add(1)
+		})
+	}
+	wg.Wait()
+	println(hits.Load())
+}
