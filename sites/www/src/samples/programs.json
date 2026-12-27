@@ -16,7 +16,8 @@
   },
   {
     "name": "welcome_back",
-    "plant": { "find": "World!\")", "replace": "World!)" },
+    "source": "local",
+    "plant": { "find": "World.\")", "replace": "World.)" },
     "code": "E0002"
   },
   {

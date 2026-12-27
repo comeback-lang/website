@@ -42,10 +42,10 @@
       "name": "welcome_back",
       "module": "welcome_back.wasm",
       "bytes": 888,
-      "sha256": "b295b1d9220ef9f7a212f2eaac5245e82c73279a59e3c30f440dd693e9603c5f",
-      "source": "cb66ffa66ee154b5a61952f8f791c465b0ddb99306225572292ddf0b87ae173d",
-      "output": "79ed835459e830c3d09d54c57c0fcfd6c758e6cc43cc03f5a709720ea0462ecd",
-      "diagnostic": "c1f4b48ed7619a71c2f11d65f8dc2f18829785ec721093d973a6983e1da325a4"
+      "sha256": "96fd5c67e078b3cd95eb60543cd04a8d6fab37366a0c607081ec21f3d23af996",
+      "source": "e366980831af8f7c16194eed8850d2661c40d020cd5ab9d2961d590b29815287",
+      "output": "7b201c18ce420f186059834f8791bb810e8e5ac29fb259c949ab71439f7d939f",
+      "diagnostic": "dcb64b1915577413db874e4d58b1892944fd7ebc2568cb5880dc88b96e39f569"
     },
     {
       "name": "defer_held_closures",

@@ -1,7 +1,7 @@
 error[E0002]: string literal is not closed
   at main.cb:4:10
   |
-4 |     println("Welcome back, World!)
+4 |     println("Welcome back, World.)
   |             ^ the string starts here and is still open at the end of the line
   |
 help: add the closing `"`

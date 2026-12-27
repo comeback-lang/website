@@ -138,6 +138,7 @@ test('the question about Go is asked once, and every page follows the answer', a
 test('familiar lessons keep the program, output and mistake in view for readers who know Go', async ({ page }) => {
   await answer(page, 'yes');
   await page.goto('/learn/basics/welcome-back/');
+  await expect(page).toHaveTitle('Welcome back, World. · Learn comeback');
   await expect(page.getByText('Familiar from Go')).toBeVisible();
   await expect(page.locator('.lesson-lead:visible')).toContainText('standard output');
   await expect(page.locator('#program [data-output]')).toBeVisible();

@@ -27,10 +27,11 @@ if (lesson.go === 'familiar' && !lesson.goSummary) {
 const reference = Object.keys(lessons).find((key) => lessons[key] === unitSlug + '/' + lessonSlug);
 const rule = reference && chapters.find((chapter) => chapter.slug === reference.split('/')[0])?.rules.find((r) => r.id === reference.split('#')[1]);
 const { previous, next } = neighbors(unitSlug, lessonSlug);
+const titleSeparator = lesson.title.endsWith('.') ? ' · ' : ': ';
 const place = (w: (typeof written)[number]) => `Unit ${w.number}, lesson ${w.position}`;
 ---
 
-<Learn title={`${lesson.title}: Learn comeback`} unit={unitSlug} lesson={lessonSlug}>
+<Learn title={`${lesson.title}${titleSeparator}Learn comeback`} unit={unitSlug} lesson={lessonSlug}>
   <article class="lesson" data-lesson-id={`${unitSlug}/${lessonSlug}`}>
     <header class="lesson-header">
       <h1 tabindex="-1" data-go-focus>{lesson.title}</h1>

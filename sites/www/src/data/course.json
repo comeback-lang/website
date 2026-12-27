@@ -7,7 +7,7 @@
       "lessons": [
         {
           "slug": "welcome-back",
-          "title": "Welcome back, World!",
+          "title": "Welcome back, World.",
           "written": true,
           "minutes": 3,
           "go": "familiar",
