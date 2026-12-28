@@ -1,6 +1,6 @@
 ---
 interface Props {
-  name: 'file' | 'play' | 'copy' | 'arrow' | 'next' | 'reset' | 'check' | 'terminal' | 'down' | 'menu' | 'close' | 'avatar' | 'picture' | 'bag' | 'download' | 'expand';
+  name: 'file' | 'play' | 'copy' | 'arrow' | 'next' | 'reset' | 'check' | 'terminal' | 'down' | 'menu' | 'close' | 'avatar' | 'picture' | 'bag' | 'download' | 'expand' | 'star';
 }
 
 const paths = {
@@ -20,6 +20,7 @@ const paths = {
   bag: 'M4 7h16l1 14H3zM8 10V6a4 4 0 0 1 8 0v4',
   download: 'M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5',
   expand: 'M14 4h6v6m0-6-7 7M4 14v6h6m-6 0 7-7',
+  star: 'm12 2 3.15 6.48 7.15 1.03-5.17 5.04 1.22 7.07L12 18.28l-6.35 3.34 1.22-7.07L1.7 9.51l7.15-1.03Z',
 };
 const { name } = Astro.props;
 ---

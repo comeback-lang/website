@@ -109,6 +109,50 @@ h2 code {
   display: block;
 }
 
+.hero .actions {
+  row-gap: var(--cb-space-1);
+}
+
+.hero-star .icon:first-child {
+  color: var(--cb-link);
+}
+
+.hero-star:is(:hover, :focus-visible) .icon:first-child {
+  fill: currentcolor;
+}
+
+.hero-star .icon:last-child {
+  width: var(--cb-size-sm);
+  color: var(--cb-fg-muted);
+}
+
+.hero-compare {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--cb-space-3) / 2);
+  min-height: calc(var(--cb-space-6) + var(--cb-space-2));
+  padding-inline: var(--cb-space-2);
+  color: var(--cb-fg-muted);
+  font-size: var(--cb-size-sm);
+  font-weight: var(--cb-weight-strong);
+  text-decoration: none;
+}
+
+.hero-compare:is(:hover, :focus-visible) {
+  color: var(--cb-link);
+}
+
+@container (width < 29rem) {
+  .hero-compare {
+    flex-basis: 100%;
+    padding-inline: 0;
+  }
+}
+
+@container (width < 19rem) {
+  .hero .button { padding-inline: var(--cb-space-3); }
+}
+
 .lead {
   color: var(--cb-fg-muted);
   font-size: var(--cb-size-md);

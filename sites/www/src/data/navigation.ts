@@ -1,5 +1,6 @@
-// Shared by the header, compact menu, footer and links out of the guided examples.
+// Shared by the menus, footer and homepage.
 export const playground = { href: 'https://cblang.run', label: 'Playground' };
+export const repository = { href: 'https://github.com/comeback-lang/comeback', label: 'GitHub' };
 export const docs = [
   { href: '/learn/', label: 'Learn' },
   { href: '/spec/', label: 'Spec' },
@@ -20,7 +21,7 @@ export const project = {
     { href: '/#status', label: 'Status' },
     { href: '/#foreword', label: 'About comeback' },
     { href: '/#acknowledgements', label: 'Acknowledgements' },
-    { href: 'https://github.com/comeback-lang/comeback', label: 'GitHub' },
+    repository,
   ],
 };
 export const community = {

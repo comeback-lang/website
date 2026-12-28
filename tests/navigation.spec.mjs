@@ -1,6 +1,35 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 
+test('the homepage links to the compiler and keeps both buttons together without scripts', async ({ browser }) => {
+  const page = await browser.newPage({ javaScriptEnabled: false });
+  await page.goto('/');
+  await page.evaluate(() => document.fonts.ready);
+  const hero = page.locator('.hero');
+  const run = hero.getByRole('link', { name: 'Try it' });
+  const star = hero.getByRole('link', { name: 'Star on GitHub', exact: true });
+  const compare = hero.getByRole('link', { name: 'Compare with Go' });
+  await expect(run).toHaveAttribute('href', '#try-it');
+  await expect(star).toHaveAttribute('href', 'https://github.com/comeback-lang/comeback');
+  await expect(compare).toHaveAttribute('href', '#differences');
+  await run.press('Tab');
+  await expect(star).toBeFocused();
+  const icon = star.locator('svg').first();
+  await expect(icon).toHaveCSS('fill', await icon.evaluate(el => getComputedStyle(el).color));
+  await star.press('Tab');
+  await expect(compare).toBeFocused();
+  await expect(icon).toHaveCSS('fill', 'none');
+  for (const width of [320, 390, 768, 1280]) {
+    await page.setViewportSize({ width, height: 800 });
+    const [first, second, third] = await Promise.all([run, star, compare].map(link => link.boundingBox()));
+    expect(second.y).toBe(first.y);
+    expect(second.x + second.width).toBeLessThanOrEqual(width);
+    if (width === 1280) expect(third.y).toBe(first.y);
+    else expect(third.y).toBeGreaterThan(first.y);
+  }
+  await page.close();
+});
+
 test('the desktop menu opens from the keyboard, dismisses and returns focus', async ({ page }) => {
   await page.goto('/');
   const menu = page.getByRole('navigation', { name: 'Main' });

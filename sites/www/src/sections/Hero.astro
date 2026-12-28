@@ -2,6 +2,7 @@
 import Code from '@comeback-lang/style/components/Code.astro';
 import Copy from '../components/Copy.astro';
 import Icon from '../components/Icon.astro';
+import { repository } from '../data/navigation';
 
 const sample = `package main
 
@@ -25,7 +26,8 @@ func main() {
       <p class="lead">comeback is a systems language in development. The compiler tracks who owns each value and when to free it. You never write a lifetime annotation.</p>
       <div class="actions">
         <a class="button primary" href="#try-it"><Icon name="play" /> Try it</a>
-        <a class="button" href="#differences">Compare with Go</a>
+        <a class="button hero-star" href={repository.href}><Icon name="star" /> Star on GitHub <Icon name="arrow" /></a>
+        <a class="hero-compare" href="#differences">Compare with Go <Icon name="next" /></a>
       </div>
     </div>
     <Code lang="comeback" label="count.cb" code={sample}>
