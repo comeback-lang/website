@@ -1,0 +1,27 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">A hundred goroutines take a nap in C. Do they have to queue?</p>
+
+<Section id="program">
+  <Cell name="c_blocking" />
+</Section>
+
+<Section id="how">
+  <p><code>usleep</code> holds on to its thread until it is done. With a few threads for a hundred goroutines, most of them would wait for their turn.</p>
+  <p>The word <code>blocking</code> on <Line n={9} /> says that this function may take long. While it waits, another thread runs the other goroutines, so all the naps happen at the same time.</p>
+  <p>Leave it out for a function that is quick. The call then costs the same as in C.</p>
+</Section>
+
+<Section id="break">
+  <p>A call of C still needs its fence.</p>
+  <Cell name="c_blocking" start="broken" />
+  <p>The <code>unsafe</code> block marks where the compiler can’t check for you. A header doesn’t say which functions wait, and neither can the compiler. You know it from the manual.</p>
+</Section>
+
+<Section id="go">
+  <p>Go treats every call of C as if it could wait. That makes each call a little slower, and you have nothing to write. In comeback you choose.</p>
+</Section>

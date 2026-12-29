@@ -1,0 +1,12 @@
+error[E0703]: `page.size` is used after `page` was moved
+  at main.cb:35:21
+   |
+34 |     kept := page
+   |             ~~~~ `page` is moved here
+35 |     println("we have", page.size, "bytes")
+   |                        ^^^^^^^^^ `page` holds no value here
+   |
+note: a `Page` is a type with a cleanup method, and a type with a cleanup method is a move type: each value has one owner, and a value that is moved is no longer where it was
+help: use `page` before it is moved, or read the value afterwards from where it went
+
+cb: found 1 error; run `cb explain E0703` to read more about it

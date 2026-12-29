@@ -21,7 +21,8 @@
 // A program may have a Go twin, <name>.go beside programs.json, written by hand: the same
 // program as Go writes it, which the learning pages show to readers who know Go. make checks
 // that gofmt leaves it as it is and that go run prints the run case's expected output, so a
-// twin can never say something the comeback program does not.
+// twin can never say something the comeback program does not. A twin that calls C needs cgo,
+// which is given clang here, the C compiler that cb asks for as well.
 //
 // check makes sure that every file is there, that each module is the one the manifest
 // names, and that nothing else is in the folder but the Go twins of named programs.
@@ -168,7 +169,8 @@ async function make(checkout, dir) {
         const goCopy = join(work, `${p.name}.go-twin`);
         await mkdir(goCopy);
         await writeFile(join(goCopy, 'main.go'), await readFile(file, 'utf8'));
-        compare('as its Go twin under go run', run('go', ['run', 'main.go'], { cwd: goCopy }));
+        const env = { ...process.env, NO_COLOR: '1', CGO_ENABLED: '1', CC: process.env.CC || 'clang' };
+        compare('as its Go twin under go run', run('go', ['run', 'main.go'], { cwd: goCopy, env }));
       }
 
       if (inputs !== dir) {

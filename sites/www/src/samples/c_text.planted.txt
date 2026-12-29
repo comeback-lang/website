@@ -1,0 +1,15 @@
+error[E0402]: `address` is of type `string`, but parameter `s` of `str.strchr` is `unsafe.Ptr[c.char]`
+  at main.cb:11:20
+   |
+11 |         at := str.strchr(address, '@')
+   |                          ^^^^^^^ expected `unsafe.Ptr[c.char]`, found `string`
+  at cb:string.h:7:20
+   |
+ 7 | extern func strchr(s unsafe.Ptr[c.char], c c.int) unsafe.Ptr[c.char]
+   |                    ~ parameter `s` of `str.strchr` is declared here
+   |
+note: a string of comeback is bytes with a length, and C reads up to a byte that is 0
+help: `text := c.NewText(address) or { ... }` makes a copy that ends in a zero byte, and `text.Ptr()` is its address
+help: a C function that takes a length beside the pointer, as `write` does, can read the bytes of a string where they are: `unsafe.StringData(s)` and `len(s)`
+
+cb: found 1 error; run `cb explain E0402` to read more about it

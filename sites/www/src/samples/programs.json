@@ -157,5 +157,41 @@
     "native": true,
     "plant": { "find": "\t\tfor _, c := range r.cells {\n", "replace": "\t\tweight++\n\t\tfor _, c := range r.cells {\n" },
     "code": "E0402"
+  },
+  {
+    "name": "c_header",
+    "source": "local",
+    "plant": { "find": "std.div(c.int(apples), c.int(size))", "replace": "std.div(c.int(apples), size)" },
+    "code": "E0402"
+  },
+  {
+    "name": "c_text",
+    "source": "local",
+    "plant": { "find": "\ttext := c.NewText(address) or { return none }\n\tunsafe {\n\t\tat := str.strchr(text.Ptr(), '@')", "replace": "\tunsafe {\n\t\tat := str.strchr(address, '@')" },
+    "code": "E0402"
+  },
+  {
+    "name": "c_errno",
+    "native": true,
+    "plant": { "find": "\t\tfile := io.fopen(path.Ptr(), mode.Ptr())", "replace": "\t\tfile, why := io.fopen(path.Ptr(), mode.Ptr())" },
+    "code": "E0411"
+  },
+  {
+    "name": "c_owner",
+    "source": "local",
+    "plant": { "find": "println(\"we have\", kept.size", "replace": "println(\"we have\", page.size" },
+    "code": "E0703"
+  },
+  {
+    "name": "c_callback",
+    "source": "local",
+    "plant": { "find": "extern func older", "replace": "func older" },
+    "code": "E0402"
+  },
+  {
+    "name": "c_blocking",
+    "native": true,
+    "plant": { "find": "unsafe { usleep(50000) }", "replace": "usleep(50000)" },
+    "code": "E1003"
   }
 ]

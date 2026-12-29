@@ -1,0 +1,19 @@
+package main
+
+import (
+	"c"
+	std "stdlib.h"
+)
+
+// pack says how many boxes the apples fill, and how many apples are left.
+func pack(apples int, size int) (int, int) {
+	unsafe {
+		d := std.div(c.int(apples), c.int(size))
+		return int(d.quot), int(d.rem)
+	}
+}
+
+func main() {
+	boxes, left := pack(17, 5)
+	println(boxes, "boxes,", left, "left")
+}

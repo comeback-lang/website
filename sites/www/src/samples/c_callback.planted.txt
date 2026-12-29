@@ -1,0 +1,14 @@
+error[E0402]: `older` is of type `func(unsafe.Pointer, unsafe.Pointer) c.int`, but parameter `compar` of `std.qsort` is `c.Func[func(unsafe.Pointer, unsafe.Pointer) c.int]`
+  at main.cb:26:79
+   |
+26 |         std.qsort(unsafe.SliceData(&people), c.size_t(len(people)), c.size_t(size), older)
+   |                                                                                     ^^^^^ expected `c.Func[func(unsafe.Pointer, unsafe.Pointer) c.int]`, found `func(unsafe.Pointer, unsafe.Pointer) c.int`
+  at cb:stdlib.h:7:71
+   |
+ 7 | extern func qsort(base unsafe.Pointer, nmemb c.size_t, size c.size_t, compar c.Func[func(unsafe.Pointer, unsafe.Pointer)...
+   |                                                                       ~~~~~~ parameter `compar` of `std.qsort` is declared here
+   |
+note: a function value of comeback holds what it captured beside its code, and is called in comeback's own way: C could not call it
+help: give it a function that is declared with `extern func`, by its name
+
+cb: found 1 error; run `cb explain E0402` to read more about it

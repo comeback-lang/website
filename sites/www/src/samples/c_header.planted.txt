@@ -1,0 +1,17 @@
+error[E0402]: `size` is of type `int`, but parameter `denom` of `std.div` is `c.int`
+  at main.cb:11:31
+   |
+11 |         d := std.div(c.int(apples), size)
+   |                                     ^^^^ expected `c.int`, found `int`
+  at cb:stdlib.h:10:30
+   |
+10 | extern func div(numer c.int, denom c.int) div_t
+   |                              ~~~~~ parameter `denom` of `std.div` is declared here
+   |
+note: comeback, like Go, never converts between types by itself
+help: convert the value
+   |
+11 |         d := std.div(c.int(apples), c.int(size))
+   |                                     ++++++    +
+
+cb: found 1 error; run `cb explain E0402` to read more about it

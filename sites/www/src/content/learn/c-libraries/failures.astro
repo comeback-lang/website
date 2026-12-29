@@ -1,0 +1,27 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">The file isn’t there. How does C tell us?</p>
+
+<Section id="program">
+  <Cell name="c_errno" />
+</Section>
+
+<Section id="how">
+  <p><code>fopen</code> returns a null pointer when it fails. <Line n={27} /> makes the call and <Line n={28} /> compares the result with <code>unsafe.Null</code>.</p>
+  <p>The reason stands elsewhere, in a number that C calls <code>errno</code>. <Line n={29} /> reads it with <code>c.Errno()</code> and puts it into an error of our own.</p>
+  <p><Line n={16} /> compares it with <code>ENOENT</code>, a macro of the header <code>errno.h</code>. The number behind that name isn’t the same on every system, and the header knows the right one.</p>
+</Section>
+
+<Section id="break">
+  <p>In Go a call of C can give you the error as a second value. Let’s try that.</p>
+  <Cell name="c_errno" start="broken" />
+  <p>A function of C returns one value, and here that is all you get. Read <code>c.Errno()</code> right behind the call that failed.</p>
+</Section>
+
+<Section id="go">
+  <p>cgo sets <code>errno</code> to zero before the call and hands it to you as <code>err</code>, even when the call worked. In both languages it is the result that says whether something went wrong.</p>
+</Section>

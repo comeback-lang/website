@@ -1,0 +1,22 @@
+package main
+
+import (
+	"c"
+	"sync"
+	"sync/atomic"
+)
+
+extern blocking func usleep(microseconds c.uint) c.int
+
+func main() {
+	done := shared(atomic.Int64{})
+	wg := shared(sync.WaitGroup{})
+	for range 100 {
+		wg.Go(func() {
+			unsafe { usleep(50000) }
+			done.Add(1)
+		})
+	}
+	wg.Wait()
+	println(done.Load(), "naps")
+}

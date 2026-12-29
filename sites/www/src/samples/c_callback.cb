@@ -1,0 +1,31 @@
+package main
+
+import (
+	"c"
+	"unsafe"
+	std "stdlib.h"
+)
+
+type Person struct {
+	name string
+	born int
+}
+
+// older compares two people. qsort calls it.
+extern func older(a unsafe.Pointer, b unsafe.Pointer) c.int {
+	unsafe {
+		x, y := unsafe.Ptr[Person](a), unsafe.Ptr[Person](b)
+		return c.int(x.born - y.born)
+	}
+}
+
+func main() {
+	people := []Person{{name: "Grace", born: 1906}, {name: "Ada", born: 1815}, {name: "Barbara", born: 1939}}
+	unsafe {
+		size := unsafe.Sizeof(people[0])
+		std.qsort(unsafe.SliceData(&people), c.size_t(len(people)), c.size_t(size), older)
+	}
+	for _, p := range people {
+		println(p.name, p.born)
+	}
+}

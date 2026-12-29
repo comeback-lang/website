@@ -1,0 +1,27 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead"><code>malloc</code> gives us memory. Who calls <code>free</code>?</p>
+
+<Section id="program">
+  <Cell name="c_owner" />
+</Section>
+
+<Section id="how">
+  <p><Line n={11} /> puts the pointer into a struct. From here on the <code>Page</code> owns the memory.</p>
+  <p>The method <code>cleanup</code> on <Line n={16} /> runs when a <code>Page</code> goes out of scope. It is the only place in the program that says <code>free</code>.</p>
+  <p><Line n={34} /> moves the page to <code>kept</code>. There is still one owner, so the memory is freed once. Look at the output: it happens after the last line of <code>main</code>.</p>
+</Section>
+
+<Section id="break">
+  <p>What if we go on using <code>page</code> after the move?</p>
+  <Cell name="c_owner" start="broken" />
+  <p>A type with a <code>cleanup</code> method is moved and never copied. Two owners would mean two calls of <code>free</code>, and the compiler doesn’t let it come to that.</p>
+</Section>
+
+<Section id="go">
+  <p>In Go <code>kept</code> and <code>page</code> point at the same page. A comment asks you to call <code>Free</code> once. If you forget it or call it twice, the compiler has nothing to say.</p>
+</Section>

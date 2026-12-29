@@ -314,7 +314,61 @@
         }
       ]
     },
-    { "slug": "c-libraries", "title": "C libraries" },
+    {
+      "slug": "c-libraries",
+      "title": "C libraries",
+      "summary": "Import a header, call what it declares and let C call you, with one owner for everything it allocates.",
+      "lessons": [
+        {
+          "slug": "headers",
+          "title": "A header is a package",
+          "written": true,
+          "minutes": 4,
+          "go": "different",
+          "goSummary": "cgo reads C from a comment above `import \"C\"`. Here you import the header itself, and give it a name."
+        },
+        {
+          "slug": "texts",
+          "title": "Text that ends in a zero",
+          "written": true,
+          "minutes": 4,
+          "go": "different",
+          "goSummary": "`c.NewText` takes the place of `C.CString`, and nobody has to call `free`. `c.String` gives you a `string?`, since a pointer may be null."
+        },
+        {
+          "slug": "failures",
+          "title": "Ask what went wrong",
+          "written": true,
+          "minutes": 4,
+          "go": "different",
+          "goSummary": "cgo returns the error number as a second result. In comeback a function of C returns what it returns, and `c.Errno()` reads the number."
+        },
+        {
+          "slug": "owners",
+          "title": "Who calls free?",
+          "written": true,
+          "minutes": 4,
+          "go": "new",
+          "goSummary": "A Go comment asks the caller to free the memory once. A type with a `cleanup` method has one owner, and frees it by itself."
+        },
+        {
+          "slug": "callbacks",
+          "title": "When C calls you",
+          "written": true,
+          "minutes": 5,
+          "go": "different",
+          "goSummary": "A cgo callback needs `//export` and a function in C between the two. An `extern func` with a body is one that C can call."
+        },
+        {
+          "slug": "blocking",
+          "title": "A hundred naps",
+          "written": true,
+          "minutes": 4,
+          "go": "new",
+          "goSummary": "Go expects every call of C to wait and prepares for it. Here you say which ones do, and the others cost what they cost in C."
+        }
+      ]
+    },
     { "slug": "network-and-timers", "title": "Network and timers" },
     { "slug": "standard-library", "title": "The standard library" },
     { "slug": "modules", "title": "Modules" }

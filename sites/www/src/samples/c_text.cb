@@ -1,0 +1,21 @@
+package main
+
+import (
+	"c"
+	str "string.h"
+)
+
+// host returns an address from its @ on.
+func host(address string) string? {
+	text := c.NewText(address) or { return none }
+	unsafe {
+		at := str.strchr(text.Ptr(), '@')
+		return c.String(at)
+	}
+}
+
+func main() {
+	for _, a := range []string{"ada@example.com", "ada"} {
+		println(host(a) or { "no host" })
+	}
+}

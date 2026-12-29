@@ -1,0 +1,40 @@
+package main
+
+import (
+	"c"
+	"unsafe"
+	errno "errno.h"
+	io "stdio.h"
+)
+
+type OpenError struct {
+	name   string
+	number int
+}
+
+func (e OpenError) Error() string {
+	if e.number == errno.ENOENT {
+		return "there is no " + e.name
+	}
+	return "cannot open " + e.name
+}
+
+// check says whether a file can be read.
+func check(name string) ! error {
+	path := c.NewText(name) or return
+	mode := c.NewText("r") or return
+	unsafe {
+		file := io.fopen(path.Ptr(), mode.Ptr())
+		if file == unsafe.Null {
+			return OpenError{name, int(c.Errno())}
+		}
+		io.fclose(file)
+	}
+	return
+}
+
+func main() {
+	check("poems.txt") or {
+		println(err.Error())
+	}
+}

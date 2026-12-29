@@ -1,0 +1,27 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">The C library knows how to divide apples into boxes. How do we ask it?</p>
+
+<Section id="program">
+  <Cell name="c_header" />
+</Section>
+
+<Section id="how">
+  <p><Line n={5} /> imports the header itself and calls it <code>std</code>. The compiler asks clang what the header says, so there are no bindings to write.</p>
+  <p><Line n={11} /> calls <code>div</code>. It hands back a struct, and <Line n={12} /> reads the fields that C declared for it. The call stands in an <code>unsafe</code> block, since nobody can check what a function of C really does.</p>
+  <p>A C <code>int</code> is not a comeback <code>int</code>, so the numbers are converted on the way in and on the way out. The types of C live in the package <code>c</code>.</p>
+</Section>
+
+<Section id="break">
+  <p>What if we hand over the size as it is?</p>
+  <Cell name="c_header" start="broken" />
+  <p>The message shows the line of the header. An <code>int</code> has 64 bits here and 32 in C, so the program says where a number changes its type.</p>
+</Section>
+
+<Section id="go">
+  <p>The two programs are close. Go reads C from a comment above <code>import &quot;C&quot;</code> and compiles it on the side. In comeback a header is an import like any other, with a name of its own.</p>
+</Section>

@@ -1,0 +1,27 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead">C ends a string with a zero byte and comeback stores its length. Who does the translation?</p>
+
+<Section id="program">
+  <Cell name="c_text" />
+</Section>
+
+<Section id="how">
+  <p><Line n={10} /> makes a copy of the address with a zero byte at its end. <code>text</code> owns that copy, and it is freed when <code>text</code> goes out of scope.</p>
+  <p><Line n={12} /> looks for the <code>@</code>. <code>strchr</code> answers with a pointer into the copy, or with a null pointer if there is none.</p>
+  <p>On <Line n={13} /> <code>c.String</code> copies the text back out. Its result is a <code>string?</code>. A null pointer becomes <code>none</code>, and the caller has to deal with it.</p>
+</Section>
+
+<Section id="break">
+  <p>Leave out the copy and hand over the string.</p>
+  <Cell name="c_text" start="broken" />
+  <p>The compiler knows both kinds of string, and the help shows the missing line.</p>
+</Section>
+
+<Section id="go">
+  <p>In Go you call <code>C.CString</code> and remember <code>C.free</code>. Forget it and the memory is gone for good. <code>C.GoString</code> turns a null pointer into an empty string, so you have to look at the pointer first.</p>
+</Section>

@@ -1,0 +1,27 @@
+---
+import Section from '../../../components/learn/Section.astro';
+import Cell from '../../../components/learn/Cell.astro';
+import Line from '../../../components/learn/Line.astro';
+---
+
+<p class="lesson-lead"><code>qsort</code> sorts anything. It only needs somebody who can compare two people.</p>
+
+<Section id="program">
+  <Cell name="c_callback" />
+</Section>
+
+<Section id="how">
+  <p><Line n={15} /> declares a function with <code>extern</code> and gives it a body. That makes it a function C can call, and the body is ordinary comeback.</p>
+  <p>C hands over two addresses without saying what lies there. <Line n={17} /> says it: two <code>Person</code> values.</p>
+  <p><Line n={26} /> gives <code>qsort</code> the slice, its length, the size of one element and the function by its name. C calls back into our program for every comparison.</p>
+</Section>
+
+<Section id="break">
+  <p>Without <code>extern</code> it is a function like all others.</p>
+  <Cell name="c_callback" start="broken" />
+  <p>A function value of comeback may carry the variables it captured. C has no place for them. With <code>extern</code> the function has the shape that C expects.</p>
+</Section>
+
+<Section id="go">
+  <p>With cgo a callback needs an <code>//export</code> comment, and a function in C that stands between the two. That is why the Go program sorts with <code>slices.SortFunc</code>.</p>
+</Section>

@@ -1,0 +1,36 @@
+package main
+
+import (
+	"c"
+	"unsafe"
+	std "stdlib.h"
+	str "string.h"
+)
+
+// A Page is memory that malloc gave us.
+type Page struct {
+	at   unsafe.Pointer
+	size int
+}
+
+func (p inout Page) cleanup() {
+	unsafe { std.free(p.at) }
+	println("freed", p.size, "bytes")
+}
+
+func newPage(size int) Page? {
+	unsafe {
+		at := std.malloc(c.size_t(size))
+		if at == unsafe.Null {
+			return none
+		}
+		str.memset(at, 0, c.size_t(size))
+		return Page{at, size}
+	}
+}
+
+func main() {
+	page := newPage(4096) or { return }
+	kept := page
+	println("we have", kept.size, "bytes")
+}

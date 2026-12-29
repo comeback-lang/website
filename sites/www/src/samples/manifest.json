@@ -1,7 +1,7 @@
 {
   "comeback": {
-    "commit": "3a998bbde5a80d0635f891952954ec8d87b5467b",
-    "date": "2026-12-27"
+    "commit": "3430ea72f826924d84f05ea01d564b59dd8b7572",
+    "date": "2026-12-28"
   },
   "tools": {
     "cb": "cb version 0.1.0 linux/amd64",
@@ -18,7 +18,7 @@
       "sha256": "9ebb213aa18d0d514fbd75c803642bb1eef6ab51ed8cc95a7a15d5a566793d03",
       "source": "4ea9fcbbb39de086d2bfb0947dc2c3a8ef03ae607571cefed99571211af4da48",
       "output": "60fc19adf278ec54cc930b090e905a175f0f4ca90f6c09ee99d11b3196b1e0c1",
-      "diagnostic": "d0336972c5e1bbe389074b788f3b57bf24ac5509791ffe0064eb0b005123f034"
+      "diagnostic": "34ce66f24533a2ffd3533a3bd306a089cc28caed0f36699e8e6cc66df841c1bf"
     },
     {
       "name": "showcase_union_switch",
@@ -174,8 +174,8 @@
     {
       "name": "shared_config",
       "module": "shared_config.wasm",
-      "bytes": 26763,
-      "sha256": "d4772ee94df639581949434edfe998976b5380883ffcabadce1e5f955f87ef5b",
+      "bytes": 26771,
+      "sha256": "1a0d0d911e374588547027550444353596ecb8cb13fbcc425c26579c8c0e6747",
       "source": "fc265caf27df7d0600e1f5ed5472f2a317eaed3af051172714761ea9dbfdd510",
       "output": "7556db7e069ff92652104f8376b3719fd9e67db3581378b626e2bffa46b9a3b3",
       "diagnostic": "fd7ea2b5a8c9b50735b70424a339cff3150d0a5d0f25f020c96403bd3d122814"
@@ -183,17 +183,17 @@
     {
       "name": "arena_handle",
       "module": "arena_handle.wasm",
-      "bytes": 28824,
-      "sha256": "78a3bf360ddbb895977d4e707d4bda85120bef23f2173429aa18d0ba23b6f29d",
+      "bytes": 28832,
+      "sha256": "5b3ee5adf08c8bbf2822146a0120fc6b33f4c182bd0a9791c8add8a6ec5668d7",
       "source": "58588240be6583a34bef9ef3b3a0a2148a26fc6af37872c6bbb305434d40cfb9",
       "output": "be9cd75f2934ecf58b4ea7673434a648d0e124d6a8c18766b94cc8f1f09e69a3",
-      "diagnostic": "8ab71839b3ddfe4abc7fd5bdc07563e70f163e51e208bb60b2628bba1c77b6df"
+      "diagnostic": "03356df6d5536ffb6fd4e2af76ad037ef8f9c57a263ff502ce3701332bc1954e"
     },
     {
       "name": "arena_tree",
       "module": "arena_tree.wasm",
-      "bytes": 32085,
-      "sha256": "9bbc40731cb959dbf2d5644e4dbd56f1e8e313dac462e40b3716a8e3410eee7f",
+      "bytes": 32093,
+      "sha256": "57702f4efe6d7a4d4ab031c7991d3e6699db35c58d2fe29ed1d5861f79f70add",
       "source": "12dc568156a14b95248a09e13c7b6b70b664cca7eae8dbaae8a73ee2cd360bee",
       "output": "0bb13c291b79916c16ba0cb8da8d0daa0d0034da2c05616e71c6d6a7660bbdb4",
       "diagnostic": "7bf207af4298250e7083191610f92fc3ad715fa9cafb15e3a74d7d7e7a9964a6"
@@ -239,6 +239,56 @@
       "source": "d06b556ea4ab213bfab4e7085d6828ff6f1ab6de12435fd8dd5519b2cdd4cf0e",
       "output": "3e549727427da10d1a2f6f833f3cd4ec9e7abc3541c8a12d74ef51f8d725da31",
       "diagnostic": "fb842c784a10cde832ddf9c0c795f89be18223895c19a508a248c62133b7639c"
+    },
+    {
+      "name": "c_header",
+      "module": "c_header.wasm",
+      "bytes": 2223,
+      "sha256": "32027095b5b3004e315220708d8d75fbea9062438d161d7c5d4cd90f0c48dd95",
+      "source": "ac98b3454e28f6ae10ff689db2ae9767726d08298ea934464ce4b7e6e6cb47c3",
+      "output": "ebd92b0a0458315d4e44fa416431d0a931ba7cce6f1ddecf1ab9778457eb27ca",
+      "diagnostic": "e4a554b36f38f73821a19c29ba93532937500b502648d0f854624092d3751cb2"
+    },
+    {
+      "name": "c_text",
+      "module": "c_text.wasm",
+      "bytes": 27241,
+      "sha256": "be5308df97d0490763e75aaab4498a705bf5b5c67f465e3ee4dbea4056b79863",
+      "source": "5311cb66a7a5e7c042a3f378cb37ab59d5f68d674fd4f0db22190707718caa96",
+      "output": "077d3ed21db133a8f5ad44cdbb5ce393f7420ffe05250d4f979bfb8ea9338b97",
+      "diagnostic": "578df519efdead2072c71a15970c3e13f1407ff5de2b226a1f8e3f2aa36b14f9"
+    },
+    {
+      "name": "c_errno",
+      "native": true,
+      "source": "bcb377b4f5c2ad4363c6dcac7f87e8e7ffbfa798a1c4f77c1be4e137b9de3316",
+      "output": "6aa32f07ae6a04d279d402e23e95f6b159640b59677e26fa7c38a2d4af5d8b18",
+      "diagnostic": "fd6252bbb6709ca6d66376f63ab3981a109d358a0599f41b0bc1a76651e1d9e3"
+    },
+    {
+      "name": "c_owner",
+      "module": "c_owner.wasm",
+      "bytes": 11133,
+      "sha256": "36e354212055fa444dd28287e39f839ebe86b995b4e9d1447ba7343722ba5e67",
+      "source": "3642542b38d463c0565010cd1ec04ab066ee2b65d338d8ceaf8ea340643cbcd8",
+      "output": "b46a1c7c5f08b3d84a4f5d2bfa564c02163b88f922706ff504f251446356d21b",
+      "diagnostic": "ea63afa9743b5fe560c5525f39dc4b542b05854866f564da81fae65de8a4f1e6"
+    },
+    {
+      "name": "c_callback",
+      "module": "c_callback.wasm",
+      "bytes": 13817,
+      "sha256": "13211ddeeb9c8a03f8096a1dccb59995e107e6c311bf5ee1fa29c44496cfb4bd",
+      "source": "2dc8c2d9032e79cbd0fa5595b99a41f70521e522719bfc8f53b9ec8a3daa837f",
+      "output": "4914fd9a9170d5d441a934314a97ff3a44eb53ffa23841bac126b0a4a3a8c6d2",
+      "diagnostic": "320be52ac4df95f67546b4a6a074aae09d9455d594286224e714b06e70dd4c3a"
+    },
+    {
+      "name": "c_blocking",
+      "native": true,
+      "source": "ad6813f92cf6578ec56e01c0260d10e847e24525a3b5d8fccf5b17533879d0f9",
+      "output": "c23635cfd919ffbd5d75bc2070d67888d15fd00286009248a62551ffbe78ff3b",
+      "diagnostic": "d94e634d1cd7da1e475a770ac1bedd575bc86aefeea60b5d4dbedecd29565971"
     }
   ]
 }
