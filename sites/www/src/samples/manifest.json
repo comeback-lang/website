@@ -1,7 +1,7 @@
 {
   "comeback": {
-    "commit": "3430ea72f826924d84f05ea01d564b59dd8b7572",
-    "date": "2026-12-28"
+    "commit": "3b405b53e6d9d2987d707fb1c9b76646ac29b20b",
+    "date": "2026-12-29"
   },
   "tools": {
     "cb": "cb version 0.1.0 linux/amd64",
@@ -32,8 +32,8 @@
     {
       "name": "showcase_move_cleanup",
       "module": "showcase_move_cleanup.wasm",
-      "bytes": 5305,
-      "sha256": "c778931a57155f5826d26043d8b454ba5553c80a605fb1a4f747fe613d08e02d",
+      "bytes": 5360,
+      "sha256": "169534de9d09e107eea565e2438d9931ba8e59ef8b21422b8b67eed6386aa176",
       "source": "82e0909b54cd2a21e23fe956b69358ab67d7dbe743577a76152d19cc2ee7e6b5",
       "output": "f28bc8a17a31fe579aa46ba281650b1bbd830fe87bb81e1e9fca147c1cf668a0",
       "diagnostic": "0bc28a4279e8db8ec261794eb11d74f8231ddc525e7741494f7804290f6e965b"
@@ -75,8 +75,8 @@
     {
       "name": "generic_inference",
       "module": "generic_inference.wasm",
-      "bytes": 890,
-      "sha256": "747b9bcc2918527a1fad504fb00b1a1d6e9e2cfdb8e5afe0a3f6751a0a26a8a7",
+      "bytes": 893,
+      "sha256": "2fddef132e86f7f6779fa07d1a8b3aec074678de50eddb213c71dc022b51843e",
       "source": "1d870fcc16716a3da63f2f70c7869aeb2b5fcd5b3a4ea6c461da029a85d51ce2",
       "output": "9e5f34cdac37eccda61206f27e08e2033995d741d4b32eb4b2b58469077aadfa",
       "diagnostic": "ef85ab7ce8bde75c0e6da54b53163e833c691ddfead5d1ed9f46bf758543d144"
@@ -84,8 +84,8 @@
     {
       "name": "generic_ordered",
       "module": "generic_ordered.wasm",
-      "bytes": 887,
-      "sha256": "577f24c0eadcee69e9a871d9f8ab7fd2adcd711019d47e870aa8a3bfc891a754",
+      "bytes": 894,
+      "sha256": "bd1dea8d67eaf656acea8f46e06c7300e1b329fe5612c1a685e798533bb0be50",
       "source": "df85125eabd6795aa78bb76f1186dad20fcea93678bf419cb29f83d508e7434c",
       "output": "0bec47fdf06afe206edccc5acd8429454ba6bf543368479b1a4e4b1b04797732",
       "diagnostic": "bf6275492356aef2f61fe51ac28abd44dce20395ec82a0a552c12182de7a0e37"
@@ -102,8 +102,8 @@
     {
       "name": "generic_twice",
       "module": "generic_twice.wasm",
-      "bytes": 758,
-      "sha256": "64fc33021c695a3c87019a048c383d95833405da04ef21aced552d6299ba100b",
+      "bytes": 768,
+      "sha256": "cee5449eff74383df2364638556d4f5e2633294e372d1393b40683738f82af17",
       "source": "8c7a1ea38b8e9944531ef04a535b3893623ce285c818e620b953a4f4ef7e4067",
       "output": "084c799cd551dd1d8d5c5f9a5d593b2e931f5e36122ee5c793c1d08a19839cc0",
       "diagnostic": "e6004bde674eec769de62f85f0ae439c99bbd4331a43fb6ec9f2e1b053a0eb47"
@@ -120,8 +120,8 @@
     {
       "name": "generic_forward",
       "module": "generic_forward.wasm",
-      "bytes": 1273,
-      "sha256": "8b7a18db7fdd179025f33f32d92448ac41b31a992d5ae65bcb41612cfe3896ae",
+      "bytes": 1279,
+      "sha256": "b973c58e44dcaa9836e597293bfa98f01e8c4a8531fde7f79c1b676104db0c08",
       "source": "e34d3ae8c1130d49a180c0ed7d02202f082691bda86d56a55f3a9c625dc235a2",
       "output": "3df2b7e9bb9ebe00b25508e6a363872e3030931eb06eca66505276b91d605542",
       "diagnostic": "edc8aa091be95db81371192b56917bcfddfb07efad38d890f31afd69456d9c9a"
@@ -174,8 +174,8 @@
     {
       "name": "shared_config",
       "module": "shared_config.wasm",
-      "bytes": 26771,
-      "sha256": "1a0d0d911e374588547027550444353596ecb8cb13fbcc425c26579c8c0e6747",
+      "bytes": 26906,
+      "sha256": "396063f444658db0eb53c2a50c9a8fcceba69614f21bbc9994cf3b10ce9986e2",
       "source": "fc265caf27df7d0600e1f5ed5472f2a317eaed3af051172714761ea9dbfdd510",
       "output": "7556db7e069ff92652104f8376b3719fd9e67db3581378b626e2bffa46b9a3b3",
       "diagnostic": "fd7ea2b5a8c9b50735b70424a339cff3150d0a5d0f25f020c96403bd3d122814"
@@ -183,8 +183,8 @@
     {
       "name": "arena_handle",
       "module": "arena_handle.wasm",
-      "bytes": 28832,
-      "sha256": "5b3ee5adf08c8bbf2822146a0120fc6b33f4c182bd0a9791c8add8a6ec5668d7",
+      "bytes": 28935,
+      "sha256": "a8bc61d054d3146e012be221c179b526bcc8b73f5d7e2b26bd8e385a7df77bd8",
       "source": "58588240be6583a34bef9ef3b3a0a2148a26fc6af37872c6bbb305434d40cfb9",
       "output": "be9cd75f2934ecf58b4ea7673434a648d0e124d6a8c18766b94cc8f1f09e69a3",
       "diagnostic": "03356df6d5536ffb6fd4e2af76ad037ef8f9c57a263ff502ce3701332bc1954e"
@@ -192,8 +192,8 @@
     {
       "name": "arena_tree",
       "module": "arena_tree.wasm",
-      "bytes": 32093,
-      "sha256": "57702f4efe6d7a4d4ab031c7991d3e6699db35c58d2fe29ed1d5861f79f70add",
+      "bytes": 32005,
+      "sha256": "7b4d4918ed1b0163f611ad67becab5e6944d3615189cd186da51e263bf23b57a",
       "source": "12dc568156a14b95248a09e13c7b6b70b664cca7eae8dbaae8a73ee2cd360bee",
       "output": "0bb13c291b79916c16ba0cb8da8d0daa0d0034da2c05616e71c6d6a7660bbdb4",
       "diagnostic": "7bf207af4298250e7083191610f92fc3ad715fa9cafb15e3a74d7d7e7a9964a6"
@@ -243,8 +243,8 @@
     {
       "name": "c_header",
       "module": "c_header.wasm",
-      "bytes": 2223,
-      "sha256": "32027095b5b3004e315220708d8d75fbea9062438d161d7c5d4cd90f0c48dd95",
+      "bytes": 2231,
+      "sha256": "e99daa728caa53ee2cf3f7a1c74cb29eadeb8e7ea7a3eb9d62aff788ba70bfd3",
       "source": "ac98b3454e28f6ae10ff689db2ae9767726d08298ea934464ce4b7e6e6cb47c3",
       "output": "ebd92b0a0458315d4e44fa416431d0a931ba7cce6f1ddecf1ab9778457eb27ca",
       "diagnostic": "e4a554b36f38f73821a19c29ba93532937500b502648d0f854624092d3751cb2"
@@ -252,8 +252,8 @@
     {
       "name": "c_text",
       "module": "c_text.wasm",
-      "bytes": 27241,
-      "sha256": "be5308df97d0490763e75aaab4498a705bf5b5c67f465e3ee4dbea4056b79863",
+      "bytes": 27322,
+      "sha256": "ac433af35c2d7f7d780795e12e1c116fc80f8ae725ba266bab633138c33938d9",
       "source": "5311cb66a7a5e7c042a3f378cb37ab59d5f68d674fd4f0db22190707718caa96",
       "output": "077d3ed21db133a8f5ad44cdbb5ce393f7420ffe05250d4f979bfb8ea9338b97",
       "diagnostic": "578df519efdead2072c71a15970c3e13f1407ff5de2b226a1f8e3f2aa36b14f9"
@@ -268,8 +268,8 @@
     {
       "name": "c_owner",
       "module": "c_owner.wasm",
-      "bytes": 11133,
-      "sha256": "36e354212055fa444dd28287e39f839ebe86b995b4e9d1447ba7343722ba5e67",
+      "bytes": 11126,
+      "sha256": "4a5ae0e930f7de67d308e2dfc7ce10f01fcc9a54ac4044a2a00a20441aceaf01",
       "source": "3642542b38d463c0565010cd1ec04ab066ee2b65d338d8ceaf8ea340643cbcd8",
       "output": "b46a1c7c5f08b3d84a4f5d2bfa564c02163b88f922706ff504f251446356d21b",
       "diagnostic": "ea63afa9743b5fe560c5525f39dc4b542b05854866f564da81fae65de8a4f1e6"
