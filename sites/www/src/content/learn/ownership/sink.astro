@@ -4,6 +4,7 @@
 import Section from '../../../components/learn/Section.astro';
 import Cell from '../../../components/learn/Cell.astro';
 import Line from '../../../components/learn/Line.astro';
+import { playground } from '../../../data/navigation';
 ---
 
 <p class="lesson-lead">
@@ -26,6 +27,9 @@ import Line from '../../../components/learn/Line.astro';
   </p>
   <p>
     <Line n={25} />: <code>notes</code> is never moved, so <code>main</code> owns it to the end, and it closes when <code>main</code> returns, on the last line of the output.
+  </p>
+  <p>
+    The small words in the program are the compiler’s, and they say the same: <code>moved</code> where <code>log</code> gives the file away, and <code>frees</code> at the end of <code>archive</code> and of <code>main</code>, where each of them is done with the file it owns. The <a href={playground.href}>Playground</a> and an editor with the comeback extension show these words in your own programs, and they change as you edit.
   </p>
 </Section>
 

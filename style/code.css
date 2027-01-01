@@ -114,3 +114,30 @@
   color: var(--cb-code-comment);
   user-select: none;
 }
+
+/* A word of the compiler between the code. It has the font of the text, and it is drawn from
+ * an attribute, so it is never selected or copied with the program. A screen reader hears it
+ * in brackets. */
+.cb-word {
+  display: inline-block;
+  margin-inline-start: var(--cb-space-1);
+  padding-inline: var(--cb-space-2);
+  border-radius: var(--cb-radius-l);
+  background: var(--cb-code-word-bg);
+  color: var(--cb-code-ownership);
+  font-family: var(--cb-font-text);
+  font-size: var(--cb-size-word);
+  font-weight: var(--cb-weight-strong);
+  line-height: var(--cb-leading-text);
+  text-indent: 0;
+  user-select: none;
+}
+
+.cb-word::before {
+  content: attr(data-word);
+  content: attr(data-word) / attr(data-heard);
+}
+
+html[data-words="no"] .cb-word {
+  display: none;
+}

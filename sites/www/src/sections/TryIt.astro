@@ -32,11 +32,11 @@ const { commit } = manifest.comeback;
       <Fragment slot="fixed">With <code>case Resize</code> in place, the switch covers all three kinds of <code>Event</code>.</Fragment>
       <Fragment slot="result">The last line prints the width and height from the <code>Resize</code> event.</Fragment>
     </Sample>
-    <Sample id="ownership" name="showcase_move_cleanup" from="func archive(" through="func main(" title="Who closes the file?">
+    <Sample id="ownership" name="showcase_move_cleanup" from="func archive(" through="func main(" title="Who closes the file?" words>
       <Fragment slot="start">The <code>sink</code> parameter gives <code>archive</code> ownership of the file. Can <code>main</code> still print its name?</Fragment>
       <Fragment slot="error"><code>archive</code> owns <code>log</code> now. Remove the line that reads <code>log.name</code> after the move.</Fragment>
       <Fragment slot="fixed">After <code>archive(log)</code>, <code>main</code> only reads from <code>notes</code>, the file it still owns.</Fragment>
-      <Fragment slot="result"><code>archive</code> closes the log when it returns. <code>main</code> closes the notes file when it returns.</Fragment>
+      <Fragment slot="result"><code>archive</code> closes the log when it returns. <code>main</code> closes the notes file when it returns. The compiler’s small words show both places.</Fragment>
       <aside slot="note" class="sample-note">Both <code>cb</code> and the Lean model reject reading <code>log.name</code> after the move. <a href="#proof">See what we proved</a></aside>
     </Sample>
     <p class="sample-meta">

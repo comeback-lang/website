@@ -6,6 +6,10 @@
 // remark on the right. accent frames the block in the accent color, as the comeback side
 // of a comparison is framed. Each line of a diagnostic is a block of its own, and a line
 // that starts with the gutter keeps what wraps of it to the right of the gutter.
+//
+// words are what the compiler says between the code of a comeback program, each as [line,
+// character, word] counted from 0, as tools/samples.mjs records them. The stylesheet draws a
+// word from its attribute, so it is never a part of the text that is selected or copied.
 
 import { diagnostic, highlight, terminal } from '../highlight.mjs';
 import '../code.css';
@@ -16,11 +20,12 @@ interface Props {
   label?: string;
   note?: string;
   accent?: boolean;
+  words?: (string | number)[][];
   // Keep the whole file in the DOM so expanding or copying it needs no fetch.
   excerpt?: { start: number; end: number; mark: number[] };
 }
 
-const { code, lang, label, note, accent, excerpt } = Astro.props;
+const { code, lang, label, note, accent, excerpt, words = [] } = Astro.props;
 const text = code.replace(/^\n+|\s+$/g, '');
 
 let lines;
@@ -34,6 +39,27 @@ if (lang === 'terminal') {
   const source = session < 0 ? all : all.slice(0, session);
   lines = await highlight(source.join('\n'));
   if (session >= 0) lines = lines.concat(terminal(all.slice(session).join('\n')));
+  lines = lines.map((line, i) => withWords(line, words.filter(([at]) => at === i)));
+}
+
+// The runs of a line with the words between them. A word inside a run parts it in two.
+function withWords(line, said) {
+  const out = [];
+  let at = 0;
+  const rest = [...said];
+  for (let { kind, text } of line) {
+    while (rest.length > 0 && rest[0][1] <= at + text.length) {
+      const [, character, word] = rest.shift();
+      if (character > at) out.push({ kind, text: text.slice(0, character - at) });
+      text = text.slice(character - at);
+      at = character;
+      out.push({ kind: 'word', text: word });
+    }
+    if (text) out.push({ kind, text });
+    at += text.length;
+  }
+  if (rest.length > 0) throw new Error(`The word ${rest[0][2]} stands behind the end of its line.`);
+  return out;
 }
 ---
 
@@ -47,7 +73,11 @@ if (lang === 'terminal') {
     )
   }
   <pre><code>{lines.map((line, i) => {
-    const runs = line.map((run) => (run.kind === 'plain' ? run.text : <span class={`tok-${run.kind}`}>{run.text}</span>));
+    const runs = line.map((run) => {
+      if (run.kind === 'plain') return run.text;
+      if (run.kind === 'word') return <span class="cb-word" data-word={run.text} data-heard={` (${run.text}) `}></span>;
+      return <span class={`tok-${run.kind}`}>{run.text}</span>;
+    });
     if (lang === 'diagnostic') {
       const end = i < lines.length - 1 ? '\n' : '';
       if (!line.gutter) return <span class="cb-dline">{runs}{end}</span>;

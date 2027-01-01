@@ -14,6 +14,7 @@ const programs = JSON.parse(await readFile(new URL('samples/programs.json', www)
 const lessons = course.units
   .filter((unit) => unit.lessons)
   .flatMap((unit) => unit.lessons.filter((lesson) => lesson.written).map((lesson) => ({ ...lesson, path: `/learn/${unit.slug}/${lesson.slug}/` })));
+const manifest = JSON.parse(await readFile(new URL('samples/manifest.json', www), 'utf8'));
 const sample = (name, ext) => readFile(new URL(`samples/${name}${ext}`, www), 'utf8');
 
 // answer sets what the reader said about Go before the page loads: "yes", "no", or nothing.
@@ -26,6 +27,18 @@ async function answer(page, go) {
     }
   }, go);
 }
+
+// wordsIn reads the words of the compiler from a block of code, in the form of the manifest.
+const wordsIn = (block) =>
+  block.locator('.cb-word').evaluateAll((marks) =>
+    marks.map((mark) => {
+      const line = mark.closest('.cb-line');
+      const before = document.createRange();
+      before.setStart(line, 0);
+      before.setEndBefore(mark);
+      return [Number(line.dataset.line) - 1, before.toString().length, mark.dataset.word];
+    }),
+  );
 
 for (const lesson of lessons) {
   test(`${lesson.title} runs its program, and breaks and fixes it as recorded`, async ({ page }) => {
@@ -45,6 +58,13 @@ for (const lesson of lessons) {
     const source = await sample(name, '.cb');
     const expected = (await sample(name, '.out')).trimEnd();
     const diagnostic = (await sample(name, '.planted.txt')).trimEnd();
+
+    // The words of the compiler stand in the right program alone, and are explained once.
+    const { words } = manifest.programs.find((p) => p.name === name);
+    expect(await wordsIn(program.locator('[data-version="fixed"]'))).toEqual(words);
+    expect(await wordsIn(page.locator('#break [data-version="fixed"]'))).toEqual(words);
+    await expect(page.locator('.cb-word')).toHaveCount(2 * words.length);
+    await expect(page.locator('.words-note')).toHaveCount(words.length > 0 ? 1 : 0);
 
     await expect(program.locator('[data-output-text]')).toHaveText(expected);
     if (native) {
@@ -103,6 +123,40 @@ for (const lesson of lessons) {
     expect(errors).toEqual([]);
   });
 }
+
+test('a button hides the words of the compiler, and every page follows it', async ({ page }) => {
+  await answer(page, 'no');
+  await page.goto('/learn/ownership/sink/');
+  const program = page.locator('#program');
+  const moved = program.locator('.cb-word[data-word="moved"]');
+  const note = program.locator('.words-note p');
+  await expect(moved).toBeVisible();
+  await expect(note).toBeVisible();
+  await expect(note.getByRole('link')).toHaveCount(0);
+  // What is selected is the program alone.
+  const selected = await program.locator('[data-version="fixed"] pre').evaluate((pre) => {
+    getSelection().selectAllChildren(pre);
+    return getSelection().toString();
+  });
+  expect(selected).toContain('archive(log)');
+  expect(selected).not.toMatch(/moved|frees/);
+
+  const hide = program.getByRole('button', { name: 'Hide the words' });
+  const show = program.getByRole('button', { name: 'Show moved and frees' });
+  await expect(show).toHaveCount(0);
+  await hide.click();
+  await expect(show).toBeFocused();
+  await expect(moved).toBeHidden();
+  await expect(note).toBeHidden();
+
+  await page.goto('/learn/generics/optional-loops/');
+  await expect(page.locator('#program .cb-word')).toBeHidden();
+  await show.click();
+  await expect(page.locator('#program .cb-word')).toBeVisible();
+  await expect(page.locator('.words-note').getByRole('link', { name: 'Taking ownership: sink' })).toHaveAttribute('href', '/learn/ownership/sink/');
+  await page.reload();
+  await expect(hide).toBeVisible();
+});
 
 test('the question about Go is asked once, and every page follows the answer', async ({ page }) => {
   await answer(page, null);
@@ -234,7 +288,8 @@ test('without scripts every lesson is whole, with its recorded output, and shows
     await expect(page.locator('#how p').first()).toBeVisible();
     await expect(page.locator('#break [data-diagnostic]')).toBeVisible();
     await expect(page.locator('#go')).toBeHidden();
-    await expect(page.locator('.go-ask:visible, .mark:visible, [data-go-switch]:visible, [data-toc]:visible')).toHaveCount(0);
+    await expect(page.locator('.go-ask:visible, .mark:visible, [data-go-switch]:visible, [data-words-switch]:visible, [data-toc]:visible')).toHaveCount(0);
+    await expect(page.locator('#program .cb-word:visible')).toHaveCount(await page.locator('#program .cb-line:visible .cb-word').count());
     await expect(page.locator('main button:visible')).toHaveCount(0);
   }
   await context.close();

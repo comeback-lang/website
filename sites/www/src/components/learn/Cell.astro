@@ -9,11 +9,16 @@
 // holds it, with Full file to see the rest, and the whole message cb gave for it. Fix it
 // shows the program again with the fixed lines marked, and Run runs it.
 //
+// Between the code of the right program stand the words of the compiler, moved and frees.
+// A line under the program says what they mean, and its button hides them in every lesson;
+// learn.js shows the button and keeps the answer.
+//
 // name is a program of src/samples/programs.json. Without scripts a cell is a plain figure:
 // the program and its recorded output, or the mistake and its message.
 import Code from '@comeback-lang/style/components/Code.astro';
 import Icon from '../Icon.astro';
 import programs from '../../samples/programs.json';
+import manifest from '../../samples/manifest.json';
 
 interface Props {
   name: string;
@@ -42,6 +47,7 @@ if (!program || typeof source !== 'string' || typeof output !== 'string' || type
 // The same edit as tools/samples.mjs makes. The message points at the use that failed; the
 // fix may be on another line, or on several.
 const { plant, code } = program;
+const words: (string | number)[][] = manifest.programs.find((p) => p.name === name)?.words ?? [];
 const location = message.match(/at main\.cb:(\d+):/);
 if (!location || !message.startsWith(`error[${code}]`) || source.split(plant.find).length !== 2) {
   throw new Error(`Stale example or diagnostic for ${name}. Run just samples.`);
@@ -91,6 +97,9 @@ const edit = Math.min(head + 1, brokenLines.length);
 const brokenView = around(broken, [edit], [failure]);
 if (failure < brokenView.start || failure > brokenView.end) brokenView.mark = [edit];
 const goView = typeof twin === 'string' ? excerpt(twin, []) : undefined;
+// Words that stand outside of the excerpt are seen, and explained, with the full file.
+const shown = words.some(([line]) => Number(line) + 1 >= cbView.start && Number(line) + 1 <= cbView.end);
+const sink = '/learn/ownership/sink/';
 const range = (view: typeof cbView) => `${view.start}–${view.end}`;
 const recorded = output.replace(/\s+$/, '');
 ---
@@ -117,7 +126,20 @@ const recorded = output.replace(/\s+$/, '');
     </div>
   </div>
   <div class="cell-source" data-version="fixed" data-range={focus && range(cbView)} hidden={!ready}>
-    <Code lang="comeback" code={source} excerpt={cbView} />
+    <Code lang="comeback" code={source} excerpt={cbView} words={words} />
+    {
+      ready && words.length > 0 && (
+        <div class="words-note" data-context={!shown || undefined}>
+          <p>
+            Added by the compiler, and no part of the program: <code>moved</code>, where a value gets another owner, and <code>frees</code>, where what a name owns is freed.
+            {Astro.url.pathname !== sink && <>{' '}More in <a href={sink}>Taking ownership: sink</a>.</>}
+          </p>
+          <button class="cell-tool" type="button" data-words-switch hidden>
+            <span class="words-hide">Hide the words</span><span class="words-show">Show <code>moved</code> and <code>frees</code></span>
+          </button>
+        </div>
+      )
+    }
   </div>
   {
     !ready && (

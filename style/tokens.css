@@ -83,6 +83,7 @@
   --cb-continuation: 4ch;
   --cb-short-column: 13rem;
   --cb-size-code: clamp(var(--cb-size-xs), 3.75vw, var(--cb-size-sm));
+  --cb-size-word: 0.85em;     /* a word of the compiler, beside the code it stands in */
   --cb-code-padding: clamp(var(--cb-space-2), 10vw - 1.5rem, var(--cb-space-4));
   /* Reserve 34 columns for the diagnostic's code and line number. */
   --cb-diagnostic-indent: clamp(0.5ch, 100% - 34ch, 5ch);
@@ -120,6 +121,7 @@
   --cb-code-divider: color-mix(in srgb, var(--cb-code-fg) 10%, transparent);
   --cb-code-error-bg: color-mix(in srgb, var(--cb-code-error) 9%, transparent);
   --cb-code-fix-bg: color-mix(in srgb, var(--cb-code-help) 9%, transparent);
+  --cb-code-word-bg: color-mix(in srgb, var(--cb-code-ownership) 12%, transparent);
 }
 
 /* Switch to one disclosure before the desktop navigation crowds the wordmark. */

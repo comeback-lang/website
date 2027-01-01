@@ -850,6 +850,43 @@ html[data-go="yes"] .lesson-lead.go-only + .lesson-text > .lesson-lead {
   display: none;
 }
 
+/* What the words of the compiler mean, and the button that hides them. */
+.words-note {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--cb-space-4);
+  padding: var(--cb-space-3) var(--cb-code-padding);
+  border-top: var(--cb-border-width) solid var(--cb-code-divider);
+  color: var(--cb-code-punct);
+  font-size: var(--cb-size-xs);
+}
+
+.words-note p {
+  margin: 0;
+  max-width: none;
+}
+
+.words-note .cell-tool {
+  flex: none;
+  padding: 0;
+}
+
+.words-note code {
+  padding: 0;
+  background: none;
+  color: var(--cb-code-ownership);
+}
+
+.words-note a {
+  color: var(--cb-code-fg);
+}
+
+html[data-words="no"] :is(.words-note p, .words-hide),
+html:not([data-words="no"]) .words-show {
+  display: none;
+}
+
 .cell-diagnostic,
 .cell .cell-output {
   border-top: var(--cb-border-width) solid var(--cb-code-divider);

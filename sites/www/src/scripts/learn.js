@@ -2,8 +2,9 @@
 // reader has read, the course and the parts beside a lesson, and the cells.
 //
 // What the reader says and reads stays in this browser, in localStorage, and is sent
-// nowhere: cb-learn-go ("yes" or "no"), cb-learn-read (the lessons read, as "unit/lesson")
-// and cb-learn-last (the lesson opened last). Without scripts the pages are complete: every
+// nowhere: cb-learn-go ("yes" or "no"), cb-learn-words ("no" once the words of the compiler
+// are turned off), cb-learn-read (the lessons read, as "unit/lesson") and cb-learn-last (the
+// lesson opened last). Without scripts the pages are complete: every
 // lesson in full, with no Go, and each cell with its recorded output or message.
 
 import { run } from './wasi-run.js';
@@ -76,6 +77,18 @@ for (const button of document.querySelectorAll('[data-go-answer]')) {
     answerGo(button.dataset.goAnswer);
     // The question is gone; go on from the top of what it was asked for.
     [...document.querySelectorAll('[data-go-focus]')].find((target) => !target.hidden)?.focus();
+  });
+}
+
+// The words of the compiler between the code: the button that hides them, and shows them again.
+
+for (const control of document.querySelectorAll('[data-words-switch]')) {
+  control.hidden = false;
+  control.addEventListener('click', () => {
+    const on = root.dataset.words === 'no';
+    if (on) delete root.dataset.words;
+    else root.dataset.words = 'no';
+    save('cb-learn-words', on ? 'yes' : 'no');
   });
 }
 

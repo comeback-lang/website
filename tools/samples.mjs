@@ -11,8 +11,9 @@
 // runner on Node; compares both with the expected output of the run case; plants the mistake
 // and keeps cb's message for it. It writes beside programs.json <name>.cb, <name>.out,
 // <name>.wasm and <name>.planted.txt, and manifest.json with the commit, its date, the
-// versions of the tools and the SHA-256 of each module. These files are committed, so the
-// site builds without the compiler and without LLVM.
+// versions of the tools, the SHA-256 of each module, and the words that cb lsp shows between
+// the code of each program (see words.mjs). These files are committed, so the site builds
+// without the compiler and without LLVM.
 //
 // A short example written for a lesson can keep its .cb and .out beside its Go twin.
 // It goes through the same native, WASI and diagnostic checks as a compiler run case.
@@ -32,6 +33,7 @@ import { createHash } from 'node:crypto';
 import { access, mkdtemp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { wordsOf } from './words.mjs';
 
 const made = ['.cb', '.out', '.wasm', '.planted.txt'];
 const twin = '.go';
@@ -178,7 +180,8 @@ async function make(checkout, dir) {
         await writeFile(join(dir, `${p.name}.out`), expected);
       }
       await writeFile(join(dir, `${p.name}.planted.txt`), message.stderr);
-      const files = { source: sha256(source), output: sha256(expected), diagnostic: sha256(message.stderr) };
+      const words = await wordsOf(cb, join(copy, 'main.cb'), source);
+      const files = { source: sha256(source), output: sha256(expected), diagnostic: sha256(message.stderr), words };
       if (p.native) {
         entries.push({ name: p.name, native: true, ...files });
       } else {
@@ -198,7 +201,9 @@ async function make(checkout, dir) {
   }
 
   const manifest = { comeback: { commit, date }, tools, programs: entries };
-  await writeFile(join(dir, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`);
+  // Each word stands on one line.
+  const text = JSON.stringify(manifest, null, 2).replace(/\[\s+(\d+),\s+(\d+),\s+("[^"]*")\s+\]/g, '[$1, $2, $3]');
+  await writeFile(join(dir, 'manifest.json'), `${text}\n`);
   console.log(
     `samples: ${entries.length} programs from comeback ${commit.slice(0, 7)} (${date}); each runs natively and browser examples also run under WASI, and each planted mistake gives its error${twins.length > 0 ? `; ${twins.length} Go twin${twins.length === 1 ? '' : 's'} formatted by gofmt print the same under go run` : ''}`,
   );
@@ -233,6 +238,7 @@ async function check(dir) {
       if (files.has(file) && sha256(await readFile(join(dir, file))) !== entry[field]) problems.push('stale ' + file);
       if (p.native && field !== 'diagnostic' && sha256(await readFile(join(dir, '../content/native', file))) !== entry[field]) problems.push('record ' + file + ' again');
     }
+    if (!Array.isArray(entry.words)) problems.push('the words of ' + p.name + ' are missing; run just samples');
     if (p.native && files.has(p.name + '.wasm')) problems.push('unexpected browser module for ' + p.name);
     if (!p.native && entry.module !== p.name + '.wasm') problems.push('wrong module for ' + p.name);
     if (entry.module && files.has(entry.module)) {

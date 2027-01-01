@@ -3,6 +3,7 @@ import Code from '@comeback-lang/style/components/Code.astro';
 import Copy from './Copy.astro';
 import Icon from './Icon.astro';
 import programs from '../samples/programs.json';
+import manifest from '../samples/manifest.json';
 
 interface Props {
   id: string;
@@ -10,9 +11,11 @@ interface Props {
   title: string;
   from: string;
   through: string;
+  // Show the words of the compiler, moved and frees, between the code of the right program.
+  words?: boolean;
 }
 
-const { id, name, title, from, through } = Astro.props;
+const { id, name, title, from, through, words } = Astro.props;
 const sources = import.meta.glob('../samples/*.cb', { query: '?raw', import: 'default', eager: true });
 const messages = import.meta.glob('../samples/*.planted.txt', { query: '?raw', import: 'default', eager: true });
 const modules = import.meta.glob('../samples/*.wasm', { query: '?url', import: 'default', eager: true });
@@ -36,9 +39,9 @@ const broken = source.replace(plant.find, plant.replace);
 const first = source.slice(0, source.indexOf(plant.find)).split('\n').length;
 const changed = plant.find.trimEnd().split('\n').map((_, i) => first + i);
 const variants = [
-  { version: 'broken', text: broken, mark: [Number(location[1])] },
-  { version: 'fixed', text: source, mark: changed },
-].map(({ version, text, mark }) => {
+  { version: 'broken', text: broken, mark: [Number(location[1])], said: [] },
+  { version: 'fixed', text: source, mark: changed, said: (words && manifest.programs.find((p) => p.name === name)?.words) || [] },
+].map(({ version, text, mark, said }) => {
   const lines = text.split('\n');
   const start = lines.findIndex((line) => line.startsWith(from)) + 1;
   const last = lines.findIndex((line) => line.startsWith(through));
@@ -46,7 +49,7 @@ const variants = [
   if (!start || last < start - 1 || mark.some((n) => n < start || n > end)) {
     throw new Error(`The excerpt for ${name} misses the ${version} line.`);
   }
-  return { version, text, excerpt: { start, end, mark } };
+  return { version, text, said, excerpt: { start, end, mark } };
 });
 const [headline, at, ...detail] = message.split('\n');
 ---
@@ -66,9 +69,9 @@ const [headline, at, ...detail] = message.split('\n');
     </div>
   </div>
   <div class="sample-editor">
-    {variants.map(({ version, text, excerpt }) => (
+    {variants.map(({ version, text, said, excerpt }) => (
       <div data-version={version}>
-        <Code lang="comeback" label="main.cb" code={text} excerpt={excerpt}>
+        <Code lang="comeback" label="main.cb" code={text} excerpt={excerpt} words={said}>
           <Icon name="file" slot="icon" />
           <div class="source-tools" slot="tools">
             <button type="button" class="sample-expand" aria-expanded="false" hidden>Full file</button>

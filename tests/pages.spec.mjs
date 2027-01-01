@@ -13,6 +13,7 @@ const pages = [
   ['spec', '/spec/'],
   ['learn', '/learn/'],
   ['lesson', '/learn/errors/or-return/'],
+  ['words', '/learn/ownership/sink/'],
 ];
 const widths = [360, 768, 1280];
 const themes = ['light', 'dark'];

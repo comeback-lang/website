@@ -99,6 +99,12 @@ which refuses a grammar with changes on top of the checkout's commit and records
 and the file's SHA-256 in `style/grammar/source.json`. Terminal sessions and compiler messages
 are colored by the same module, after the styles of `cb` in a terminal.
 
+Between the code of a program stand the words of the compiler: `moved`, where a value is given
+to another owner, and `frees x`, where what `x` owns is freed. `just samples` asks `cb lsp` for
+them, as an editor does, and keeps them in `manifest.json` beside the program. The stylesheet
+draws a word from an attribute, so it is never selected or copied with the code. In the
+lessons a button hides the words, and the browser of the reader keeps the answer.
+
 The sites are served under a Content Security Policy that allows nothing inline and nothing
 from another origin, and the checks hold the build to it.
 
@@ -115,8 +121,8 @@ just docs ../comeback
 just check
 ```
 
-The first command rebuilds the examples, records their diagnostics, checks the Go
-programs, copies the TextMate grammar, and extracts the EBNF and predeclared names
+The first command rebuilds the examples, records their diagnostics and the words that
+`cb lsp` shows between their code, checks the Go programs, copies the TextMate grammar, and extracts the EBNF and predeclared names
 from Git. The website builds from these snapshots without needing a compiler checkout.
 The build checks that the reference and examples name the same revision and that the
 built-in entries match the extracted names.
